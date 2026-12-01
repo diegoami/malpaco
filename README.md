@@ -1,39 +1,24 @@
-# malpaco
+# Malpaco
 
-An original turn-based island-conquest game, inspired by Soleau Software's *Isle Wars Pro*, built in
-TypeScript: a pure rules core, an SVG map, and a DOM and CSS UI. Its design comes from the reviewed
-findings of [isle-wars-archaeology](https://github.com/diegoami/isle-wars-archaeology). It restarts
-from the TypeScript spike of [malpaco-godot-poc](https://github.com/diegoami/malpaco-godot-poc),
-the archived Godot proof of concept.
+Malpaco is a turn-based strategy game where you conquer islands on generated maps against up to three computer opponents.
 
-How work is done here: [CLAUDE.md](CLAUDE.md) and [docs/process.md](docs/process.md). Tasks:
-[docs/tasks/](docs/tasks/README.md).
-Task status lives in GitHub issue labels.
+**[Play in browser](https://diegoami.github.io/malpaco/)** · [Illustrated player manual](https://diegoami.github.io/malpaco/manual/) · [Downloads](https://github.com/diegoami/malpaco/releases/latest)
 
-## Play Malpaco (web)
+![Malpaco's island map showing territory ownership, army counts and turn order](docs/manual-images/map.png)
 
-[Play on GitHub Pages](https://diegoami.github.io/malpaco/) · [Netlify](https://malpaco.netlify.app), or download the
-[latest published playable archive](https://github.com/diegoami/malpaco/releases/latest).
-The [illustrated player manual](docs/play.md) explains every phase, cards, events,
-controls and settings. Open **Full player manual with screenshots** in Help during
-play, or run `npm run manual:refresh` for a portable copy. The
-[maintenance guide](docs/manual-maintenance.md) keeps it and inline Help current;
-[0.5.5 release notes](docs/releases/0.5.5/RELEASE-NOTES.md),
-[publication receipt](docs/releases/0.5.5/PUBLICATION.md) and
-[provenance](docs/releases/0.5.5/PROVENANCE.md) describe that published release.
+## Play
 
-**0.5.5** was published from reviewed source `009e827`, after independent
-MiniMax-M3 thinking AGREE and explicit owner approval. It adds Windows x64
-installer and portable downloads, repository/Releases links in Help and the
-manual, and a fully reachable Help close control in fullscreen.
-[Milestone #465](https://github.com/diegoami/malpaco/issues/465) retains the
-review, byte verification and publication receipts; [Windows instructions](docs/windows.md)
-explain WebView2, unsigned delivery and per-user saves.
+Choose **Start game** to play a new map or **Resume saved game** to continue.
+The illustrated manual covers every phase, cards, events, controls and settings.
+You can also open it from Help while playing.
 
-[Release contracts](docs/plans/release-0.5.5.md) and the
-[acceptance protocol](docs/releases/0.5.5/ACCEPTANCE.md) define its boundaries.
-Previous [0.5.4 publication records](docs/releases/0.5.4/PUBLICATION.md) and all
-older tags/assets remain preserved.
+The [Netlify mirror](https://malpaco.netlify.app) has its own browser saves, scores
+and preferences. Use the same host when you return to a game.
+
+The release page has an offline web archive (Node 22+) and [Windows x64 installer
+and portable downloads](docs/windows.md). The Windows builds are unsigned, require
+Microsoft Edge WebView2 Runtime and keep saves in per-user app data.
+[Android production delivery](https://github.com/diegoami/malpaco/issues/282) is pending.
 
 The launcher adapts to portrait/landscape windows and offers Start or Resume.
 Button labels support Text, Icons, or Text 2 turns, then Icons (default), counting
@@ -51,11 +36,38 @@ at a readable pace. Cards use army amounts/effects; draw notices close after thr
 unpaused seconds, while input choices still require an explicit decision.
 
 New game asks before giving up; Settings holds the scoreboard, and ? opens Help.
-Games and scores stay in this browser. The archive runs offline with Node 22+.
-This release publishes the web game; Android production persistence and delivery
-remain separate work. There is no account or cross-device synchronization.
 
-For development, run `npm ci` and `npm run dev`. `?seed=1994` fixes geography, deal
+## Release 0.5.5
+
+[0.5.5 release notes](docs/releases/0.5.5/RELEASE-NOTES.md),
+[publication receipt](docs/releases/0.5.5/PUBLICATION.md) and
+[provenance](docs/releases/0.5.5/PROVENANCE.md) describe that published release.
+
+**0.5.5** was published from reviewed source `009e827`, after independent
+MiniMax-M3 thinking AGREE and explicit owner approval. It adds Windows x64
+installer and portable downloads, repository/Releases links in Help and the
+manual, and a fully reachable Help close control in fullscreen.
+[Milestone #465](https://github.com/diegoami/malpaco/issues/465) retains the
+review, byte verification and publication receipts; [Windows instructions](docs/windows.md)
+explain WebView2, unsigned delivery and per-user saves.
+
+[Release contracts](docs/plans/release-0.5.5.md) and the
+[acceptance protocol](docs/releases/0.5.5/ACCEPTANCE.md) define its boundaries.
+Previous [0.5.4 publication records](docs/releases/0.5.4/PUBLICATION.md) and all
+older tags/assets remain preserved.
+
+## Development
+
+Malpaco is an original game inspired by Soleau Software's *Isle Wars Pro*.
+It uses TypeScript, a pure rules core, an SVG map and a DOM and CSS UI. The
+design draws on [isle-wars-archaeology](https://github.com/diegoami/isle-wars-archaeology).
+
+[CLAUDE.md](CLAUDE.md) and [docs/process.md](docs/process.md) describe the
+workflow. Find task contracts in [docs/tasks/](docs/tasks/README.md) and
+task status in GitHub issue labels. The
+[maintenance guide](docs/manual-maintenance.md) covers the manual and inline Help.
+
+Run `npm ci` and `npm run dev`. `?seed=1994` fixes geography, deal
 and dice and keeps its own game. `?setup` opens the development setup and file controls;
 `?view=reference-game` opens the fixed Nine Isles board. Legacy generated views are
 available in the source development build and retired in the published archive.
@@ -79,7 +91,5 @@ how to run the extracted build without the source checkout or npm dependencies.
 The Pages workflow builds the production game with `VITE_MALPACO_RELEASE=1` and
 `--base=/malpaco/`, then publishes only `dist/`. In Settings → Pages, choose
 **GitHub Actions**. Pushes to `main` deploy automatically; manual runs are supported.
-This is a separate web mirror, with browser-local saves and preferences separate
-from Netlify. Existing release tags, archives and the Netlify publication are
-unchanged. Help opens the illustrated guide inside the hosting path, and the
-guide’s Play link returns to the same game.
+Help opens the illustrated guide inside the hosting path, and the guide’s Play
+link returns to the same game.
