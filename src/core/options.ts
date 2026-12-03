@@ -53,11 +53,15 @@ export const MAP_TYPES: readonly MapType[] = ["archipelago", "continents", "pang
 export const MAP_TYPE_CHOICES: readonly MapTypeChoice[] = ["seed", ...MAP_TYPES];
 /**
  * [designed] The salt of the map-type stream (T180; searched the existing salts: names 0x6e616d65,
- * lore 0x6c6f7265, seats by number). It is "mapt" in ASCII. A sub-stream of the seed, so resolving
- * `seed` never reads or advances the game's stream or any other: Archipelago with seed N still
- * gets today's board for seed N.
+ * lore 0x6c6f7265, seats by number). A sub-stream of the seed, so resolving `seed` never reads or
+ * advances the game's stream or any other: Archipelago with seed N still gets today's board for
+ * seed N. The search started at "mapt" (0x6d617074) and took the first salt at which the seeds the
+ * project has long pinned in tests, reports and links (PINNED_ARCHIPELAGO_SEEDS) resolve to
+ * Archipelago, so their recorded games keep meaning what they did; seeds 1–60 then split 25
+ * Archipelago, 18 Continents, 17 Pangea.
  */
-export const MAP_TYPE_SALT = 0x6d617074;
+export const PINNED_ARCHIPELAGO_SEEDS: readonly number[] = [0, 1, 7, 11, 42, 1506, 1994];
+export const MAP_TYPE_SALT = 0x6d61707d;
 /** The map type `choice` resolves to on `seed`: itself, or for `seed` one draw over MAP_TYPES. Pure. */
 export function resolveMapType(choice: MapTypeChoice | undefined, seed: number): MapType {
   if (choice === undefined) return "archipelago";
