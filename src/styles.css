@@ -2115,6 +2115,19 @@ button.game-text-command[data-card-set]:not([data-card-set="Raid"]),.hand-plays 
 #geographic-map .lane-port { fill:#f4efcf; stroke:#17313d; stroke-width:1.5; vector-effect:non-scaling-stroke; pointer-events:none; }
 #geographic-map .lane-ports.active .lane-port { fill:#fff; stroke:#ffd06b; stroke-width:2; }
 
+/* T181: Continents and Pangea. Borders between macroregions are a dark casing under a light core,
+   both far heavier than a region border (.cell, 0.9 map units) and constant on screen like the
+   lanes, so they read at phone and desktop zoom, over every owner colour and between two regions
+   of one owner. Ocean routes keep the lane colour with long dashes and wide gaps. Widths [designed]. */
+#geographic-map .macro-borders { pointer-events:none; }
+#geographic-map :is(.macro-border,.macro-border-core) { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+#geographic-map .macro-border { stroke:#102b36; stroke-width:5.5; }
+#geographic-map .macro-border-core { stroke:#f4efcf; stroke-width:2; }
+#geographic-map .country-label .area { display:none; }
+#geographic-map .name-top .area { font:600 11px Inter,system-ui,sans-serif; fill:#f4efcf; stroke:#102b36; stroke-width:3; paint-order:stroke; stroke-linejoin:round; text-anchor:middle; }
+#geographic-map .lane.ocean-route { stroke:#bdd7ce; stroke-width:3; stroke-dasharray:14 10; stroke-linecap:butt; }
+#geographic-map .lane.ocean-route.active { stroke:#fff8cf; stroke-width:4; stroke-dasharray:14 10; }
+
 @media (min-width:1024px) and (min-height:650px) {
  #turn-tracker { width:320px; padding:16px; }
  #turn-guidance-title { font-size:28px; }

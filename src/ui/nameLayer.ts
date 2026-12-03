@@ -11,6 +11,8 @@ export class NameLayer {
  readonly el:SVGGElement;
  private readonly anchor:SVGTextElement;
  private readonly text:SVGTextElement;
+ /** T181: a macroregion map's area line (macroregion, landmass, bonus); empty elsewhere. */
+ private readonly area:SVGTextElement;
  private hover:SVGGElement|null=null;
  private focus:SVGGElement|null=null;
  private selected:SVGGElement|null=null;
@@ -18,7 +20,8 @@ export class NameLayer {
   // The camera places a label group by its count; this hidden count carries the active anchor.
   this.anchor=s('text',{class:'count',visibility:'hidden'});
   this.text=s('text',{class:'name'});
-  this.el=s('g',{class:'name-top','aria-hidden':'true',display:'none'},this.anchor,this.text);
+  this.area=s('text',{class:'area'});
+  this.el=s('g',{class:'name-top','aria-hidden':'true',display:'none'},this.anchor,this.text,this.area);
   for(const n of nodes){
    n.addEventListener('pointerenter',()=>{this.hover=n;this.sync();});
    n.addEventListener('pointerleave',()=>{if(this.hover===n){this.hover=null;this.sync();}});
@@ -32,6 +35,8 @@ export class NameLayer {
   if(!label||!name||!count){this.el.setAttribute('display','none');return;}
   for(const a of ['x','y'])this.anchor.setAttribute(a,count.getAttribute(a)!),this.text.setAttribute(a,name.getAttribute(a)!);
   this.text.textContent=name.textContent;
+  const area=label.querySelector<SVGTextElement>('.area');
+  if(area){for(const a of ['x','y'])this.area.setAttribute(a,area.getAttribute(a)!);this.area.textContent=area.textContent;this.area.removeAttribute('display');}else this.area.setAttribute('display','none');
   const transform=label.getAttribute('transform');
   if(transform)this.el.setAttribute('transform',transform);else this.el.removeAttribute('transform');
   this.el.removeAttribute('display');
