@@ -60,6 +60,12 @@ export interface GameMap {
    * (macroregions). Absent on island maps, which keep the island rules.
    */
   readonly landmasses?: readonly Landmass[];
+  /**
+   * Continents maps only (T178): the sea lanes that are ocean routes between landmasses, as
+   * pairs of province ids. Each is also an ordinary symmetric sea lane (attack and move
+   * adjacency); the list lets a map draw them apart (T181). Absent on every other map.
+   */
+  readonly oceanRoutes?: readonly (readonly [string, string])[];
 }
 
 export interface Player {

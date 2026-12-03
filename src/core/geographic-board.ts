@@ -7,6 +7,8 @@ import type {GameMap, Province} from './types';
 import {flavourNames,themeFor} from './flavour-names';
 import {generatePangeaWithRng} from './pangea-geography';
 import type {PangeaGeographyResult,PangeaRegionCount} from './pangea-geography';
+import {generateContinentsWithRng} from './continents-geography';
+import type {ContinentsGeographyResult,ContinentsRegionCount} from './continents-geography';
 import type {NameChoice} from './flavour-names';
 
 export type GeographicBoardResult =
@@ -22,12 +24,18 @@ export type GeographicGenerator=1|2|3;
 /** T177: generator 4 is Pangea (pangea-geography.ts): one landmass of 46, 72 or 96 regions in macroregions.
  * Not yet reachable from the launcher or saves (T180); 1–3 are unchanged. */
 export const PANGEA_GENERATOR=4;
-export type MapGenerator=GeographicGenerator|typeof PANGEA_GENERATOR;
+/** T178: generator 5 is Continents (continents-geography.ts): several landmasses of 46, 72 or 96 regions
+ * in all, joined by ocean routes. Not yet reachable from the launcher or saves (T180). */
+export const CONTINENTS_GENERATOR=5;
+export type MapGenerator=GeographicGenerator|typeof PANGEA_GENERATOR|typeof CONTINENTS_GENERATOR;
 export type PangeaBoardResult=PangeaGeographyResult;
+export type ContinentsBoardResult=ContinentsGeographyResult;
 export function generateGeographicBoardWithRng(rng:DeterministicRng,options?:{attempts?:number;regionCount?:72|96},generator?:GeographicGenerator):GeographicBoardResult;
 export function generateGeographicBoardWithRng(rng:DeterministicRng,options:{attempts?:number;regionCount?:PangeaRegionCount},generator:typeof PANGEA_GENERATOR):PangeaBoardResult;
-export function generateGeographicBoardWithRng(rng:DeterministicRng,options:{attempts?:number;regionCount?:PangeaRegionCount}={},generator:MapGenerator=1):GeographicBoardResult|PangeaBoardResult {
+export function generateGeographicBoardWithRng(rng:DeterministicRng,options:{attempts?:number;regionCount?:ContinentsRegionCount},generator:typeof CONTINENTS_GENERATOR):ContinentsBoardResult;
+export function generateGeographicBoardWithRng(rng:DeterministicRng,options:{attempts?:number;regionCount?:PangeaRegionCount}={},generator:MapGenerator=1):GeographicBoardResult|PangeaBoardResult|ContinentsBoardResult {
   if(generator===PANGEA_GENERATOR)return generatePangeaWithRng(rng,options.regionCount??46,options);
+  if(generator===CONTINENTS_GENERATOR)return generateContinentsWithRng(rng,options.regionCount??46,options);
   if(generator===3&&options.regionCount!==72&&options.regionCount!==96)throw Error('Larger geography requires 72 or 96 regions.');
   const partial=generator===3?generateLargerIslandGeographyWithRng(rng,options.regionCount as 72|96,options):generator===2?generateIslandGeographyV2WithRng(rng,options):generateIslandGeographyWithRng(rng,options);
   if(!partial.ok)return partial;
@@ -48,8 +56,11 @@ export function generateGeographicBoardWithRng(rng:DeterministicRng,options:{att
 
 export function generateGeographicBoard(seed:number,options?:{attempts?:number;regionCount?:72|96},generator?:GeographicGenerator):GeographicBoardResult;
 export function generateGeographicBoard(seed:number,options:{attempts?:number;regionCount?:PangeaRegionCount},generator:typeof PANGEA_GENERATOR):PangeaBoardResult;
-export function generateGeographicBoard(seed:number,options:{attempts?:number;regionCount?:PangeaRegionCount}={},generator:MapGenerator=1):GeographicBoardResult|PangeaBoardResult {
-  return generator===PANGEA_GENERATOR?generateGeographicBoardWithRng(new DeterministicRng(seed),options,PANGEA_GENERATOR):generateGeographicBoardWithRng(new DeterministicRng(seed),options as {attempts?:number;regionCount?:72|96},generator);
+export function generateGeographicBoard(seed:number,options:{attempts?:number;regionCount?:ContinentsRegionCount},generator:typeof CONTINENTS_GENERATOR):ContinentsBoardResult;
+export function generateGeographicBoard(seed:number,options:{attempts?:number;regionCount?:PangeaRegionCount}={},generator:MapGenerator=1):GeographicBoardResult|PangeaBoardResult|ContinentsBoardResult {
+  if(generator===PANGEA_GENERATOR)return generateGeographicBoardWithRng(new DeterministicRng(seed),options,PANGEA_GENERATOR);
+  if(generator===CONTINENTS_GENERATOR)return generateGeographicBoardWithRng(new DeterministicRng(seed),options,CONTINENTS_GENERATOR);
+  return generateGeographicBoardWithRng(new DeterministicRng(seed),options as {attempts?:number;regionCount?:72|96},generator);
 }
 
 /** T94: rename a generated map's islands and countries from a theme; numbered keeps the map as it is. */
