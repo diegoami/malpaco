@@ -8,7 +8,7 @@ for(const version of [1,2,3])for(const count of [1,2,3] as const)test(`v${versio
 });
 for(const range of ['1-2','1-3','1-4'] as const)for(const frequency of ['Off','Rare','Normal','Often'] as const)test(`${range} / ${frequency} remains independent from opponent edits`,()=>{
  let text=JSON.stringify({version:2,computerOpponents:2,reinforcementDivisor:1});const store:NextGameStore={get:()=>text,set:v=>{text=v;}};
- expect(saveStartingArmySettings(range,store)).toBe(true);expect(saveEventFrequencySettings(frequency,store)).toBe(true);expect(saveNextGameSettings(1,store)).toBe(true);expect(readNextGameSettings(store)).toEqual({version:5,combatRules:'defender',mapSize:46,computerOpponents:1,startingArmiesRange:range,eventFrequency:frequency});
+ expect(saveStartingArmySettings(range,store)).toBe(true);expect(saveEventFrequencySettings(frequency,store)).toBe(true);expect(saveNextGameSettings(1,store)).toBe(true);expect(readNextGameSettings(store)).toEqual({version:6,mapType:'seed',combatRules:'defender',mapSize:46,computerOpponents:1,startingArmiesRange:range,eventFrequency:frequency});
  const o=nextGameOptions(8,readNextGameSettings(store));expect(o.startingArmiesRange).toBe(range);expect(o.eventFrequency).toBe(frequency);expect(o.seats).toHaveLength(2);
  const before=text;for(const v of [null,'1-5',3,''])expect(saveStartingArmySettings(v,store)).toBe(false);for(const v of [null,'Never',0])expect(saveEventFrequencySettings(v,store)).toBe(false);for(const v of [0,4,'2'])expect(saveNextGameSettings(v,store)).toBe(false);expect(text).toBe(before);
  const full:NextGameStore={get:()=>text,set:()=>{throw Error('quota');}};expect(saveStartingArmySettings('1-4',full)).toBe(false);expect(saveEventFrequencySettings('Off',full)).toBe(false);expect(saveNextGameSettings(3,full)).toBe(false);expect(text).toBe(before);
@@ -26,7 +26,7 @@ for(const size of [46,72,96] as const)test(`map size ${size} migrates old choice
 });
 test('combat is the only new preference,defaults to defender,and preserves version4 settings',()=>{
  const original={version:4,mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare'},s=parseNextGameSettings(JSON.stringify(original));
- expect(s).toMatchObject({version:5,mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'defender'});
+ expect(s).toMatchObject({version:6,mapType:'seed',mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'defender'});
  const o=nextGameOptions(11,s);expect(o.combatPreset).toBe('defender-v1');expect(validateGameOptions(o)).toEqual(o);expect(Object.hasOwn(s,'aiPolicy')).toBe(false);
 });
 
