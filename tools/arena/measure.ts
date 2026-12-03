@@ -4,14 +4,18 @@ import {scheduleArena,runArenaCase,summarizeArena} from './model';
 import {decideArenaPolicy,POLICY_DESCRIPTORS} from './policies';
 import type {ArenaConfig,ArenaRow} from './model';
 
-const input=JSON.parse(process.argv[2]!) as {config:ArenaConfig;out:string};
-const schedule=scheduleArena(input.config),out=input.out;
+const input=JSON.parse(process.argv[2]!) as {config:ArenaConfig&{repeat?:boolean};out:string};
+// T182: `repeat:false` skips the reverse-order repeat pass (a declared cost saving for long surveys,
+// recorded in the config hash); each game's accepted history is still replayed and verified.
+const {repeat:repeatPass=true,...config}=input.config;
+if(typeof repeatPass!=='boolean')throw Error('Invalid arena configuration: repeat must be a boolean');
+const schedule=scheduleArena(config),out=input.out;
 writeFileSync(`${out}/schedule.json`,JSON.stringify(schedule,null,2)+'\n');
 writeFileSync(`${out}/policies.json`,JSON.stringify(POLICY_DESCRIPTORS,null,2)+'\n');
 for(const file of ['proofs.jsonl','outcomes.jsonl','repeat.jsonl','costs.jsonl'])writeFileSync(`${out}/${file}`,'');
 const first:ArenaRow[]=[];
 // A reverse-order verification is retained separately, never counted as more games.
-for(const repeat of [false,true]){
+for(const repeat of repeatPass?[false,true]:[false]){
  const rows:ArenaRow[]=[];
  for(const c of repeat?[...schedule].reverse():schedule){
   const started=performance.now(),policyCosts:Record<string,{calls:number;ms:number}>={};
@@ -31,6 +35,6 @@ for(const repeat of [false,true]){
  }
 }
 const summary=summarizeArena(first);
-writeFileSync(`${out}/summary.json`,JSON.stringify({...summary,reverseOrderRepeatMatches:true,independentDeals:new Set(schedule.map(c=>JSON.stringify([c.seed,c.regions,c.policies.length]))).size},null,2)+'\n');
+writeFileSync(`${out}/summary.json`,JSON.stringify({...summary,reverseOrderRepeatMatches:repeatPass?true:null,independentDeals:new Set(schedule.map(c=>JSON.stringify([c.seed,c.regions,c.policies.length]))).size},null,2)+'\n');
 console.log(JSON.stringify(summary));
 if(summary.error||summary.refused||summary.replayFailures)process.exitCode=1;

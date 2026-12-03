@@ -42,11 +42,20 @@ node tools/arena/run.mjs --config artifacts/T132/smoke.json --out artifacts/T132
 ```
 
 The output directory must be fresh and inside `artifacts/`. Development seeds
-are 0–31; evaluation seeds are 1000–1031. Supported sizes are 46/72/96, policy
+are 0–31; evaluation seeds are 1000–1031; survey seeds are 2000–2099. Supported sizes are 46/72/96, policy
 rosters have 2–4 seats, and ties are `reroll` or `defender`. Default stopping caps
 are 100 completed rounds and 20,000 actions; smaller positive `roundCap` and
 `actionCap` values are explicit diagnostics, recorded in every case. Larger caps,
 unknown configuration fields/policies and duplicate axes are rejected.
+
+Map types (T182): an optional `"mapTypes": ["archipelago","continents","pangea"]`
+axis builds Continents (generator 5) and Pangea (generator 4) boards as the product
+does (lore names, macroregions whose entrances are land borders as well as sea
+lanes); absent, every case is Archipelago with its pre-T182 shape and ID. The
+`survey` cohort holds seeds 2000–2099 for 100-seed map-type surveys, paired across
+map types and sizes. `"repeat": false` skips the reverse-order repeat pass to halve
+a long survey's cost; it is part of the config hash, and every game's history is
+still replayed and verified.
 
 Every distinct cyclic policy assignment runs with every first-player offset on
 the same seeded deal. Identical policy rotations are deduplicated. First-player
@@ -54,7 +63,7 @@ rotation changes current player/round origin and recomputes the initial income;
 the original deal's country-share compensation stays fixed. This is a declared
 research transform, not a population sample of independent ordinary starts.
 
-Rules use current geographic island/card/equal-army-budget constructors with
+Rules use current geographic island/card/equal-army-budget constructors (on every map type) with
 events Off in both arms. Only the selected tie treatment differs. Rules IDs are
 explicit `research-arena-*` identities, outside product save factories. Divergent
 rules/policies can consume different subsequent RNG draws despite paired starts.
