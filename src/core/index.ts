@@ -1,5 +1,6 @@
 export * from "./types";
-export { parseMap, province, neighbours, SCHEMA } from "./map";
+export { mapErrors, parseMap, province, neighbours, SCHEMA } from "./map";
+export { entryCount, entryCounts, isEntryProvince, landmassErrors, macroregionBonus } from "./macroregions";
 export type { MapReadResult } from "./map";
 export { DeterministicRng } from "./rng";
 export type { DiceSource } from "./rng";
