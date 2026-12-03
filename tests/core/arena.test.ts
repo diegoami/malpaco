@@ -129,3 +129,26 @@ test('independent summary table keeps unfinished/refused/errors in the denominat
   wins:{'baseline-031':1,'largest-gap-v1':1},seatOpportunities:{'baseline-031':5,'largest-gap-v1':5}});
  expect(()=>api.summarizeArena([rows[0]!,rows[0]!])).toThrow();
 });
+test('T182: map types are a further axis; Archipelago cases keep their pre-T182 shape and IDs',()=>{
+ const api=arena(),plain=api.scheduleArena(config);
+ expect(api.scheduleArena({...config,mapTypes:['archipelago']})).toEqual(plain);
+ for(const c of plain)expect(c).not.toHaveProperty('mapType');
+ const cases=api.scheduleArena({...config,mapTypes:['archipelago','continents','pangea']});
+ expect(cases).toHaveLength(12);expect(new Set(cases.map(c=>c.id)).size).toBe(12);
+ expect(cases.filter(c=>c.mapType===undefined)).toEqual(plain);
+ expect(cases.filter(c=>c.mapType==='continents')).toHaveLength(4);expect(cases.filter(c=>c.mapType==='pangea')).toHaveLength(4);
+ expect(api.scheduleArena({...config,cohort:'survey',seeds:[2000,2099]})).toHaveLength(8);
+ for(const change of [{mapTypes:[]},{mapTypes:['islands']},{mapTypes:['pangea','pangea']},{cohort:'survey',seeds:[2100]},{cohort:'survey',seeds:[0]},{cohort:'held-out'}]){
+  expect(()=>api.scheduleArena({...config,...change} as unknown as Arena.ArenaConfig),JSON.stringify(change)).toThrow();
+ }
+});
+for(const mapType of ['continents','pangea'] as const)test(`T182: ${mapType} research start is the product's map type with land-border macroregion entrances`,()=>{
+ const api=arena(),cases=api.scheduleArena({...config,cohort:'survey',seeds:[2000],mapTypes:[mapType],policies:['tactical-v1','tactical-v1'],ties:['defender']});
+ const start=api.createArenaStart(cases[0]!);expect(start.ok).toBe(true);if(!start.ok)throw Error(start.errors.join(';'));
+ expect(start.options.mapType).toBe(mapType);expect(start.state.map.landmasses?.length).toBeGreaterThan(0);
+ expect(start.state.rules.id).toBe(`research-arena-${mapType}-defender-v1`);expect(start.state.rules.combat.ties).toBe('defender');
+ const islandOf=new Map(start.state.map.provinces.map(p=>[p.id,p.island]));
+ expect(start.state.map.provinces.some(p=>p.borders.some(n=>islandOf.get(n)!==p.island))).toBe(true);
+ const other=api.createArenaStart(cases[1]!);if(!other.ok)throw Error(other.errors.join(';'));
+ expect(other.state.map).toEqual(start.state.map);expect(other.state.ownerOf).toEqual(start.state.ownerOf);
+});
