@@ -108,3 +108,6 @@ export type {OffensiveDecision} from './computer-offensive';
 export {defenderIslandRules,defenderMatchIdentity,GEOGRAPHIC_DEFENDER_MATCH_IDENTITY,GEOGRAPHIC_V3_DEFENDER_MATCH_IDENTITY} from './combat-presets';
 export {DEFENDER_OPTIONS_SAVE_VERSION} from './save';
 export {decideTacticalAction} from './computer';
+
+export { ATLANTIS, CONTINENTS, LORE_SALT, loreRng, lorePoolFor, nameMap } from "./lore-names";
+export type { LoreAtlantis, LoreContinent, LoreCountry, LorePool, LoreRealm } from "./lore-names";
