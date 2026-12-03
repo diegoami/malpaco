@@ -3,14 +3,16 @@ import {GameLauncher} from './gameLauncher';
 import {islandRules,configurableRaidCardsRules} from '../core/state';
 import {createGame,defaultOptions,raidCardsRules} from '../core';
 import type {GameOptions,GameState} from '../core';
-import {createGeographicGame} from '../core/geographic-game';
+import {createGeographicGame,mapGeneratorFor} from '../core/geographic-game';
+import {resolveMapType} from '../core/options';
+import type {MapType} from '../core/options';
 import {NAME_THEMES,THEME_LABELS} from '../core/flavour-names';
 import type {NameChoice} from '../core/flavour-names';
-import type {IslandGeography} from '../core/island-geography';
+import type {MatchGeography} from '../core/geographic-game';
 import {createPresentationService} from './generatedGeographyPresentationService';
 import type {MatchLoadContext} from './referenceMatchFiles';
 import type {GeographicGameResult} from '../core/geographic-game';
-import {deserializeVersionedMatch,GEOGRAPHIC_MATCH_IDENTITY,GEOGRAPHIC_RAID_CARD_MATCH_IDENTITY,GEOGRAPHIC_V2_MATCH_IDENTITY,GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY,GEOGRAPHIC_V2_CONFIGURABLE_CARD_MATCH_IDENTITY,GEOGRAPHIC_EVENT_MATCH_IDENTITY,GEOGRAPHIC_V3_CONFIGURABLE_CARD_MATCH_IDENTITY,GEOGRAPHIC_V3_EVENT_MATCH_IDENTITY,REFERENCE_MATCH_IDENTITY} from '../core/match-save';
+import {deserializeVersionedMatch,GEOGRAPHIC_MATCH_IDENTITY,GEOGRAPHIC_RAID_CARD_MATCH_IDENTITY,GEOGRAPHIC_V2_MATCH_IDENTITY,GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY,GEOGRAPHIC_V2_CONFIGURABLE_CARD_MATCH_IDENTITY,GEOGRAPHIC_EVENT_MATCH_IDENTITY,GEOGRAPHIC_V3_CONFIGURABLE_CARD_MATCH_IDENTITY,GEOGRAPHIC_V3_EVENT_MATCH_IDENTITY,REFERENCE_MATCH_IDENTITY,PANGEA_EVENT_MATCH_IDENTITY,PANGEA_DEFENDER_MATCH_IDENTITY,CONTINENTS_EVENT_MATCH_IDENTITY,CONTINENTS_DEFENDER_MATCH_IDENTITY,identityMapType} from '../core/match-save';
 import type {LoadedVersionedMatch,MatchIdentity} from '../core/match-save';
 import {GeographicMapView} from './geographicMapView';
 import {GeneratedMapView} from './generatedMapView';
@@ -30,6 +32,12 @@ import {nextGameOptions,readNextGameSettings} from './nextGameSettings';
  */
 export function geographicSetupIdentity(options:GameOptions,manual=false,generator:1|2=setupGenerator()):MatchIdentity {
  const humanCount=options.seats.filter(seat=>seat.kind==='human').length,raid=!manual&&humanCount<=1;
+ // T180: Pangea and Continents exist only in the stages new player games use (island rules, either combat).
+ const type=resolveMapType(options.mapType,options.seed);
+ if(type!=='archipelago'){
+  if(!raid||options.islandRules!==1)throw Error('Continents and Pangea maps need island rules and at most one human seat.');
+  return options.combatPreset==='defender-v1'?(type==='pangea'?PANGEA_DEFENDER_MATCH_IDENTITY:CONTINENTS_DEFENDER_MATCH_IDENTITY):(type==='pangea'?PANGEA_EVENT_MATCH_IDENTITY:CONTINENTS_EVENT_MATCH_IDENTITY);
+ }
  if(generator===2&&raid&&options.combatPreset==='defender-v1')return defenderMatchIdentity(options.regionCount===undefined?2:3);
  if(generator===2&&raid&&options.islandRules===1)return options.regionCount===undefined?GEOGRAPHIC_EVENT_MATCH_IDENTITY:GEOGRAPHIC_V3_EVENT_MATCH_IDENTITY;
  if(generator===2&&raid&&options.reinforcementDivisor!==undefined)return options.regionCount===undefined?GEOGRAPHIC_V2_CONFIGURABLE_CARD_MATCH_IDENTITY:GEOGRAPHIC_V3_CONFIGURABLE_CARD_MATCH_IDENTITY;
@@ -63,6 +71,8 @@ const local={
  set:(key:string,text:string|null)=>{try{if(text===null)localStorage.removeItem(key);else localStorage.setItem(key,text);}catch{/* not kept */}},
 };
 const readMeta=(slot:Slot):GameMeta|null=>{try{const v=JSON.parse(local.get(slot.meta)??'null');return v&&typeof v.id==='string'&&v.id?{id:v.id,paused:v.paused===true,...(Number.isSafeInteger(v.eventAck)&&v.eventAck>=0?{eventAck:v.eventAck}:{}),...(Number.isSafeInteger(v.eventMarksCleared)&&v.eventMarksCleared>=0?{eventMarksCleared:v.eventMarksCleared}:{})}:null;}catch{return null;}};
+/** T180: the presentation label of a generated map type. */
+const MAP_LABELS:Readonly<Record<MapType,string>>={archipelago:'Generated islands',continents:'Continents',pangea:'Pangea (Atlantis)'};
 const randomSeed=()=>crypto.getRandomValues(new Uint32Array(1))[0]!;
 const newGameId=()=>`${Date.now().toString(36)}-${randomSeed().toString(36)}`;
 
@@ -88,7 +98,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  let setupStatus:HTMLElement|null=null;
  let service:ReturnType<typeof createPresentationService>|null=null;
  const cancel=()=>{epoch++;pending?.abort();pending=null;if(setupStatus)setupStatus.textContent='';};
- const prepare=async(geography:IslandGeography,context?:MatchLoadContext)=>{
+ const prepare=async(geography:MatchGeography,context?:MatchLoadContext)=>{
   cancel();
   const own=epoch,request=new AbortController();pending=request;
   const abort=()=>request.abort();context?.signal.addEventListener('abort',abort,{once:true});
@@ -145,12 +155,12 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   if(identity.boardGenerator.id==='geographic'){
    const geography=loaded.geography;if(!geography)throw Error('Saved geographic match has no reconstructed geography.');
    const prepared=await prepare(geography,context);if(!prepared?.isCurrent())return;const drawing=prepared.drawing;
-   mount(options,state,{identity,label:'Generated islands',initialState:loaded.initialState,acceptsVersion1:true,createMap:(map,handlers)=>new GeographicMapView(map,geography,handlers,drawing)},true);
+   mount(options,state,{identity,label:MAP_LABELS[identityMapType(identity)],initialState:loaded.initialState,acceptsVersion1:true,createMap:(map,handlers)=>new GeographicMapView(map,geography,handlers,drawing)},true);
   }else if(identity.boardGenerator.id==='fixed-reference'){
    cancel();mount(options,state,{identity,label:'Nine Isles',initialState:loaded.initialState,acceptsVersion1:true,createMap:(map,handlers)=>new ReferenceMapView(map,handlers)},true);
   }else throw Error('Unsupported board identity. Use the legacy generated game route for v1 files.');
  };
- const createMatch=(options:GameOptions)=>(dependencies.create??(o=>createGeographicGame(o,geographicSetupIdentity(o,manual).rules.id==='island-defender'?defenderIslandRules(o):geographicSetupIdentity(o,manual).rules.id==='island'?islandRules(o):geographicSetupIdentity(o,manual).rules.id==='configurable-cards'?configurableRaidCardsRules(o):geographicSetupIdentity(o,manual).rules.id==='cards'?raidCardsRules(o):undefined,{},o.regionCount===undefined?setupGenerator():3)))(options);
+ const createMatch=(options:GameOptions)=>(dependencies.create??(o=>createGeographicGame(o,geographicSetupIdentity(o,manual).rules.id==='island-defender'?defenderIslandRules(o):geographicSetupIdentity(o,manual).rules.id==='island'?islandRules(o):geographicSetupIdentity(o,manual).rules.id==='configurable-cards'?configurableRaidCardsRules(o):geographicSetupIdentity(o,manual).rules.id==='cards'?raidCardsRules(o):undefined,{},mapGeneratorFor(resolveMapType(o.mapType,o.seed),o.regionCount===undefined?setupGenerator():3))))(options);
  /**
   * T96: a refresh resumes the player's game, then a new game starts on a random seed with one
   * human and three Normal computers, Domination on, no round limit, place names by seed.
@@ -163,14 +173,14 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   const own=epoch,nextSettings=readNextGameSettings();
   for(let attempt=0;attempt<5&&!closed&&epoch===own;attempt++){
    let options=nextGameOptions(!fresh&&attempt===0&&/^\d+$/.test(params.get('seed')??'')?Number(params.get('seed'))>>>0:randomSeed(),nextSettings);
-   if(setupGenerator()===1){const {reinforcementDivisor:_legacy,islandRules:_island,combatPreset:_combat,regionCount:_size,...old}=options;options=old;}
+   if(setupGenerator()===1){const {reinforcementDivisor:_legacy,islandRules:_island,combatPreset:_combat,regionCount:_size,mapType:_type,...old}=options;options=old;}
    const result=createMatch(options);if(!result.ok)continue;
    try{
     const prepared=await prepare(result.geography);if(!prepared?.isCurrent())return;const drawing=prepared.drawing;
     // #260: New game on a `?seed` page moves the page to the new seed, so that seed's own record
     // keeps the game and a reload resumes it; the root game's record stays untouched.
     if(fresh&&seedParam!==null){fixedSeed=options.seed;slot=seedSlot(options.seed);params.set('seed',String(options.seed));history.replaceState(history.state,'',`${location.pathname}?${params}${location.hash}`);}
-    mount(options,result.state,{identity:geographicSetupIdentity(options,manual),label:'Generated islands',initialState:result.state,createMap:(map,handlers)=>new GeographicMapView(map,result.geography,handlers,drawing)});
+    mount(options,result.state,{identity:geographicSetupIdentity(options,manual),label:MAP_LABELS[resolveMapType(options.mapType,options.seed)],initialState:result.state,createMap:(map,handlers)=>new GeographicMapView(map,result.geography,handlers,drawing)});
    }catch(error){if(!closed)status.textContent=error instanceof Error?error.message:String(error);}
    return;
   }
@@ -233,7 +243,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    try {
     const work=prepare(result.geography);status.textContent='Preparing game…';
     const prepared=await work;if(!prepared?.isCurrent())return;const drawing=prepared.drawing;
-    mount(options,result.state,{identity:geographicSetupIdentity(options,manual),label:'Generated islands',initialState:result.state,acceptsVersion1:true,createMap:(map,handlers)=>new GeographicMapView(map,result.geography,handlers,drawing)});
+    mount(options,result.state,{identity:geographicSetupIdentity(options,manual),label:MAP_LABELS[resolveMapType(options.mapType,options.seed)],initialState:result.state,acceptsVersion1:true,createMap:(map,handlers)=>new GeographicMapView(map,result.geography,handlers,drawing)});
    }catch(error){if(!closed&&epoch===own+1)alert.textContent=error instanceof Error?error.message:String(error);}
    finally{if(epoch===own+1)status.textContent='';}
   };

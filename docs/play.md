@@ -21,7 +21,8 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 | Computer opponents | 1, 2 or 3; default 3. You control one seat in normal play. |
 | Starting armies | 1–2, 1–3 or 1–4 armies per country; default 1–3. All seats use the same range, with balanced aggregate budgets apart from unavoidable integer differences. |
 | Disasters and production | Off, Rare, Normal or Often; default Normal. Off removes world events and production-centre stars. |
-| Map size | 46, 72 or 96 regions; default 46. Larger maps add islands and use numbered territory names. |
+| Map type | Seed picks (default), Archipelago, Continents or Pangea (Atlantis). Archipelago is islands joined by sea lanes; Continents is several landmasses of countries joined by ocean routes; Pangea is one landmass, Atlantis. Seed picks lets the game's seed choose one of the three, each equally likely, so the same seed always gives the same type. Continents and Pangea always use place names: real continents, countries and historical regions, or Atlantis's invented realms. |
+| Map size | 46, 72 or 96 regions for every map type; default 46. Larger Archipelago maps add islands and use numbered territory names. |
 | Combat rules | Defender wins ties (default), or Legacy (reroll ties). Applies to a new match. |
 
 Settings during play pauses the game. **Button labels and computer turn speed take effect immediately** and do not change match rules or actions. The other choices apply only to the next game. Return to the map to continue the current match, or choose New game to use the new setup. Help reports the running game's combat rule even when a different rule is selected for the next game. The ordinary launcher picks a new seed; seed and choices determine the initial map and deal, and the same actions reproduce its dice sequence.

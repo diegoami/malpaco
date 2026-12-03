@@ -29,7 +29,7 @@ The provenance records the capture command, Playwright version, source commit an
 
 | Image | State / interaction |
 | --- | --- |
-| launcher.png | Fresh launcher, Start first with adaptive columns, display mode/computer speed and five next-game settings. |
+| launcher.png | Fresh launcher, Start first with adaptive columns, display mode/computer speed and six next-game settings. |
 | map.png | Real human attack turn with widget view controls, before source/target selection. |
 | attack.png | Legal adjacent pair selected without committing an exchange. |
 | phone.png | The same selection at 390×844, compact Text-mode Attack and Move labels. |

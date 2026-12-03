@@ -83,7 +83,7 @@ export function mountHelp(
  * stay out of this help: the page may show only your own or publicly spent cards. */
 const ICON_NAMES: readonly (readonly [shape: string, name: string, use: string])[] = [
   ["help", "Help", "Instructions, icon names and explanations of the settings."],
-  ["settings", "Settings", "The next game’s opponents, starting armies, event frequency, map size and combat rules, plus the scoreboard. New game and Help have their own top-left buttons. These commands stay available during computer play."],
+  ["settings", "Settings", "The next game’s opponents, starting armies, event frequency, map type, map size and combat rules, plus the scoreboard. New game and Help have their own top-left buttons. These commands stay available during computer play."],
   ["play", "Resume", "After an interruption, Resume appears in the turn tracker. Settings and Help pause play while open; closing them cannot release an Android background pause."],
   ["fit", "Fit", "Shows the whole map again."],
   ["countries", "Countries", "Every country by island, or only the ones you can use now."],
@@ -107,7 +107,8 @@ const ICON_NAMES: readonly (readonly [shape: string, name: string, use: string])
 ];
 const HOW_TO: readonly (readonly [string, string])[] = [
   ["Start and resume", "Press Start game above the launcher settings to begin; a fresh game counts down for three seconds. Resume saved game keeps its map, rules, armies, cards and pending choices without a new countdown. The normal game has one human seat against computers."],
-  ["Map size", "Choose 46, 72 or 96 regions. Larger maps add more islands and use numbered names. The choice applies only to the next game; use zoom for a closer view on a phone."],
+  ["Map type", "Seed picks (default) lets the seed choose Archipelago, Continents or Pangea (Atlantis), each equally likely. Archipelago is islands joined by sea lanes, Continents several landmasses joined by ocean routes, Pangea one landmass. Continents and Pangea use real or Atlantean place names. The choice applies only to the next game."],
+  ["Map size", "Choose 46, 72 or 96 regions for any map type. Larger Archipelago maps add more islands and use numbered names. The choice applies only to the next game; use zoom for a closer view on a phone."],
   ["Settings", "Game setup changes apply to the next game; Button labels and computer turn speed apply immediately. Choose 1–3 computer opponents and starting-army ranges 1–2, 1–3 or 1–4 equally for all seats. New games use fixed territory income: one army per three countries, rounded down with a minimum of 2, plus complete-island bonuses. Kept games retain their original rules."],
   ["Production centres and disasters", "With events on, three starred countries are production centres. Harvest doubles their stacks, adding at most 10 per centre. Shift redraws the three centres. Storm affects a connected group of three or four countries, leaving every stack positive. Revolt transfers one border country, with its armies, to a bordering owner; it cannot eliminate a seat. Events do not target a leader or guarantee catch-up help."],
   ["Event frequency", "Off disables events and hides centres; Rare, Normal and Often give one chance in 21, 14 or 8 at an eligible turn change. Round one, imminent wins, the last three rounds of a round-limit game and the transition after an event are protected. An event card shows exact changes; Continue acknowledges it. Fold or Back lets you inspect the marked countries without acknowledging. Acknowledgement never resumes a background-paused game."],

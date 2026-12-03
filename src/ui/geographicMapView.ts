@@ -1,6 +1,6 @@
 import {centresVisible,renderEventMark} from './eventMark';
 import type {GameMap,Point} from '../core';
-import type {IslandGeography} from '../core/island-geography';
+import type {MatchGeography} from '../core/geographic-game';
 import type {Presentation} from './generatedGeographyPresentation';
 import type {MapHandlers,MapViewState} from './mapView';
 import {s} from './dom';
@@ -13,7 +13,7 @@ export class GeographicMapView {
  readonly el:SVGSVGElement;
  readonly camera:MapCamera;
  private readonly names:NameLayer;
- constructor(map:GameMap,geography:IslandGeography,handlers:MapHandlers,presentation:Presentation){
+ constructor(map:GameMap,geography:MatchGeography,handlers:MapHandlers,presentation:Presentation){
   void geography;
   const q=1,b=presentation.bounds;
   const drawing=new Map(presentation.provinces.map(province=>[province.id,province]));
