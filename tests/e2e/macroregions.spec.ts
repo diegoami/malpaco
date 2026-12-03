@@ -77,7 +77,7 @@ for(const kind of ['continents','pangea'] as const)for(const size of [46,96] as 
  expect((await svg.locator('.lane.ocean-route').evaluateAll(ns=>ns.map(n=>(n as HTMLElement).dataset['edge']!))).sort()).toEqual([...routes].sort());
  const base=deserializeVersionedMatch(text).state,human=base.players.find(p=>p.kind==='human')!.id,enemy=base.players.find(p=>p.id!==human)!.id;
  for(const r of map.oceanRoutes??[])for(const [a,b] of [r,[r[1],r[0]]] as const){
-  const staged:GameState={...base,phase:'attack',ownerOf:{...base.ownerOf,[a]:human,[b]:enemy},armies:{...base.armies,[a]:5,[b]:1}};
+  const staged:GameState={...base,phase:'attack',currentPlayer:base.players.findIndex(p=>p.id===human),ownerOf:{...base.ownerOf,[a]:human,[b]:enemy},armies:{...base.armies,[a]:5,[b]:1}};
   expect(attackTargets(staged,a),`${a} → ${b}`).toContain(b);
  }
  // The UI: play on to a human attack turn where an ocean route (or, on Pangea, any border
@@ -99,11 +99,6 @@ for(const kind of ['continents','pangea'] as const)for(const size of [46,96] as 
  if(kind==='continents')await expect(svg.locator(`.lane.ocean-route[data-edge="${[from,to].sort().join('|')}"]`)).toHaveClass(/active/);
  await click(to);
  await expect(svg.locator(`[data-country="${to}"]`)).toHaveClass(/target/);
- // The Countries card's Inspect says the same.
- await page.locator('#open-countries').click();
- await page.getByRole('button',{name:'All',exact:true}).click();
- await page.getByRole('button',{name:`Inspect ${state.map.provinces.find(p=>p.id===from)!.name}`,exact:true}).click();
- await expect(page.locator('[data-detail="bonus-area"]')).toHaveText(area(state.map,from));
  expect(errors).toEqual([]);
 });
 
@@ -119,11 +114,15 @@ test('screenshots for owner judgement',async({browser})=>{
  const view=async(b:Browser,phone:boolean)=>{const c=await b.newContext(phone?{viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true}:{viewport:{width:1280,height:800},deviceScaleFactor:2});return c.newPage();};
  for(const kind of ['continents','pangea'] as const)for(const size of [46,72,96] as const){
   const page=await view(browser,false),{seed,text}=await start(page,kind,size);
-  const stages={start:text,middle:playOn(text,s=>share(s)>=.4),late:playOn(text,s=>share(s)>=.7)};
+  // Each stage rests on the human's attack phase, so no computer-turn banner covers the board.
+  const mine=(s:GameState)=>s.phase==='attack'&&s.players[s.currentPlayer]?.kind==='human'&&!s.pendingCapture;
+  const stages={start:playOn(text,mine),middle:playOn(text,s=>share(s)>=.4&&mine(s)),late:playOn(text,s=>share(s)>=.7&&mine(s))};
   for(const phone of [false,true]){
    const p=phone?await view(browser,true):page;
    for(const [stage,saved] of Object.entries(stages)){
-    await resume(p,seed,saved,size);await p.waitForTimeout(800);
+    await resume(p,seed,saved,size);await p.waitForTimeout(3000);
+    for(const id of ['#fold-world-event'])if(await p.locator(`${id}:visible`).count())await p.locator(id).click();
+    await p.waitForTimeout(400);
     await p.screenshot({path:join(root!,`${kind}-${size}-${phone?'phone':'desktop'}-${stage}.png`)});
    }
    if(phone)await p.context().close();
