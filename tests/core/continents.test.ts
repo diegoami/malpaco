@@ -115,7 +115,7 @@ function problems(map: GameMap, geography: ContinentsGeography, size: Continents
   if (geography.landmasses.map(l => l.id).join() !== landmasses.map(l => l.id).join() || geography.landmasses.some(l => !l.coast.length)) out.push('geometry landmasses differ');
   if (geography.oceanRoutes.map(r => `${r.from}|${r.to}`).join() !== routes.map(([a, b]) => `${a}|${b}`).join()) out.push('geometry routes differ');
   for (const r of geography.oceanRoutes) {
-    const [s, t] = r.points as [P, P];
+    const s: P = r.points[0]!, t: P = r.points[1]!;
     for (const [end, id] of [[s, r.from], [t, r.to]] as const) if (!byId.get(id)!.polygon.some(v => v[0] === end[0] && v[1] === end[1])) out.push(`route ${r.from}-${r.to} port is off ${id}`);
     const length = Math.hypot(t[0] - s[0], t[1] - s[1]);
     // Away from its ports (10 px at each end), every 2 px of the route is outside every landmass.
