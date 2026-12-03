@@ -29,6 +29,14 @@ function chip(seat: number): SVGSVGElement {
     s("path", {d: look.badge, fill: "#102b36", stroke: look.color, "stroke-width": 4}));
 }
 
+/** T181: Continents and Pangea maps group regions into macroregions of landmasses. */
+const landmassMap = (state: GameState) => !!state.map.landmasses?.length;
+/** A bonus area's name: an island's, or a macroregion's with its landmass, "Germany (Europe)". */
+export function areaName(state: GameState, island: GameState["map"]["islands"][number]): string {
+  const land = island.landmass === undefined ? undefined : state.map.landmasses?.find(l => l.id === island.landmass);
+  return land ? `${island.name} (${land.name})` : island.name;
+}
+
 export class CountryPicker {
   readonly el = h("section", {class: "country-picker", "aria-label": "Countries"});
   private mode: Mode = {kind: "list", legalOnly: true};
@@ -56,7 +64,8 @@ export class CountryPicker {
 
   private facts(state: GameState, id: string) {
     const p = state.map.provinces.find(x => x.id === id)!, owner = state.ownerOf[id]!, seat = state.players.findIndex(x => x.id === owner);
-    return {p, seat, owner: state.players[seat]!, armies: state.armies[id]!, island: state.map.islands.find(i => i.id === p.island)!, centre: centresVisible(state)&&state.productionCentres.includes(id)};
+    const island = state.map.islands.find(i => i.id === p.island)!;
+    return {p, seat, owner: state.players[seat]!, armies: state.armies[id]!, island, area: areaName(state, island), centre: centresVisible(state)&&state.productionCentres.includes(id)};
   }
 
   /** One country as a named button that acts now, plus its Inspect icon. */
@@ -82,8 +91,8 @@ export class CountryPicker {
     };
     const groups = view.state.map.islands.map(island => {
       const ids = island.provinces.filter(id => !shown || shown.has(id));
-      return ids.length ? h("section", {class: "country-group", "aria-label": island.name},
-        h("h3", {class: "country-island"}, island.name, h("span", {class: "country-bonus"}, ` +${island.bonus}`)),
+      return ids.length ? h("section", {class: "country-group", "aria-label": areaName(view.state, island)},
+        h("h3", {class: "country-island"}, areaName(view.state, island), h("span", {class: "country-bonus"}, ` +${island.bonus}`)),
         h("ul", {class: "country-list"}, ...ids.map(id => this.row(view, id)))) : null;
     }).filter((g): g is HTMLElement => g !== null);
     return [h("div", {class: "country-filters", role: "group", "aria-label": "Show"}, toggle(true, `Legal now (${view.legal.length})`), toggle(false, "All")), ...groups];
@@ -106,7 +115,7 @@ export class CountryPicker {
       h("dl", {class: "country-facts"},
         h("dt", {}, "Owner"), h("dd", {}, seatName(view.state.players, f.owner.id)),
         h("dt", {}, "Armies"), h("dd", {id: "inspected-armies"}, String(f.armies)),
-        h("dt", {}, "Island"), h("dd", {}, `${f.island.name} · +${f.island.bonus} when held whole`),
+        h("dt", {}, landmassMap(view.state) ? "Part of" : "Island"), h("dd", {"data-detail": "bonus-area"}, `${f.area} · +${f.island.bonus} when held whole`),
         ...(f.centre ? [h("dt", {}, "Centre"), h("dd", {}, "Production centre")] : [])),
       h("h4", {class: "country-neighbours-title"}, "Neighbours"),
       h("ul", {class: "country-neighbours"}, ...[...f.p.borders, ...f.p.seaLanes].map(neighbour)),

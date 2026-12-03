@@ -14,23 +14,31 @@ export class GeographicMapView {
  readonly camera:MapCamera;
  private readonly names:NameLayer;
  constructor(map:GameMap,geography:MatchGeography,handlers:MapHandlers,presentation:Presentation){
-  void geography;
-  const q=1,b=presentation.bounds;
+  const q=1,b=presentation.bounds,landmasses=presentation.landmasses;
+  // T181: Continents and Pangea name their map type; the archipelago label is unchanged.
+  const label=geography.version==='pangea-geography-v1'?'Generated Pangea map':geography.version==='continents-geography-v1'?'Generated Continents map':'Generated island map';
+  const oceanRoutes=new Set((map.oceanRoutes??[]).map(pair=>[...pair].sort().join('|')));
   const drawing=new Map(presentation.provinces.map(province=>[province.id,province]));
   const point=([x,y]:Point)=>`${x/q},${y/q}`;
   const ring=(points:readonly Point[])=>'M'+points.map(point).join('L')+'Z';
-  this.el=s('svg',{id:'geographic-map',viewBox:`${b.x/q} ${b.y/q} ${b.width/q} ${b.height/q}`,'aria-label':'Generated island map',role:'group'},s('rect',{class:'water',x:b.x/q,y:b.y/q,width:b.width/q,height:b.height/q}));
+  this.el=s('svg',{id:'geographic-map',viewBox:`${b.x/q} ${b.y/q} ${b.width/q} ${b.height/q}`,'aria-label':label,role:'group'},s('rect',{class:'water',x:b.x/q,y:b.y/q,width:b.width/q,height:b.height/q}));
   // Layered shoreline after the sketches: a dark shelf under the routes, then a light
   // coast whose outer half shows beyond the countries drawn over it.
-  for(const i of presentation.islands)this.el.append(s('path',{class:'shelf',d:ring(i.polygon)}));
-  for(const r of presentation.routes)this.el.append(s('polyline',{class:'lane','data-edge':[r.from,r.to].sort().join('|'),points:r.points.map(point).join(' ')}));
-  for(const i of presentation.islands)this.el.append(s('path',{class:'coast',d:ring(i.polygon)}));
+  // T181: a map of landmasses draws one coast per landmass (enclosed water as even-odd holes), not one per macroregion.
+  const coasts=landmasses?landmasses.map(l=>({id:l.id,d:l.coast.map(ring).join('')})):presentation.islands.map(i=>({id:i.id,d:ring(i.polygon)}));
+  for(const c of coasts)this.el.append(s('path',{class:'shelf',d:c.d,...(landmasses?{'data-landmass':c.id,'fill-rule':'evenodd'}:{})}));
+  // T181: ocean routes (`GameMap.oceanRoutes`) keep the lane class and behaviour, drawn in their own long-route style.
+  for(const r of presentation.routes){const edge=[r.from,r.to].sort().join('|');this.el.append(s('polyline',{class:oceanRoutes.has(edge)?'lane ocean-route':'lane','data-edge':edge,points:r.points.map(point).join(' ')}));}
+  for(const c of coasts)this.el.append(s('path',{class:'coast',d:c.d,...(landmasses?{'data-landmass':c.id,'fill-rule':'evenodd'}:{})}));
+  // T181: on a map of landmasses the active region (hovered, focused or chosen) also shows its
+  // macroregion, landmass and bonus above its name, "Germany (Europe) · +4 when held whole".
+  const areas=map.landmasses?.length?new Map(map.provinces.map(p=>{const i=map.islands.find(x=>x.id===p.island)!,land=map.landmasses!.find(l=>l.id===i.landmass);return[p.id,`${i.name}${land?` (${land.name})`:''} · +${i.bonus} when held whole`];})):null;
   const nodes=map.provinces.map(p=>{
    const display=drawing.get(p.id);if(!display)throw Error(`Missing drawing for ${p.id}`);
    const [x,y]=display.labelAt.map(v=>v/q) as [number,number];
    const node=s('g',{class:'country province','data-id':p.id,'data-country':p.id,'data-province':p.id,tabindex:0,role:'button','aria-label':p.name},s('title',{},p.name),s('path',{class:'cell country-shape',d:ring(display.polygon)}),s('path',{class:'ring',d:ring(display.polygon)}),s('g',{class:'country-label'},s('path',{class:'target-mark',d:TARGET_MARK,transform:`translate(${x} ${y})`}),s('path',{class:'badge'}),
     // [designed] Existing reference badge dimensions and five-unit baseline offset.
-    s('text',{class:'count army-count',x,y:y+5},'0'),s('text',{class:'name',x,y:y-18},p.name)),s('text',{class:'centre',x:x-25,y:y-23},'★'));
+    s('text',{class:'count army-count',x,y:y+5},'0'),s('text',{class:'name',x,y:y-18},p.name),...(areas?[s('text',{class:'area',x,y:y-33},areas.get(p.id)!)]:[])),s('text',{class:'centre',x:x-25,y:y-23},'★'));
    node.onclick=e=>handlers.onProvince(p.id,{inspect:e.shiftKey,repeat:false});
    node.onpointerenter=()=>handlers.onHover(p.id);node.onpointerleave=()=>handlers.onHover(null);
    return node;
@@ -39,12 +47,19 @@ export class GeographicMapView {
    if(e.key==='Enter'||e.key===' '){e.preventDefault();handlers.onProvince(node.dataset['country']!,{inspect:e.shiftKey,repeat:e.repeat});}
    if(['ArrowRight','ArrowDown','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();nodes[(index+(['ArrowRight','ArrowDown'].includes(e.key)?1:nodes.length-1))%nodes.length]!.focus();}
   };this.el.append(node);});
+  // T181: borders between macroregions, above every owner colour: a dark casing under a light core,
+  // so a border stays visible where both sides have the same owner.
+  if(presentation.macroBorders){
+   const layer=s('g',{class:'macro-borders','aria-hidden':'true'});
+   for(const border of presentation.macroBorders){const d=border.lines.map(line=>'M'+line.map(point).join('L')).join(''),between=border.between.join('|');layer.append(s('path',{class:'macro-border','data-between':between,d}),s('path',{class:'macro-border-core','data-between':between,d}));}
+   this.el.append(layer);
+  }
   // Endpoint stems extend from the reserved sea port into its actual country.
   // Paint above the coast/cells so shore outlines cannot hide the connection.
   for(const route of presentation.routes){
    const edge=[route.from,route.to].sort().join('|');
    const names=[route.from,route.to].map(id=>map.provinces.find(p=>p.id===id)!.name);
-   const ports=s('g',{class:'lane-ports','data-edge':edge,'aria-label':`Sea connection: ${names.join(' ↔ ')}`},s('title',{},names.join(' ↔ ')));
+   const ocean=oceanRoutes.has(edge),ports=s('g',{class:ocean?'lane-ports ocean-route-ports':'lane-ports','data-edge':edge,'aria-label':`${ocean?'Ocean route':'Sea connection'}: ${names.join(' ↔ ')}`},s('title',{},names.join(' ↔ ')));
    for(const [id,port] of [[route.from,route.points[0]!],[route.to,route.points.at(-1)!]] as const){
     const centre=drawing.get(id)!.labelAt,dx=centre[0]-port[0],dy=centre[1]-port[1],distance=Math.hypot(dx,dy),fraction=Math.min(.45,24/Math.max(1,distance));
     const x=port[0]+dx*fraction,y=port[1]+dy*fraction;
