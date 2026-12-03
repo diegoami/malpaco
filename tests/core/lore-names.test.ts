@@ -235,7 +235,7 @@ describe("nameMap", () => {
     expect(() => nameMap(syntheticMap("toobig", [[3], [20]]), loreRng(1))).toThrow(/at most .* regions/);
     expect(() => nameMap(syntheticMap("continents", Array.from({ length: CONTINENTS.length + 1 }, () => [3, 3])), loreRng(1))).toThrow(/at most/);
     expect(() => nameMap(syntheticMap("crowded", [Array(20).fill(3), [3]]), loreRng(1))).toThrow(/at most/);
-    const islandMap = { ...MAPS.t176!(), landmasses: undefined };
+    const { landmasses: _dropped, ...islandMap } = MAPS.t176!();
     expect(() => nameMap(islandMap, loreRng(1))).toThrow(/landmasses/);
   });
 });
