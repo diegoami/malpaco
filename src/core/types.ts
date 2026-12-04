@@ -9,20 +9,44 @@ export type Point = readonly [number, number];
 export interface Province {
   readonly id: string;
   readonly name: string;
+  /**
+   * The bonus unit this province belongs to: its island, or on a map with
+   * `GameMap.landmasses` its macroregion (the field keeps its name for saves).
+   */
   readonly island: string;
-  /** Land neighbours: same island, authored and symmetric. */
+  /**
+   * Land neighbours, authored and symmetric: same island; on a map with
+   * landmasses, any macroregion of the same landmass.
+   */
   readonly borders: readonly string[];
-  /** Water neighbours: always on another island. */
+  /** Water neighbours: always on another island; on a map with landmasses, another landmass. */
   readonly seaLanes: readonly string[];
   readonly polygon: readonly Point[];
   readonly labelAt: Point;
 }
 
+/**
+ * The bonus unit (C-BON-01): an island, or on a map with landmasses a
+ * macroregion. Named `Island` because saves and replays rely on the name.
+ */
 export interface Island {
   readonly id: string;
   readonly name: string;
   readonly bonus: number;
   readonly provinces: readonly string[];
+  /** The landmass this macroregion belongs to; present exactly when the map has `landmasses`. */
+  readonly landmass?: string;
+}
+
+/**
+ * A landmass of a Continents or Pangea map: macroregions joined by land
+ * borders (`src/core/macroregions.ts`). It pays no bonus of its own.
+ */
+export interface Landmass {
+  readonly id: string;
+  readonly name: string;
+  /** The ids of its macroregions (`Island` records), each listed by exactly one landmass. */
+  readonly macroregions: readonly string[];
 }
 
 export interface GameMap {
@@ -31,6 +55,17 @@ export interface GameMap {
   readonly bounds: { readonly x: number; readonly y: number; readonly width: number; readonly height: number };
   readonly provinces: readonly Province[];
   readonly islands: readonly Island[];
+  /**
+   * Continents and Pangea maps only: the landmasses grouping `islands`
+   * (macroregions). Absent on island maps, which keep the island rules.
+   */
+  readonly landmasses?: readonly Landmass[];
+  /**
+   * Continents maps only (T178): the sea lanes that are ocean routes between landmasses, as
+   * pairs of province ids. Each is also an ordinary symmetric sea lane (attack and move
+   * adjacency); the list lets a map draw them apart (T181). Absent on every other map.
+   */
+  readonly oceanRoutes?: readonly (readonly [string, string])[];
 }
 
 export interface Player {

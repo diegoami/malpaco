@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.5.5",
-  "sourceCommit": "7b03a60f0b9b72852165a23cd121faa96c9eaaa7",
-  "capturedAt": "2026-11-07T23:09:18.899Z",
+  "version": "0.6.0",
+  "sourceCommit": "d72ca4bda1b1704aaea1f8359b013d5d08b74252",
+  "capturedAt": "2026-12-04T03:38:20.505Z",
   "dirty": true,
   "command": "npm run manual:refresh",
   "browser": "Version 1.63.0",
@@ -17,11 +17,11 @@
     ]
   },
   "sources": {
-    "package.json": "6d0f0fd34a27ca3458a2cb7cf6ee5a14324ffd0cb3e650c4e5f5e50518fc0ddf",
+    "package.json": "203576d40e406feaa5a40fc0f6eeb3ce95e69222f2842fecd95ac9a8a4cd7314",
     "src/main.ts": "3f8e12a745f4b8371c64907aa5c10424fe56328ebf2831d5669d491bc708279c",
     "src/ui/gameVersion.ts": "66f01821936ff000237b56b8d8396bd63b437a1f19c5200e508da94a8de3fca5",
-    "docs/play.md": "0502c3e1843fb071a8ee00d2731394cfcb85693c7323701119e273964dd828d5",
-    "src/ui/help.ts": "31396cb0475530b5d7d4ef813dafdc9fd1fe877a4cefd4ea924ba98391a753ac",
+    "docs/play.md": "f203e0a3053746c4576235cee903e623b9aa57bc26d53f8fc38b7e69c2b53a06",
+    "src/ui/help.ts": "7049b689f31a8c20250bcca6e0a7aacc64344aa78237406b16e4214205001938",
     "src/ui/icons.ts": "b1264ab48dfc72991dabfc7dbfb1c41798b618a046760a81ac5e29bc198f04cd",
     "src/ui/battleChrome.ts": "f92a3af607be6977439bee8adb37fe96ffc9f98e08c2f6cb47c3703785943b48",
     "src/ui/scoreboard.ts": "2604ce58936f7543b5068911874608c9e214090c930e9c593d94cf9d6a4df542",
@@ -35,12 +35,12 @@
     "src/ui/turnTracker.ts": "7307275181b31ee1e695e7f2a2dc2333a135d529a735288f5c46ea661cc446d8",
     "src/ui/mapCamera.ts": "b81a8c62acf5404f5f0cce7556aee2915156b57cdd332b67b852a1195c09784a",
     "src/ui/computerSpeed.ts": "0b7be4ba7bb66bae181ef2e41959e31995b7879e2e353f13ea8225e065367df0",
-    "src/ui/nextGameSettings.ts": "e7998fb3203a63573973efff9ae56b747eca48dedd6b87f6c40f3db12a15fbd1",
+    "src/ui/nextGameSettings.ts": "92bc692cda5c3290a0467876209a11e287e1f99ba9dddef27f370db594ea0e82",
     "src/ui/gameLauncher.ts": "b2a8e20976846f81791f040b31d59eb8b716ddd290df02b7c67c776ec294fe98",
     "src/ui/provinceAction.ts": "d1bc675259be79b3e15f573046e6c4f6e267791a17e14f73c102694c0dc77184",
     "src/ui/textCommands.ts": "f2cd70ef93ac419c1e4f35708d22d7961673e46734e587d98fdcb02afcd9ed20",
     "src/ui/referenceBattleGame.ts": "b950733eb82e10fa1f19f67185c72c2f0efa3d7be5d74b7bd9306eafe811a783",
-    "src/styles.css": "83348ac46bf84a4c4f35025177b3b19dede014fb4b6d570833bbe88dcc6e1d36",
+    "src/styles.css": "71d860ab95e51f8b5781f8f604688c7df545bfea4503e815521ac121bd8c73cf",
     "tests/e2e/player-manual.spec.ts": "23758ea3fd9ffa4d7264d69818a01372121202273dc403565c62d562f491e9c5",
     "tests/e2e/event-fixture.ts": "88129172716dc8cdfcf998500a1eeb855bafdcc84420bc4547a8fade0a5890b1",
     "vite.config.ts": "c5ab3a851708896949c89875acc306a8bbe28c74d636f58b31e792d7b5fbabe3",
@@ -48,14 +48,14 @@
     "tools/manual/refresh.mjs": "9451f886a027546cd384f0a9a239ef3803e6f282d54a8b03f8ce44f78f92643f"
   },
   "files": {
-    "index.html": "eafe5a41b6b38b1507ef99fd647e741aef14f391ca852914563c120dc28a733a",
-    "manual-images/launcher.png": "da5dd95612f7a8aba7809d6f9f0dcfdffa29636aebcad1cf053d5ee99e85d190",
-    "manual-images/map.png": "40c7b5d0d6ce9d78643da9b417f1b132211df6e20c5d795db68740dcb4ec7eee",
-    "manual-images/phone.png": "14c75cf3601577802847a25c4fc057ebd72dac3c49b489b1ed505a2f5bc7c201",
-    "manual-images/attack.png": "a8c938e6165a7d2c45c484d9a00c8f18f24301471303892a51bd7fbad08efd95",
-    "manual-images/capture.png": "edb5a34b8dbf04308aa0aa1c46e60c6561c5f358abfccf6c7c1c050071fb4423",
-    "manual-images/cards.png": "6200806353633ca7547412f6c6a2cfe02229c38f5ea1bcf51b6cb58cf00a0168",
-    "manual-images/event.png": "df23e1bfad277f302d09eb69f4ca9ba1b873e01d465d850a2ce179b9d8d020a1",
-    "manual-images/results.png": "d66b96c3f3c316bb8c597bb30a19fc80e54adbaec9edab9f0b0035ae77342dad"
+    "index.html": "de49ef3863f1e26138efaaef656db4f4d54422b317d3d1a90e403684e05d1306",
+    "manual-images/launcher.png": "8afa85fc895ce5938a3fa5e7105dced1242b71a88e7270da11498c1fb509b72f",
+    "manual-images/map.png": "dce086c24b81a7b8f425e3744a481632d56fb7d8acc1acb235644b47beb6f8ac",
+    "manual-images/phone.png": "238d6154e435b5e58103e4dccdd83c82ba0fea743a90948426445739c1da6852",
+    "manual-images/attack.png": "118a8ad3cde2d941c429ab823d831ab5c3c37cb34f9f03fd5e8066e8bde99770",
+    "manual-images/capture.png": "534c44e5865ed553fa280c5b7c8ec1dfbf39bb93fd5aa67d34139de3999b4fc3",
+    "manual-images/cards.png": "d9f73ab0467a4906ef6d265b0dce2618dc7a9f44a873b9b88e86f5fd823293ee",
+    "manual-images/event.png": "e67cf803ce2f19e1bd09056af776617ec58693d14e578df1d459cfabc0e239c3",
+    "manual-images/results.png": "a45d9fcfbf54e0d706c03304b20ea70a8c97411153fe0b7879a76bb6c77ae4c8"
   }
 }

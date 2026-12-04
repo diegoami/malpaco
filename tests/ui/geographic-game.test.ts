@@ -7,12 +7,13 @@ import {createGeographicGame} from '../../src/core/geographic-game';
 import type {GeographicGameResult} from '../../src/core/geographic-game';
 import type {GameOptions} from '../../src/core';
 import {defaultOptions} from '../../src/core/options';
+import type {IslandGeography} from '../../src/core/island-geography';
 
 it('reports all typed bounded refusal records without mounting and retries once',()=>{
  const options={...defaultOptions(),seed:1994},success=createGeographicGame(options);
  if(!success.ok)throw Error('Required successful retry fixture 1994 refused');
  const refusal:GeographicGameResult={ok:false,errors:['labels: gap below 44 CSS px','routes: coast endpoint unavailable'],attempts:50,
-  failures:Array.from({length:50},(_,i)=>({attempt:i+1,constraints:['labels','routes'],candidate:success.geography})),rng:{seed:1506,state:1506}};
+  failures:Array.from({length:50},(_,i)=>({attempt:i+1,constraints:['labels','routes'],candidate:success.geography as IslandGeography})),rng:{seed:1506,state:1506}};
  const create=vi.fn<(options:GameOptions)=>GeographicGameResult>().mockReturnValueOnce(refusal).mockReturnValueOnce(success);
  const report=vi.fn(),mount=vi.fn();
  const controller=createGeographicSetupController({create,report,mount});
@@ -56,7 +57,7 @@ it('the real mounted setup displays a typed refusal and retries without a partia
  vi.stubGlobal('location',{search:'?control=manual&seed=1506'});
  const options={...defaultOptions(),seed:1994,seats:[{kind:'human' as const},{kind:'human' as const}],computerStrengths:[]};
  const success=createGeographicGame(options);if(!success.ok)throw Error('1994 retry refused');
- const refusal:GeographicGameResult={ok:false,errors:['labels: all candidates refused','routes: endpoint absent'],attempts:50,failures:Array.from({length:50},(_,i)=>({attempt:i+1,constraints:['labels','routes'],candidate:success.geography})),rng:{seed:1506,state:1506}};
+ const refusal:GeographicGameResult={ok:false,errors:['labels: all candidates refused','routes: endpoint absent'],attempts:50,failures:Array.from({length:50},(_,i)=>({attempt:i+1,constraints:['labels','routes'],candidate:success.geography as IslandGeography})),rng:{seed:1506,state:1506}};
  const create=vi.fn<(options:GameOptions)=>GeographicGameResult>().mockReturnValueOnce(refusal).mockReturnValueOnce(success),mount=vi.fn();
  const root=new FormNode('div');mountGeographicGame(root as unknown as HTMLElement,{create,mountAccepted:mount});
  const form=root.find(n=>n.tag==='form')!,input=root.find(n=>n.id==='geographic-seed')!,alert=root.find(n=>n.attrs['role']==='alert')!;

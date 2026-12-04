@@ -230,7 +230,8 @@ export class App {
     this.tip.replaceChildren(
       h("strong", {}, p.name),
       h("span", {}, `${this.nameOf(ownerOf(this.state, id))} · ${armies} ${armies === 1 ? "army" : "armies"}`),
-      h("span", { class: "muted" }, `${island?.name ?? p.island} · island bonus ${island?.bonus ?? 0}`),
+      // T181: a macroregion names its landmass, "Germany (Europe) · +4 when held whole"; islands keep their wording.
+      h("span", { class: "muted" }, island?.landmass !== undefined ? `${island.name} (${this.map.landmasses?.find((l) => l.id === island.landmass)?.name ?? island.landmass}) · +${island.bonus} when held whole` : `${island?.name ?? p.island} · island bonus ${island?.bonus ?? 0}`),
     );
     this.tip.hidden = false;
   }

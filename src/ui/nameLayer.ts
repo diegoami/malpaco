@@ -11,6 +11,8 @@ export class NameLayer {
  readonly el:SVGGElement;
  private readonly anchor:SVGTextElement;
  private readonly text:SVGTextElement;
+ /** T181: a macroregion map's area line (macroregion, landmass, bonus); empty elsewhere. */
+ private readonly area:SVGTextElement;
  private hover:SVGGElement|null=null;
  private focus:SVGGElement|null=null;
  private selected:SVGGElement|null=null;
@@ -18,7 +20,8 @@ export class NameLayer {
   // The camera places a label group by its count; this hidden count carries the active anchor.
   this.anchor=s('text',{class:'count',visibility:'hidden'});
   this.text=s('text',{class:'name'});
-  this.el=s('g',{class:'name-top','aria-hidden':'true',display:'none'},this.anchor,this.text);
+  this.area=s('text',{class:'area'});
+  this.el=s('g',{class:'name-top','aria-hidden':'true',display:'none'},this.anchor,this.text,this.area);
   for(const n of nodes){
    n.addEventListener('pointerenter',()=>{this.hover=n;this.sync();});
    n.addEventListener('pointerleave',()=>{if(this.hover===n){this.hover=null;this.sync();}});
@@ -32,8 +35,26 @@ export class NameLayer {
   if(!label||!name||!count){this.el.setAttribute('display','none');return;}
   for(const a of ['x','y'])this.anchor.setAttribute(a,count.getAttribute(a)!),this.text.setAttribute(a,name.getAttribute(a)!);
   this.text.textContent=name.textContent;
+  const area=label.querySelector<SVGTextElement>('.area');
+  if(area){for(const a of ['x','y'])this.area.setAttribute(a,area.getAttribute(a)!);this.area.textContent=area.textContent;this.area.removeAttribute('display');}else this.area.setAttribute('display','none');
   const transform=label.getAttribute('transform');
   if(transform)this.el.setAttribute('transform',transform);else this.el.removeAttribute('transform');
   this.el.removeAttribute('display');
+  this.fit(this.text);this.fit(this.area);
+ }
+ /**
+  * Keeps a line inside the visible map (#496: on a phone the area line of a region near the edge
+  * ran off the screen). The line stays centred on its region unless that would cut it; then it
+  * slides inward just enough, or centres on the map when it is wider than the map.
+  */
+ private fit(line:SVGTextElement){
+  line.removeAttribute('dx');
+  const svg=line.ownerSVGElement;
+  if(!svg||line.getAttribute('display')==='none'||typeof line.getBBox!=='function')return;
+  const box=line.getBoundingClientRect(),view=svg.getBoundingClientRect();
+  if(!box.width)return;
+  const margin=4,left=Math.max(view.left,0)+margin,right=Math.min(view.right,window.innerWidth)-margin;
+  const shift=box.width>right-left?(left+right-box.left-box.right)/2:box.right>right?right-box.right:box.left<left?left-box.left:0;
+  if(shift)line.setAttribute('dx',String(shift*line.getBBox().width/box.width));
  }
 }

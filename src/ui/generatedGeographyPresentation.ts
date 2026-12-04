@@ -5,9 +5,15 @@ interface Bounds {readonly x:number;readonly y:number;readonly width:number;read
 export interface Country {readonly id:string;readonly island:string;readonly polygon:readonly Point[];readonly labelAt:Point;readonly borders:readonly string[]}
 export interface Island {readonly id:string;readonly polygon:readonly Point[];readonly provinces:readonly string[]}
 export interface Route {readonly from:string;readonly to:string;readonly points:readonly Point[]}
-export interface AcceptedGeometry {readonly version:string;readonly seed:number;readonly unitsPerPixel:number;readonly bounds:Bounds;readonly islands:readonly Island[];readonly provinces:readonly Country[];readonly entranceReservations:readonly Route[]}
+/** Pangea and Continents only (T177/T178): a landmass's coast rings (outer first, then enclosed water) and its macroregions (`islands`). */
+export interface AcceptedLandmass {readonly id:string;readonly coast:readonly (readonly Point[])[];readonly macroregions:readonly string[]}
+export interface AcceptedGeometry {readonly version:string;readonly seed:number;readonly unitsPerPixel:number;readonly bounds:Bounds;readonly islands:readonly Island[];readonly provinces:readonly Country[];readonly entranceReservations:readonly Route[];readonly landmasses?:readonly AcceptedLandmass[]}
 export interface Drawing {readonly seed:number;readonly bounds:Bounds;readonly islands:readonly Island[];readonly provinces:readonly Country[];readonly routes:readonly Route[]}
-export interface Presentation extends Drawing {readonly drawingVersion:string;readonly contentKey:string}
+/** T181: one coast per landmass, as closed rings drawn even-odd (enclosed water becomes a hole). */
+export interface LandmassDrawing {readonly id:string;readonly coast:readonly (readonly Point[])[]}
+/** T181: the land border between two macroregions (sorted ids), as open polylines. */
+export interface MacroBorder {readonly between:readonly [string,string];readonly lines:readonly (readonly Point[])[]}
+export interface Presentation extends Drawing {readonly drawingVersion:string;readonly contentKey:string;readonly landmasses?:readonly LandmassDrawing[];readonly macroBorders?:readonly MacroBorder[]}
 export const DRAWING_VERSION='t72-relocated-flow-spread-v2';
 /** [designed] Exactly the approved T72 constants; changes require a new drawing version. */
 export const DRAWING_CONSTANTS=Object.freeze({strength:.65,steps:160,spacing:2,grid:2048});
@@ -34,8 +40,14 @@ function canonical(board:Drawing){
   }
  }return{rings,pieces};
 }
+/**
+ * T181: Pangea and Continents geometries carry `landmasses`. Their macroregions (`islands`) still
+ * shape the flow exactly as islands do; the drawing adds one coast per landmass and the borders
+ * between macroregions, both read off the same deformed edge pieces as the provinces.
+ */
+const ACCEPTED_VERSIONS:readonly string[]=['island-geography-v1','island-geography-v2','island-geography-v3','pangea-geography-v1','continents-geography-v1'];
 export function derivePresentation(input:AcceptedGeometry):Presentation {
- if((input.version!=='island-geography-v1'&&input.version!=='island-geography-v2'&&input.version!=='island-geography-v3')||!Number.isFinite(input.unitsPerPixel)||input.unitsPerPixel<=0||!input.provinces.length||!input.islands.length)throw Error('Unsupported or incomplete accepted geography');
+ if(!ACCEPTED_VERSIONS.includes(input.version)||!Number.isFinite(input.unitsPerPixel)||input.unitsPerPixel<=0||!input.provinces.length||!input.islands.length)throw Error('Unsupported or incomplete accepted geography');
  const q=input.unitsPerPixel,point=(p:Point):MutablePoint=>[p[0]/q,p[1]/q];
  const board:Drawing={seed:input.seed,bounds:{x:input.bounds.x/q,y:input.bounds.y/q,width:input.bounds.width/q,height:input.bounds.height/q},provinces:input.provinces.map(p=>({...p,borders:[...p.borders],polygon:p.polygon.map(point),labelAt:point(p.labelAt)})),islands:input.islands.map(i=>({...i,provinces:[...i.provinces],polygon:i.polygon.map(point)})),routes:input.entranceReservations.map(r=>({...r,points:r.points.map(point)}))};
  const {strength,steps,spacing}=DRAWING_CONSTANTS,{rings,pieces}=canonical(board),labels=board.provinces.map(p=>[...p.labelAt] as MutablePoint);
@@ -56,5 +68,37 @@ export function derivePresentation(input:AcceptedGeometry):Presentation {
  }
  const snap=(p:Point)=>map2(p,x=>Math.round(x*2048)/2048),curves=new Map([...samples].map(([k,ps])=>[k,ps.map(p=>snap(points.get(key(p))!))]));
  const polygon=(id:string)=>edges(rings.get(id)!).flatMap(([a,b])=>{const ps=curves.get(edgeKey(a,b))!,e=pieces.get(edgeKey(a,b))!;return(key(a)===key(e.a)?ps:[...ps].reverse()).slice(0,-1).map(p=>[...p] as MutablePoint);});
- return immutable({drawingVersion:DRAWING_VERSION,contentKey:presentationKey(input),seed:board.seed,bounds:board.bounds,islands:board.islands.map(i=>({...i,polygon:polygon(i.id)})),provinces:board.provinces.map((p,j)=>({...p,polygon:polygon(p.id),labelAt:snap(labels[j]!)})),routes:board.routes.map((r,j)=>({...r,points:routes[j]!.map(p=>snap(points.get(key(p))!))}))});
+ const drawn={drawingVersion:DRAWING_VERSION,contentKey:presentationKey(input),seed:board.seed,bounds:board.bounds,islands:board.islands.map(i=>({...i,polygon:polygon(i.id)})),provinces:board.provinces.map((p,j)=>({...p,polygon:polygon(p.id),labelAt:snap(labels[j]!)})),routes:board.routes.map((r,j)=>({...r,points:routes[j]!.map(p=>snap(points.get(key(p))!))}))};
+ return immutable(input.landmasses?{...drawn,...landmassDrawing(input.landmasses,board,pieces,curves)}:drawn);
+}
+/**
+ * T181: a piece owned by provinces of two macroregions is a macroregion border; a macroregion-outline
+ * piece with a single owner is coast. Coast pieces chain into closed rings per landmass (any split
+ * of a vertex where coasts touch gives the same even-odd fill); border pieces chain into polylines.
+ */
+function landmassDrawing(landmasses:readonly AcceptedLandmass[],board:Drawing,pieces:ReadonlyMap<string,Piece>,curves:ReadonlyMap<string,MutablePoint[]>):{landmasses:LandmassDrawing[];macroBorders:MacroBorder[]} {
+ const macroOf=new Map(board.provinces.map(p=>[p.id,p.island])),landOf=new Map(landmasses.flatMap(l=>l.macroregions.map(m=>[m,l.id] as const)));
+ const coast=new Map<string,string[]>(landmasses.map(l=>[l.id,[]])),borders=new Map<string,string[]>();
+ for(const[k,e]of pieces){
+  const macros=[...new Set(e.owners.map(id=>macroOf.get(id)!))].sort();
+  if(macros.length===2){const pair=macros.join('|');if(!borders.has(pair))borders.set(pair,[]);borders.get(pair)!.push(k);}
+  else if(e.island&&e.owners.length===1)coast.get(landOf.get(e.island)!)!.push(k);
+ }
+ /** Walks pieces end to end from their original vertices; open chains start at a vertex of odd degree. */
+ const chains=(ks:readonly string[]):MutablePoint[][]=>{
+  const at=new Map<string,string[]>();for(const k of ks){const e=pieces.get(k)!;for(const v of[key(e.a),key(e.b)]){if(!at.has(v))at.set(v,[]);at.get(v)!.push(k);}}
+  const used=new Set<string>(),out:MutablePoint[][]=[],starts=[...[...at].filter(([,es])=>es.length%2===1).map(([v])=>v),...at.keys()];
+  for(const start of starts){
+   for(;;){
+    let v=start,line:MutablePoint[]|null=null;
+    for(;;){const k=at.get(v)!.find(x=>!used.has(x));if(!k)break;used.add(k);const e=pieces.get(k)!,forward=key(e.a)===v,ps=forward?curves.get(k)!:[...curves.get(k)!].reverse();if(!line)line=[...ps.map(p=>[...p] as MutablePoint)];else line.push(...ps.slice(1).map(p=>[...p] as MutablePoint));v=forward?key(e.b):key(e.a);}
+    if(!line)break;out.push(line);
+   }
+  }
+  return out;
+ };
+ return {
+  landmasses:landmasses.map(l=>({id:l.id,coast:chains(coast.get(l.id)!).map(r=>r.slice(0,-1))})),
+  macroBorders:[...borders].sort(([a],[b])=>a<b?-1:a>b?1:0).map(([pair,ks])=>({between:pair.split('|') as [string,string],lines:chains(ks)})),
+ };
 }

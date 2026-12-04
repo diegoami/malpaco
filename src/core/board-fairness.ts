@@ -8,9 +8,17 @@
  *
  * Key definitions:
  * - "single-entrance island" = an island where exactly one of its countries
- *   (provinces) has a non-empty `seaLanes` list.
+ *   (provinces) is an entry: it has a non-empty `seaLanes` list, or a land
+ *   border into another island.
  * - "island graph": vertices = islands, edges = island pairs where at least
- *   one province of one has a sea lane to a province of the other.
+ *   one province of one has a sea lane or land border to a province of the
+ *   other.
+ *
+ * T176 `[designed]`: on Continents and Pangea maps (`GameMap.landmasses`) the
+ * unit is the macroregion, and land borders may cross macroregions, so they
+ * count as entries and as island-graph edges like sea lanes. On a map without
+ * landmasses no land border leaves its island, so every check reads exactly as
+ * before.
  */
 
 import type { GameMap, Island, Province } from "./types";
@@ -19,12 +27,20 @@ import type { GameMap, Island, Province } from "./types";
 // Helpers
 // ---------------------------------------------------------------------------
 
-/** True when exactly one province on the island has sea lanes. */
+/** True when `p` has a land border into another island (macroregion); never on island maps. */
+function hasLandEntry(p: Province, provincesById: Map<string, Province>): boolean {
+  return p.borders.some((b) => {
+    const other = provincesById.get(b);
+    return other !== undefined && other.island !== p.island;
+  });
+}
+
+/** True when exactly one province on the island has sea lanes or a land border into another island. */
 function isSingleEntrance(island: Island, provincesById: Map<string, Province>): boolean {
   let count = 0;
   for (const pid of island.provinces) {
     const p = provincesById.get(pid);
-    if (p && p.seaLanes.length > 0) count++;
+    if (p && (p.seaLanes.length > 0 || hasLandEntry(p, provincesById))) count++;
     if (count > 1) return false;
   }
   return count === 1;
@@ -32,7 +48,8 @@ function isSingleEntrance(island: Island, provincesById: Map<string, Province>):
 
 /**
  * Build the island graph: vertices = island ids; edges = pairs that share
- * at least one sea lane between a province of one and a province of the other.
+ * at least one sea lane or land border between a province of one and a
+ * province of the other (borders never leave an island on island maps).
  * Returns an adjacency set per island.
  */
 function buildIslandGraph(
@@ -45,7 +62,7 @@ function buildIslandGraph(
     for (const pid of island.provinces) {
       const p = provincesById.get(pid);
       if (!p) continue;
-      for (const sl of p.seaLanes) {
+      for (const sl of [...p.seaLanes, ...p.borders]) {
         const other = provincesById.get(sl);
         if (!other || other.island === island.id) continue;
         adj.get(island.id)!.add(other.island);
@@ -83,8 +100,9 @@ function bfsDistances(adj: Map<string, Set<string>>, startId: string): Map<strin
 // ---------------------------------------------------------------------------
 
 /**
- * Any island whose bonus exceeds its size.
+ * Any island (or macroregion) whose bonus exceeds its size.
  * A small rich island is unfair however the bonus got there.
+ * `macroregionBonus` keeps this true by construction on landmass maps.
  */
 export function checkBonusOutOfProportion(map: GameMap): string[] {
   const violations: string[] = [];

@@ -1,7 +1,8 @@
 import {startFriendlyMove} from './shell';
 import {test,expect} from '@playwright/test';
 import {activePlayer,apply,defaultOptions,raidCardsRules,serializeVersionedMatch} from '../../src/core';
-import {createGeographicGame} from '../../src/core/geographic-game';
+import {createGeographicGame,mapGeneratorFor} from '../../src/core/geographic-game';
+import {resolveMapType} from '../../src/core/options';
 import {decideComputerAction} from '../../src/core/computer';
 import {computerView} from '../../src/core/computer-view';
 import {GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY} from '../../src/core/match-save';
@@ -24,7 +25,7 @@ function humanPlacement(){
 const human=humanPlacement();
 const humanStart=(()=>{
  for(let seed=0;seed<30;seed++){
-  const options=nextGameOptions(seed,defaultNextGameSettings()),made=createGeographicGame(options,defenderIslandRules(options),{},2);
+  const options=nextGameOptions(seed,defaultNextGameSettings()),made=createGeographicGame(options,defenderIslandRules(options),{},mapGeneratorFor(resolveMapType(options.mapType,seed),2));
   if(made.ok&&activePlayer(made.state)?.kind==='human')return seed;
  }
  throw Error('No human-first fresh seed');

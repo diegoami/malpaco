@@ -296,3 +296,16 @@ requires parent preflight before `status:ready`; dependencies alone are insuffic
 - [T173](T173.md): repository and Releases links in Help/manual (#467).
 - [T174](T174.md): Windows installer and portable executable (#466).
 - [T175](T175.md): versioned web/Windows candidate, original artifacts and owner review gate (#472).
+
+## 0.6.0 (milestone 6)
+
+[Scope and contracts](../plans/release-0.6.md); owner decisions #480.
+
+- [T176](T176.md): macroregions and landmasses in the core map model (#481).
+- [T177](T177.md): Pangea generator (#482), after T176.
+- [T178](T178.md): Continents generator (#483), after T177.
+- [T179](T179.md): lore pools: real continents/countries/regions and fictional Atlantis (#484), after T176.
+- [T180](T180.md): map type setting, seed-picked default and save identity (#485), after T177, T179.
+- [T181](T181.md): land borders and thick macroregion borders on screen (#486), after T180.
+- [T182](T182.md): computer values macroregions; arena check (#487), after T178, T180.
+- [T183](T183.md): 0.6.0 Help, manual and candidate (#488), after T176–T182.

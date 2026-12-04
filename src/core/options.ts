@@ -24,6 +24,7 @@ import type { NameChoice } from "./flavour-names";
 // but the rules engine never reads them.
 
 import { SeatsError, validateSeats, hasHuman } from "./seats";
+import { DeterministicRng } from "./rng";
 import type { Difficulty, SeatSpec } from "./seats";
 
 /** [designed] Owner-selected T110 base-income divisors; minimum 2 and island bonuses stay separate. */
@@ -41,6 +42,32 @@ export type RoundLimit = 20 | 30 | 40;
 
 /** Presentation-only animation speed (design/core-rules.md § Setup → Options, 2026-10-12). */
 export type AnimationSpeed = "slow" | "normal" | "fast";
+
+/**
+ * T180: the kind of map a game is played on (owner decisions #480). `seed` lets the match seed
+ * pick one of the three, uniformly, from its own stream (`resolveMapType`).
+ */
+export type MapType = "archipelago" | "continents" | "pangea";
+export type MapTypeChoice = MapType | "seed";
+export const MAP_TYPES: readonly MapType[] = ["archipelago", "continents", "pangea"];
+export const MAP_TYPE_CHOICES: readonly MapTypeChoice[] = ["seed", ...MAP_TYPES];
+/**
+ * [designed] The salt of the map-type stream (T180; searched the existing salts: names 0x6e616d65,
+ * lore 0x6c6f7265, seats by number). A sub-stream of the seed, so resolving `seed` never reads or
+ * advances the game's stream or any other: Archipelago with seed N still gets today's board for
+ * seed N. The search started at "mapt" (0x6d617074) and took the first salt at which the seeds the
+ * project has long pinned in tests, reports and links (PINNED_ARCHIPELAGO_SEEDS) resolve to
+ * Archipelago, so their recorded games keep meaning what they did; seeds 1–60 then split 25
+ * Archipelago, 18 Continents, 17 Pangea.
+ */
+export const PINNED_ARCHIPELAGO_SEEDS: readonly number[] = [0, 1, 7, 11, 42, 1506, 1994];
+export const MAP_TYPE_SALT = 0x6d61707d;
+/** The map type `choice` resolves to on `seed`: itself, or for `seed` one draw over MAP_TYPES. Pure. */
+export function resolveMapType(choice: MapTypeChoice | undefined, seed: number): MapType {
+  if (choice === undefined) return "archipelago";
+  if (choice !== "seed") return choice;
+  return MAP_TYPES[DeterministicRng.subStream(seed, MAP_TYPE_SALT).nextInt(0, MAP_TYPES.length - 1)]!;
+}
 
 /** The lowest starting-armies count for the per-country spread. */
 export const MIN_STARTING_ARMIES = 1;
@@ -91,6 +118,12 @@ export interface GameOptions {
   readonly regionCount?:72|96;
   /** T142: explicit defender preset;absence preserves historical rerolled ties. */
   readonly combatPreset?:'defender-v1';
+  /**
+   * T180: the map type. Absent means Archipelago, so every earlier save, replay and record keeps
+   * its board; `seed` resolves through `resolveMapType`. Saves store the resolved type, and an
+   * Archipelago game stores no field at all (its options keep their earlier shape).
+   */
+  readonly mapType?: MapTypeChoice;
 }
 
 /** Typed error from option validation. */
@@ -271,6 +304,7 @@ export function validateGameOptions(value: unknown): GameOptions {
     ...(Object.hasOwn(obj,'combatPreset')?{combatPreset:parseCombatPreset(obj.combatPreset)}:{}),
     ...(Object.hasOwn(obj,"islandRules")?{islandRules:parseIslandRules(obj.islandRules)}:{}),
     ...(Object.hasOwn(obj,"regionCount")?{regionCount:parseRegionCount(obj.regionCount)}:{}),
+    ...(Object.hasOwn(obj,"mapType")?{mapType:parseMapType(obj.mapType)}:{}),
     seats,
     board: parseBoard(obj.board),
     startingArmiesRange: parseStartingArmiesRange(obj.startingArmiesRange),
@@ -301,5 +335,7 @@ export function parseReinforcementDivisor(value:unknown):ReinforcementDivisor {
 }
 
 function parseIslandRules(value:unknown):1 {if(value===1)return 1;throw new OptionsError('Unsupported islandRules.','islandRules');}
+
+export function parseMapType(value:unknown):MapTypeChoice {if((MAP_TYPE_CHOICES as readonly unknown[]).includes(value))return value as MapTypeChoice;throw new OptionsError(`mapType must be one of ${MAP_TYPE_CHOICES.join(", ")} (got ${JSON.stringify(value)})`,'mapType');}
 
 export function parseRegionCount(value:unknown):72|96 {if(value===72||value===96)return value;throw new OptionsError('regionCount must be 72 or 96.','regionCount');}

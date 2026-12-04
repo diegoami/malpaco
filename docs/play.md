@@ -21,7 +21,8 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 | Computer opponents | 1, 2 or 3; default 3. You control one seat in normal play. |
 | Starting armies | 1–2, 1–3 or 1–4 armies per country; default 1–3. All seats use the same range, with balanced aggregate budgets apart from unavoidable integer differences. |
 | Disasters and production | Off, Rare, Normal or Often; default Normal. Off removes world events and production-centre stars. |
-| Map size | 46, 72 or 96 regions; default 46. Larger maps add islands and use numbered territory names. |
+| Map type | Seed picks (default), Archipelago, Continents or Pangea (Atlantis). Archipelago is islands joined by sea lanes; Continents is several landmasses of countries joined by ocean routes; Pangea is one landmass, Atlantis. Seed picks lets the game's seed choose one of the three, each equally likely, so the same seed always gives the same type. Continents and Pangea always use place names: real continents, countries and historical regions, or Atlantis's invented realms. Their maps draw heavy borders between countries (realms), and ocean routes as long dashed lines that play like sea lanes; a region you point at or choose shows its country, continent and bonus, for example "Germany (Europe) · +4 when held whole". |
+| Map size | 46, 72 or 96 regions for every map type; default 46. Larger Archipelago maps add islands and use numbered territory names. |
 | Combat rules | Defender wins ties (default), or Legacy (reroll ties). Applies to a new match. |
 
 Settings during play pauses the game. **Button labels and computer turn speed take effect immediately** and do not change match rules or actions. The other choices apply only to the next game. Return to the map to continue the current match, or choose New game to use the new setup. Help reports the running game's combat rule even when a different rule is selected for the next game. The ordinary launcher picks a new seed; seed and choices determine the initial map and deal, and the same actions reproduce its dice sequence.
@@ -72,7 +73,9 @@ Playable card-set alternatives show a row of three small card symbols, including
 5. **Move or finish:** optionally make one adjacent friendly transfer; confirming it ends the turn. Otherwise choose End turn.
 6. **Reward and events:** capturing at least one country can earn a card at turn end. A world event may follow. Informational notices close after three seconds of unpaused play, then the next seat proceeds.
 
-New games receive **max(2, floor(countries owned ÷ 3))** armies plus bonuses for islands completely owned. Eight countries give two base armies; nine give three. Partial island control gives no island bonus; bonuses for several complete islands add together. Older kept matches retain their original income rules.
+New games receive **max(2, floor(countries owned ÷ 3))** armies plus bonuses for islands completely owned. Eight countries give two base armies; nine give three. Partial island control gives no island bonus; bonuses for several complete islands add together.
+
+On Continents and Pangea maps the bonus belongs to each **country** (on Pangea, each realm of Atlantis): the regions inside one heavy border. A country completely owned pays **half its regions plus half its entrances, each rounded down, at least 2 and at most its number of regions**. Entrances are its regions that touch another country by a land border, sea lane or ocean route. Pointing at or choosing a region shows the bonus, for example "Germany (Europe) · +4 when held whole". Holding a whole continent pays nothing beyond its countries' bonuses. Older kept matches retain their original income rules.
 
 Place the pool where you intend to defend or attack. A country must keep at least one army after a transfer. A large enemy stack does not make an attack illegal: two armies at the source are enough to attempt a normal-game attack. Conservative guidance comparisons are advice, not a strength gate.
 
