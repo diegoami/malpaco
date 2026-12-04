@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "0.5.5",
-  "sourceCommit": "996a3586c14958e44ec8ee0d0639f9068d84d9d1",
-  "capturedAt": "2026-12-03T17:08:28.446Z",
+  "version": "0.6.0",
+  "sourceCommit": "d72ca4bda1b1704aaea1f8359b013d5d08b74252",
+  "capturedAt": "2026-12-04T03:38:20.505Z",
   "dirty": true,
   "command": "npm run manual:refresh",
   "browser": "Version 1.63.0",
@@ -17,11 +17,11 @@
     ]
   },
   "sources": {
-    "package.json": "6d0f0fd34a27ca3458a2cb7cf6ee5a14324ffd0cb3e650c4e5f5e50518fc0ddf",
+    "package.json": "203576d40e406feaa5a40fc0f6eeb3ce95e69222f2842fecd95ac9a8a4cd7314",
     "src/main.ts": "3f8e12a745f4b8371c64907aa5c10424fe56328ebf2831d5669d491bc708279c",
     "src/ui/gameVersion.ts": "66f01821936ff000237b56b8d8396bd63b437a1f19c5200e508da94a8de3fca5",
-    "docs/play.md": "a6e66e7e60c724a170355b2ab72970ba22b856f3031a1b8f881955894c168b2c",
-    "src/ui/help.ts": "e48900014faf244bedd57e3a191e40fa33bae07888b3ec0b424acaf02db70d11",
+    "docs/play.md": "f203e0a3053746c4576235cee903e623b9aa57bc26d53f8fc38b7e69c2b53a06",
+    "src/ui/help.ts": "7049b689f31a8c20250bcca6e0a7aacc64344aa78237406b16e4214205001938",
     "src/ui/icons.ts": "b1264ab48dfc72991dabfc7dbfb1c41798b618a046760a81ac5e29bc198f04cd",
     "src/ui/battleChrome.ts": "f92a3af607be6977439bee8adb37fe96ffc9f98e08c2f6cb47c3703785943b48",
     "src/ui/scoreboard.ts": "2604ce58936f7543b5068911874608c9e214090c930e9c593d94cf9d6a4df542",
@@ -40,7 +40,7 @@
     "src/ui/provinceAction.ts": "d1bc675259be79b3e15f573046e6c4f6e267791a17e14f73c102694c0dc77184",
     "src/ui/textCommands.ts": "f2cd70ef93ac419c1e4f35708d22d7961673e46734e587d98fdcb02afcd9ed20",
     "src/ui/referenceBattleGame.ts": "b950733eb82e10fa1f19f67185c72c2f0efa3d7be5d74b7bd9306eafe811a783",
-    "src/styles.css": "83348ac46bf84a4c4f35025177b3b19dede014fb4b6d570833bbe88dcc6e1d36",
+    "src/styles.css": "71d860ab95e51f8b5781f8f604688c7df545bfea4503e815521ac121bd8c73cf",
     "tests/e2e/player-manual.spec.ts": "23758ea3fd9ffa4d7264d69818a01372121202273dc403565c62d562f491e9c5",
     "tests/e2e/event-fixture.ts": "88129172716dc8cdfcf998500a1eeb855bafdcc84420bc4547a8fade0a5890b1",
     "vite.config.ts": "c5ab3a851708896949c89875acc306a8bbe28c74d636f58b31e792d7b5fbabe3",
@@ -48,14 +48,14 @@
     "tools/manual/refresh.mjs": "9451f886a027546cd384f0a9a239ef3803e6f282d54a8b03f8ce44f78f92643f"
   },
   "files": {
-    "index.html": "a62ba0b0cbd254ce26ba7ca00efcb02019c9cbc44ec1373633f6650856b5771f",
-    "manual-images/launcher.png": "a392b182e848b0b316c09e74fd66ad356226f00ec592e1580a44ca78a4d91ca5",
-    "manual-images/map.png": "228d0877722d5e4105354447436b3b92c17d3a1ce38f28b332b890a7b56537bc",
-    "manual-images/phone.png": "df2488b0cf42ce6049df6755bfa8678fff5614f96d98dd3e01c6ba60d45632b5",
-    "manual-images/attack.png": "f455164303cf872ea28f20b9362328dbe3dfb90413639be7d2e40cc868b5a23c",
-    "manual-images/capture.png": "dc754dba468e28b0a09f9c6c8981a391ba4831a247366499ca86143d0f1d7d76",
-    "manual-images/cards.png": "59c21ae79466fa0bbfa998fc0c426b330f82bbd99fbdad709cb79c1f3d8dd197",
-    "manual-images/event.png": "7e3da1d44e1eb7578ba8cabf69d7b6d86598466d02d83d31040ee6c7a1f9e8eb",
-    "manual-images/results.png": "ebe451570b629f746015bf78449c8c28a58eddae889c810042fa9ac33a2a704b"
+    "index.html": "de49ef3863f1e26138efaaef656db4f4d54422b317d3d1a90e403684e05d1306",
+    "manual-images/launcher.png": "8afa85fc895ce5938a3fa5e7105dced1242b71a88e7270da11498c1fb509b72f",
+    "manual-images/map.png": "dce086c24b81a7b8f425e3744a481632d56fb7d8acc1acb235644b47beb6f8ac",
+    "manual-images/phone.png": "238d6154e435b5e58103e4dccdd83c82ba0fea743a90948426445739c1da6852",
+    "manual-images/attack.png": "118a8ad3cde2d941c429ab823d831ab5c3c37cb34f9f03fd5e8066e8bde99770",
+    "manual-images/capture.png": "534c44e5865ed553fa280c5b7c8ec1dfbf39bb93fd5aa67d34139de3999b4fc3",
+    "manual-images/cards.png": "d9f73ab0467a4906ef6d265b0dce2618dc7a9f44a873b9b88e86f5fd823293ee",
+    "manual-images/event.png": "e67cf803ce2f19e1bd09056af776617ec58693d14e578df1d459cfabc0e239c3",
+    "manual-images/results.png": "a45d9fcfbf54e0d706c03304b20ea70a8c97411153fe0b7879a76bb6c77ae4c8"
   }
 }
