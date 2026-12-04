@@ -102,6 +102,29 @@ for(const kind of ['continents','pangea'] as const)for(const size of [46,96] as 
  expect(errors).toEqual([]);
 });
 
+// #496: on a phone the area line of a region near the screen edge ran off the screen. Every
+// region in turn takes focus; its name and area lines must stay inside the visible map.
+test('on a phone the name and area lines of every region stay on screen',async({browser})=>{
+ test.setTimeout(180000);
+ const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),page=await context.newPage();
+ await start(page,'pangea',46);
+ const outside=await page.evaluate(()=>{
+  const svg=document.querySelector<SVGSVGElement>('#geographic-map')!,view=svg.getBoundingClientRect();
+  const left=Math.max(view.left,0),right=Math.min(view.right,window.innerWidth),bad:string[]=[];
+  for(const node of svg.querySelectorAll<SVGGElement>('[data-country]')){
+   node.dispatchEvent(new FocusEvent('focus'));
+   for(const line of svg.querySelectorAll<SVGTextElement>('.name-top .name, .name-top .area')){
+    const box=line.getBoundingClientRect();
+    if(box.width&&(box.left<left-0.5||box.right>right+0.5))bad.push(`${node.dataset['country']} ${line.getAttribute('class')} ${Math.round(box.left)}..${Math.round(box.right)}`);
+   }
+   node.dispatchEvent(new FocusEvent('blur'));
+  }
+  return bad;
+ });
+ expect(outside).toEqual([]);
+ await context.close();
+});
+
 /**
  * Owner screenshots (Done-when 3), only when MACROREGION_EVIDENCE_DIR is set: Continents and
  * Pangea at 46/72/96, phone portrait and desktop, start, middle and late game.
@@ -115,13 +138,16 @@ test('screenshots for owner judgement',async({browser})=>{
  for(const kind of ['continents','pangea'] as const)for(const size of [46,72,96] as const){
   const page=await view(browser,false),{seed,text}=await start(page,kind,size);
   // Each stage rests on the human's attack phase, so no computer-turn banner covers the board.
-  const mine=(s:GameState)=>s.phase==='attack'&&s.players[s.currentPlayer]?.kind==='human'&&!s.pendingCapture;
+  // Seats carry no `kind` in a saved state; the human is the seat marked human, else seat 0.
+  const human=(s:GameState)=>Math.max(0,s.players.findIndex(p=>p.kind==='human'));
+  const mine=(s:GameState)=>s.phase==='attack'&&s.currentPlayer===human(s)&&!s.pendingCapture;
   const stages={start:playOn(text,mine),middle:playOn(text,s=>share(s)>=.4&&mine(s)),late:playOn(text,s=>share(s)>=.7&&mine(s))};
   for(const phone of [false,true]){
    const p=phone?await view(browser,true):page;
    for(const [stage,saved] of Object.entries(stages)){
     await resume(p,seed,saved,size);await p.waitForTimeout(3000);
     for(const id of ['#fold-world-event'])if(await p.locator(`${id}:visible`).count())await p.locator(id).click();
+    await expect(p.locator('#phase-announcement')).toBeHidden({timeout:20000});
     await p.waitForTimeout(400);
     await p.screenshot({path:join(root!,`${kind}-${size}-${phone?'phone':'desktop'}-${stage}.png`)});
    }
