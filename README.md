@@ -37,6 +37,14 @@ unpaused seconds, while input choices still require an explicit decision.
 
 New game asks before giving up; Settings holds the scoreboard, and ? opens Help.
 
+## 0.6.0 candidate
+
+0.6.0 adds two map types: **Continents** and **Pangea (Atlantis)**. Countries are bonus
+units, marked by heavy borders, and a Seed picks launcher default chooses the type. See the
+[release notes](docs/releases/0.6.0/RELEASE-NOTES.md), the [scope](docs/plans/release-0.6.md)
+and the [acceptance protocol](docs/releases/0.6.0/ACCEPTANCE.md). Preparation on
+`release/0.6.0` does not publish a new version.
+
 ## Release 0.5.5
 
 [0.5.5 release notes](docs/releases/0.5.5/RELEASE-NOTES.md),

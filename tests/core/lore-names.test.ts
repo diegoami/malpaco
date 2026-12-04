@@ -196,7 +196,7 @@ describe("nameMap", () => {
         }
       }
     }
-  });
+  }, 30000); // 600 namings with full checks: ~2 s locally, near the 5 s default on a busy CI runner.
 
   it("two seeds give different country sets on >= 90% of sampled pairs", () => {
     for (const key of ["t176", "continents46", "pangea46"]) {

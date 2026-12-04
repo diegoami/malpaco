@@ -73,7 +73,9 @@ Playable card-set alternatives show a row of three small card symbols, including
 5. **Move or finish:** optionally make one adjacent friendly transfer; confirming it ends the turn. Otherwise choose End turn.
 6. **Reward and events:** capturing at least one country can earn a card at turn end. A world event may follow. Informational notices close after three seconds of unpaused play, then the next seat proceeds.
 
-New games receive **max(2, floor(countries owned ÷ 3))** armies plus bonuses for islands completely owned. Eight countries give two base armies; nine give three. Partial island control gives no island bonus; bonuses for several complete islands add together. Older kept matches retain their original income rules.
+New games receive **max(2, floor(countries owned ÷ 3))** armies plus bonuses for islands completely owned. Eight countries give two base armies; nine give three. Partial island control gives no island bonus; bonuses for several complete islands add together.
+
+On Continents and Pangea maps the bonus belongs to each **country** (on Pangea, each realm of Atlantis): the regions inside one heavy border. A country completely owned pays **half its regions plus half its entrances, each rounded down, at least 2 and at most its number of regions**. Entrances are its regions that touch another country by a land border, sea lane or ocean route. Pointing at or choosing a region shows the bonus, for example "Germany (Europe) · +4 when held whole". Holding a whole continent pays nothing beyond its countries' bonuses. Older kept matches retain their original income rules.
 
 Place the pool where you intend to defend or attack. A country must keep at least one army after a transfer. A large enemy stack does not make an attack illegal: two armies at the source are enough to attempt a normal-game attack. Conservative guidance comparisons are advice, not a strength gate.
 
