@@ -40,5 +40,21 @@ export class NameLayer {
   const transform=label.getAttribute('transform');
   if(transform)this.el.setAttribute('transform',transform);else this.el.removeAttribute('transform');
   this.el.removeAttribute('display');
+  this.fit(this.text);this.fit(this.area);
+ }
+ /**
+  * Keeps a line inside the visible map (#496: on a phone the area line of a region near the edge
+  * ran off the screen). The line stays centred on its region unless that would cut it; then it
+  * slides inward just enough, or centres on the map when it is wider than the map.
+  */
+ private fit(line:SVGTextElement){
+  line.removeAttribute('dx');
+  const svg=line.ownerSVGElement;
+  if(!svg||line.getAttribute('display')==='none'||typeof line.getBBox!=='function')return;
+  const box=line.getBoundingClientRect(),view=svg.getBoundingClientRect();
+  if(!box.width)return;
+  const margin=4,left=Math.max(view.left,0)+margin,right=Math.min(view.right,window.innerWidth)-margin;
+  const shift=box.width>right-left?(left+right-box.left-box.right)/2:box.right>right?right-box.right:box.left<left?left-box.left:0;
+  if(shift)line.setAttribute('dx',String(shift*line.getBBox().width/box.width));
  }
 }
