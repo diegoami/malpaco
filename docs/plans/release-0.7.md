@@ -37,8 +37,11 @@ opt-in forfeit; scoreboard filters; new dependencies; Android and Windows packag
 issues (#90, #409, #410, #432, #315).
 
 Boundaries: Standard's decisions under today's rules do not change; existing saves, fixtures and
-goldens load unchanged, including the "Normal" they contain. `src/core` stays pure (rule 14) and
-reads public information only: no hidden cards, draw order or RNG. New constants are cited or
-`[designed]` (rule 13). Generated evidence goes to `artifacts/`, then Drive (rule 6). Work stays
-on `release/0.7.0` until publication approval. Published 0.6.0 source and bytes stay as they are.
-T48, T49 and T50 (#93, #94, #95) are superseded by T184–T189.
+goldens load unchanged, including the "Normal" they contain. No released version wrote another
+level from its screens: `Easy` is rejected on load, and a hand-made `Hard` in an old save reads as
+the new Hard. `src/core` stays pure (rule 14) and reads public information only: no hidden cards,
+draw order or RNG. New constants are cited or `[designed]` (rule 13). Generated evidence goes to
+`artifacts/`, then Drive (rule 6). Task branches start from `release/0.7.0` and their PRs target
+it, not `origin/main` (process.md §3), as in 0.6.0. Work stays there until publication approval.
+Published 0.6.0 source and bytes stay as they are. T48, T49 and T50 (#93, #94, #95) are
+superseded by T184–T189.

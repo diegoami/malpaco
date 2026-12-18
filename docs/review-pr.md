@@ -8,10 +8,10 @@ Your final message is the review; post it as one comment on the PR
 Check, in this order:
 1. **Done-when.** Run every Done-when line of the task (in the brief or the PR) yourself and report
    `DW<k>: ran <command> → <result>` or `DW<k>: not run — <reason>`.
-2. **Rule values** (rule 17): every new constant traces to an isle-wars-archaeology finding or is
+2. **Rule values** (rule 13): every new constant traces to an isle-wars-archaeology finding or is
    marked `[designed]` with what was searched.
-3. **Purity** (rule 18): no wall clock, unseeded random or DOM/I/O in `src/core`.
-4. **Originality** (rule 19): nothing copied from the original game.
+3. **Purity** (rule 14): no wall clock, unseeded random or DOM/I/O in `src/core`.
+4. **Originality** (rule 15): nothing copied from the original game.
 5. **Scope:** every changed file is one the task needs; documents the change makes wrong are updated.
 6. **Tests:** would each new test fail without the behaviour it claims? Say how you checked.
 
