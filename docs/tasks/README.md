@@ -310,7 +310,7 @@ requires parent preflight before `status:ready`; dependencies alone are insuffic
 - [T182](T182.md): computer values macroregions; arena check (#487), after T178, T180.
 - [T183](T183.md): 0.6.0 Help, manual and candidate (#488), after T176–T182.
 
-## 0.7.0 (parent #510)
+## 0.7.0 (milestone 7, parent #510)
 
 [Scope and contracts](../plans/release-0.7.md); owner decisions #499.
 
