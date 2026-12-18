@@ -39,9 +39,12 @@ test("real human/computer setup, friendly move, pending save/resume, elimination
   await page.getByLabel("Seats", {exact: true}).selectOption("2");
   await page.getByLabel("Domination win", {exact: true}).uncheck();
   await page.getByRole("button", {name: "Start game", exact: true}).click();
-  const opening = createReferenceGame(referenceMap, fixture.options, victoryRules(fixture.options)); if (!opening.ok) throw Error(opening.errors.join(";"));
+  // T184: the launcher records Standard on new games; the frozen T141 fixture keeps its recorded
+  // Normal strength, so every comparison runs against the launcher-expected options.
+  const launcherOptions = {...fixture.options, computerStrengths: ["Standard" as const]};
+  const opening = createReferenceGame(referenceMap, launcherOptions, victoryRules(launcherOptions)); if (!opening.ok) throw Error(opening.errors.join(";"));
   let state = opening.state;
-  expect(deserializeVersionedMatch(await save(page)).options).toEqual(fixture.options);
+  expect(deserializeVersionedMatch(await save(page)).options).toEqual(launcherOptions);
   await paint(page, state); await screenshot("opening");
   let index = 0, resumed = false, moved = false, battle = false, computer = false, eliminated = false;
   const assertSaved = async (name: string) => { const text = await save(page); writeFileSync(join(evidence, name + ".json"), text); expect(deserializeVersionedMatch(text).state).toEqual(state); return text; };
