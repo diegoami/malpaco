@@ -19,7 +19,7 @@ describe("GameOptions defaults", () => {
     expect(options.board).toBe("generated");
     expect(options.startingArmiesRange).toBe("1-3");
     expect(options.humanShare).toBe(0);
-    expect(options.computerStrengths).toEqual(["Normal", "Normal", "Normal"]);
+    expect(options.computerStrengths).toEqual(["Standard", "Standard", "Standard"]);
     expect(options.eventFrequency).toBe("Normal");
     expect(options.dominationWin).toBe(true);
     expect(options.roundLimit).toBeNull();
@@ -157,7 +157,7 @@ describe("GameOptions validation", () => {
     }
   });
 
-  it("rejects a computerStrengths entry that is not Easy/Normal/Hard", () => {
+  it("rejects a computerStrengths entry that is not Standard/Hard/Harder/Normal (T184)", () => {
     const bad = {
       ...defaultOptions(),
       computerStrengths: ["Normal", "Casual" as unknown as "Normal", "Normal"],
@@ -168,6 +168,18 @@ describe("GameOptions validation", () => {
     } catch (e) {
       expect(e).toBeInstanceOf(OptionsError);
       expect((e as OptionsError).field).toBe("computerStrengths[1]");
+    }
+  });
+
+  it("rejects Easy, which no released version ever wrote (T184)", () => {
+    const bad = { ...defaultOptions(), computerStrengths: ["Easy", "Normal", "Normal"] };
+    try {
+      validateGameOptions(bad);
+      throw new Error("should have thrown");
+    } catch (e) {
+      expect(e).toBeInstanceOf(OptionsError);
+      expect((e as OptionsError).field).toBe("computerStrengths[0]");
+      expect((e as OptionsError).message).toContain("Easy");
     }
   });
 
@@ -206,12 +218,20 @@ describe("newGame(map, rules, options) overload (R2)", () => {
     const { smallSea } = await import("./helpers");
     const options = {
       ...defaultOptions(),
-      computerStrengths: ["Hard", "Easy", "Normal"] as const,
+      computerStrengths: ["Hard", "Harder", "Standard"] as const,
     };
     const state = newGame(smallSea(), classicRules(), options);
     expect(state.players.find((p) => p.id === "seat2")?.difficulty).toBe("Hard");
-    expect(state.players.find((p) => p.id === "seat3")?.difficulty).toBe("Easy");
-    expect(state.players.find((p) => p.id === "seat4")?.difficulty).toBe("Normal");
+    expect(state.players.find((p) => p.id === "seat3")?.difficulty).toBe("Harder");
+    expect(state.players.find((p) => p.id === "seat4")?.difficulty).toBe("Standard");
+  });
+
+  it("a legacy Normal seat loads as it is and keeps its name (T184)", async () => {
+    const { newGame, defaultOptions, classicRules } = await import("../../src/core");
+    const { smallSea } = await import("./helpers");
+    const options = { ...defaultOptions(), computerStrengths: ["Normal", "Normal", "Normal"] as const };
+    const state = newGame(smallSea(), classicRules(), options);
+    expect(state.players.filter((p) => p.kind === "computer").map((p) => p.difficulty)).toEqual(["Normal", "Normal", "Normal"]);
   });
 });
 
@@ -220,7 +240,7 @@ describe("humanShare and computer-only games", () => {
     const options = {
       ...defaultOptions(),
       seats: [{ kind: "human" }, { kind: "human" }, { kind: "computer" }, { kind: "computer" }],
-      computerStrengths: ["Easy", "Hard"],
+      computerStrengths: ["Standard", "Harder"],
     };
     expect(() => validateGameOptions(options)).not.toThrow();
   });

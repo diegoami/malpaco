@@ -1,20 +1,15 @@
-import { activePlayer } from './state';
 import { classifyCardSet } from './cards';
-import { computerView } from './computer-view';
 import { reserveTransfer } from './computer-movement';
 import {planAllocation} from './computer-allocation';
 import {planOffensive} from './computer-offensive';
 import {planMovement} from './computer-positioning';
 import type {ComputerStrategicView} from './computer-view';
 import type { ComputerDecisionView } from './computer-view';
-import type { Action,GameState } from './types';
+import type { Action } from './types';
 
-/** Host eligibility only; decision code receives no GameState or controller flags. */
-export function computerAction(state:GameState):Action|null {
- const mover=activePlayer(state);
- if(!mover||mover.kind!=='computer'||mover.eliminated||state.phase==='finished'||state.phase==='human-loss')return null;
- return decideTacticalAction(computerView(state));
-}
+// T184 moved the host dispatch (`computerAction`) to computer-levels.ts, which picks the chooser
+// by the seat's level. This file holds only decision code; Standard's planners are not edited.
+
 /** Approved scripted baseline computer108/111/112, pinned ae298e37 computer.md.
  * Army/Surge gain first, Raid last, oldest discard; no stream draws or strength
  * timing/foresight. Designed stable ties: fewer Wilds, then indices/target IDs.

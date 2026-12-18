@@ -19,7 +19,8 @@ import type { NameChoice } from "./flavour-names";
 // decision 9: domination win on by default; switchable off.
 // decision 10: round limit off by default; 20, 30 or 40.
 // variety.md decision V9: event frequency is Off / Rare / Normal / Often.
-// computer.md decision A2: each computer seat defaults to Normal.
+// computer.md decisions A1–A3 / owner decisions #499 (T184): each computer seat defaults to
+// Standard — today's computer, decision for decision; "Normal" is accepted as the legacy name.
 // Animation speed and sound stay in the file (a saved game restores them)
 // but the rules engine never reads them.
 
@@ -94,7 +95,7 @@ export interface GameOptions {
   readonly startingArmiesRange: StartingArmiesRange;
   /** −4..+4, applied per human seat in turn order (C-STA-03, decision 6). Ignored when no human seat is in the list. */
   readonly humanShare: number;
-  /** One entry per computer seat, in seat order (computer.md A2: default Normal). */
+  /** One entry per computer seat, in seat order (computer.md A1–A3; T184: default Standard, the legacy "Normal" still loads). */
   readonly computerStrengths: readonly Difficulty[];
   /** Off / Rare / Normal / Often (variety.md V9). */
   readonly eventFrequency: EventFrequency;
@@ -146,7 +147,7 @@ export function defaultOptions(): GameOptions {
     board: "generated",
     startingArmiesRange: "1-3",
     humanShare: 0,
-    computerStrengths: ["Normal", "Normal", "Normal"],
+    computerStrengths: ["Standard", "Standard", "Standard"],
     eventFrequency: "Normal",
     dominationWin: true,
     roundLimit: null,
@@ -203,9 +204,11 @@ function parseComputerStrengths(
   }
   for (let i = 0; i < value.length; i++) {
     const v = value[i];
-    if (v !== "Easy" && v !== "Normal" && v !== "Hard") {
+    // T184: the level names are Standard, Hard and Harder; legacy "Normal" keeps loading (every
+    // released version wrote it) and "Easy" is rejected — no released version ever wrote it.
+    if (v !== "Standard" && v !== "Hard" && v !== "Harder" && v !== "Normal") {
       throw new OptionsError(
-        `computerStrengths[${i}] must be "Easy", "Normal" or "Hard" (got ${JSON.stringify(v)})`,
+        `computerStrengths[${i}] must be "Standard", "Hard", "Harder" or the legacy "Normal" (got ${JSON.stringify(v)})`,
         `computerStrengths[${i}]`,
       );
     }

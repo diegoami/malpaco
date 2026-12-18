@@ -2,7 +2,7 @@ import {beforeAll,expect,test} from 'vitest';
 import {defaultOptions} from '../../src/core/options';
 import {islandRules,raidCardsRules} from '../../src/core/state';
 import {createGeographicGame} from '../../src/core/geographic-game';
-import {computerAction} from '../../src/core/computer';
+import {computerAction} from '../../src/core';
 import {apply} from '../../src/core/rules';
 import {deserializeVersionedMatch,serializeVersionedMatch,GEOGRAPHIC_EVENT_MATCH_IDENTITY,GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY} from '../../src/core/match-save';
 import type {GameState,WorldEventKind} from '../../src/core/types';

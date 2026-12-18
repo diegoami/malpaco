@@ -15,7 +15,7 @@ export const ARENA_LIMITS={roundCap:100,actionCap:20_000} as const;
 /** T182: the arena's map types; absent means Archipelago, so earlier configs and case IDs keep their meaning. */
 export type ArenaMapType='archipelago'|'continents'|'pangea';
 export interface ArenaConfig {
- readonly cohort:'development'|'evaluation'|'survey';readonly mapTypes?:readonly ArenaMapType[];readonly seeds:readonly number[];readonly regions:readonly (46|72|96)[];
+ readonly cohort:'development'|'evaluation'|'survey'|'strength';readonly mapTypes?:readonly ArenaMapType[];readonly seeds:readonly number[];readonly regions:readonly (46|72|96)[];
  readonly policies:readonly string[];readonly ties:readonly ('reroll'|'defender')[];readonly actionCap?:number;readonly roundCap?:number;
 }
 export interface ArenaCase {
@@ -38,8 +38,10 @@ export const hashArena=(value:unknown)=>createHash('sha256').update(JSON.stringi
  * rotation on each unchanged deal. Rotations/repeats are correlated observations.
  * [designed] T182: the `survey` cohort (seeds 2000–2099) holds the 100 paired seeds of the
  * map-type survey, disjoint from the development/evaluation cohorts; `mapTypes` is a further axis.
+ * [designed] T184: the `strength` cohort (seeds 3000–3199) is the held-out adoption cohort for
+ * the computer-level gates (#499 decision 2), disjoint from every other cohort.
  */
-export const ARENA_COHORTS={development:{low:0,count:32},evaluation:{low:1000,count:32},survey:{low:2000,count:100}} as const;
+export const ARENA_COHORTS={development:{low:0,count:32},evaluation:{low:1000,count:32},survey:{low:2000,count:100},strength:{low:3000,count:200}} as const;
 export function scheduleArena(config:ArenaConfig):ArenaCase[]{
  const fail=()=>{throw Error('Invalid arena configuration/seed partition');};
  if(!config||typeof config!=='object'||Object.keys(config).some(k=>!['cohort','seeds','regions','policies','ties','actionCap','roundCap','mapTypes'].includes(k)))fail();

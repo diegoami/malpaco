@@ -1,6 +1,6 @@
 import {expect,test} from 'vitest';
 import {apply} from '../../src/core/rules';
-import {computerAction,decideComputerAction} from '../../src/core/computer';
+import {computerAction,decideComputerAction} from '../../src/core';
 import {computerView} from '../../src/core/computer-view';
 import type {ComputerCountry,ComputerDecisionView} from '../../src/core/computer-view';
 import {deserializeVersionedMatch,serializeVersionedMatch} from '../../src/core/match-save';

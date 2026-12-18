@@ -4,7 +4,7 @@ import {generateGeographicBoard} from "../../src/core/geographic-board";
 import {createGeographicGame} from "../../src/core/geographic-game";
 import {defaultOptions, validateGameOptions} from "../../src/core/options";
 import {apply} from "../../src/core/rules";
-import {computerAction} from "../../src/core/computer";
+import {computerAction} from "../../src/core";
 import type {GameOptions} from "../../src/core/options";
 import type {GameState} from "../../src/core/types";
 

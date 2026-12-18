@@ -51,7 +51,7 @@ export function saveCombatRulesSettings(value:unknown,store:NextGameStore=browse
  */
 export function nextGameOptions(seed:number,settings:NextGameSettings=readNextGameSettings()):GameOptions {
  const type=resolveMapType(settings.mapType,seed),{names:_themed,...lore}=defaultOptions();
- return {...(type==='archipelago'?defaultOptions():{...lore,mapType:type}),seed,...(settings.mapSize===46?{}:{regionCount:settings.mapSize,...(type==='archipelago'?{names:'numbered' as const}:{})}),islandRules:1,...(settings.combatRules==='defender'?{combatPreset:'defender-v1' as const}:{}),startingArmiesRange:settings.startingArmiesRange,eventFrequency:settings.eventFrequency,seats:[{kind:'human'},...Array.from({length:settings.computerOpponents},()=>({kind:'computer' as const}))],computerStrengths:Array.from({length:settings.computerOpponents},()=> 'Normal' as const)};
+ return {...(type==='archipelago'?defaultOptions():{...lore,mapType:type}),seed,...(settings.mapSize===46?{}:{regionCount:settings.mapSize,...(type==='archipelago'?{names:'numbered' as const}:{})}),islandRules:1,...(settings.combatRules==='defender'?{combatPreset:'defender-v1' as const}:{}),startingArmiesRange:settings.startingArmiesRange,eventFrequency:settings.eventFrequency,seats:[{kind:'human'},...Array.from({length:settings.computerOpponents},()=>({kind:'computer' as const}))],computerStrengths:Array.from({length:settings.computerOpponents},()=> 'Standard' as const)};
 }
 export class NextGameSettingsDialog {
  readonly button=h('button',{id:'next-game-settings-button',type:'button','aria-label':'Settings for the next game'},'Settings');

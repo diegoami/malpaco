@@ -3,13 +3,17 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import * as core from '../../src/core';
 import corpus from '../../fixtures/arena/baseline-031.json';
+import standardGames from '../../fixtures/arena/standard-060-games.json';
 import type * as Arena from '../../tools/arena/model';
 import type * as Policies from '../../tools/arena/policies';
+import type * as Pool from '../../tools/arena/pool';
 
 const modules=import.meta.glob('../../tools/arena/model.ts',{eager:true});
 const policyModules=import.meta.glob('../../tools/arena/policies.ts',{eager:true});
+const poolModules=import.meta.glob('../../tools/arena/pool.ts',{eager:true});
 function arena():typeof Arena {const api=Object.values(modules)[0];expect(api).toHaveProperty('scheduleArena',expect.any(Function));return api as typeof Arena;}
 function policies():typeof Policies {const api=Object.values(policyModules)[0];expect(api).toHaveProperty('baseline031',expect.any(Function));return api as typeof Policies;}
+function pool():typeof Pool {const api=Object.values(poolModules)[0];expect(api).toHaveProperty('poolRuns',expect.any(Function));return api as typeof Pool;}
 const config={cohort:'development' as const,seeds:[0],regions:[46 as const],policies:['baseline-031','largest-gap-v1'],ties:['reroll' as const]};
 
 test('frozen comparator reproduces the released public-decision corpus and provenance',()=>{
@@ -151,4 +155,57 @@ for(const mapType of ['continents','pangea'] as const)test(`T182: ${mapType} res
  expect(start.state.map.provinces.some(p=>p.borders.some(n=>islandOf.get(n)!==p.island))).toBe(true);
  const other=api.createArenaStart(cases[1]!);if(!other.ok)throw Error(other.errors.join(';'));
  expect(other.state.map).toEqual(start.state.map);expect(other.state.ownerOf).toEqual(start.state.ownerOf);
+});
+
+test('T184: standard-v1 is the registered production Standard chooser',()=>{
+ const api=arena(),p=policies();
+ expect(p.POLICY_DESCRIPTORS['standard-v1']!.sourceCommit).toBe('73093c3201d9cb94a7f5ac28c666152ee76b390f');
+ const start=api.createArenaStart(api.scheduleArena(config)[0]!);if(!start.ok)throw Error('start');
+ const view=core.computerView(start.state);
+ expect(p.decideArenaPolicy('standard-v1',view)).toEqual(core.decideTacticalAction(view));
+ // The recorded yardstick decisions flow through the registry entry unchanged.
+ const recorded=standardGames.games[0]!;
+ expect(recorded.case.policies).toEqual(['standard-v1','standard-v1']);
+});
+
+test('T184: the strength cohort accepts 3000 and 3199 and rejects 2999, 3200 and every other cohort seed',()=>{
+ const api=arena();
+ expect(api.scheduleArena({...config,cohort:'strength',seeds:[3000,3199]})).toHaveLength(8);
+ for(const seeds of [[2999],[3200],[0],[1000],[2000],[2099],[3000,3000]]){
+  expect(()=>api.scheduleArena({...config,cohort:'strength',seeds} as unknown as Arena.ArenaConfig),JSON.stringify(seeds)).toThrow();
+ }
+});
+
+test('T184: the pool helper pools two run directories and matches hand-computed intervals',()=>{
+ const helper=pool();
+ const row=(id:number,seed:number,policies:string[],winner:string|null,status:Arena.ArenaRow['status']='finished',replay:boolean|null=true):Arena.ArenaRow=>
+  ({case:{id:`case-${id}`,cohort:'strength',seed,regions:46,policies,ties:'reroll',firstOffset:0,actionCap:20000,roundCap:100},
+    status,error:null,actions:10,roundAtStop:5,winner:winner??null,winnerPolicy:winner,replayVerified:replay,
+    optionsHash:null,initialHash:null,finalHash:null,historyHash:'',failedAction:null,reason:null});
+ // run-a: seeds 100,101 with two games each (a wins 2 then 1); run-b: seeds 102,103 with four each (3, 2).
+ const runA=[row(1,100,['a','b'],'a'),row(2,100,['a','b'],'a'),row(3,101,['a','b'],'a'),row(4,101,['a','b'],'b'),
+  // an unfinished game shares seed 101 but never enters a denominator.
+  row(5,101,['a','b'],'a','unfinished',true)] as Arena.ArenaRow[];
+ const runB=[row(6,102,['a','b'],'a'),row(7,102,['a','b'],'a'),row(8,102,['a','b'],'b'),row(9,102,['a','b'],'a'),
+  row(10,103,['a','b'],'a'),row(11,103,['a','b'],'b'),row(12,103,['a','b'],'a'),row(13,103,['a','b'],'b')] as Arena.ArenaRow[];
+ const jsonl=(rows:Arena.ArenaRow[])=>rows.map(r=>JSON.stringify(r)).join('\n');
+ const report=helper.poolRuns(()=>jsonl(runA),['run-a']);
+ expect(report).toMatchObject({runs:['run-a'],games:5,valid:4,
+  byPolicy:{a:{opportunities:4,wins:3,rate:3/4},b:{opportunities:4,wins:1,rate:1/4}}});
+ // Two run directories: 13 rows, 12 valid, a wins 8 of 12; per-seed fractions 1, 0.5, 0.75, 0.5.
+ const pooled=helper.poolRuns((dir)=>jsonl(dir==='run-a'?runA:runB),['run-a','run-b']);
+ expect(pooled).toMatchObject({runs:['run-a','run-b'],games:13,valid:12,
+  byPolicy:{a:{opportunities:12,wins:8,rate:8/12},b:{opportunities:12,wins:4,rate:4/12}}});
+ const clustered=pooled.clustered['a']!;
+ expect(clustered.rate).toBe((1+0.5+0.75+0.5)/4);
+ expect(clustered.seeds).toBe(4);
+ expect(clustered.games).toBe(12);
+ // Hand-computed 95% t interval (df 3, t=3.182446): fractions [1, 0.5, 0.75, 0.5], mean 0.6875,
+ // unbiased variance 0.171875/3, se 0.1196786666, half-width 0.380872 → [0.306628, 1.068372→1].
+ expect(clustered.ci95[1]).toBe(1);
+ expect(clustered.ci95[0]).toBeCloseTo(0.3066284,5);
+ // A shard containing a case id the other already holds is refused.
+ expect(()=>helper.poolRuns((dir)=>jsonl(dir==='run-a'?runA:[...runB,row(1,104,['a','b'],'a')]),['run-a','run-b'])).toThrow(/Duplicate arena case/);
+ // No valid games for a policy is an error, not a zero.
+ expect(()=>helper.clusteredWinRate(runA.filter(r=>r.status==='finished').map(r=>({...r,status:'refused' as const})),'a')).toThrow(/no valid games/);
 });

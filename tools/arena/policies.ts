@@ -1,5 +1,6 @@
 import type {Action} from '../../src/core/types';
 import type {ComputerStrategicView} from '../../src/core/computer-view';
+import {decideTacticalAction} from '../../src/core/computer';
 import {baseline031} from './frozen-031';
 import {planAllocation,ALLOCATION_PARAMETERS} from '../../src/core/computer-allocation';
 import {planMovement,MOVEMENT_PARAMETERS} from '../../src/core/computer-positioning';
@@ -11,6 +12,14 @@ export const POLICY_DESCRIPTORS:Readonly<Record<string,{
  readonly purpose:string;readonly sourceCommit?:string;readonly sourceHashes?:Readonly<Record<string,string>>;
  readonly parameters?:Readonly<Record<string,number>>;
 }>>=Object.freeze({
+ 'standard-v1':{purpose:'T184 production Standard chooser (decideTacticalAction): today\'s computer, decision for decision; the yardstick level the strength gates measure against',sourceCommit:'73093c3201d9cb94a7f5ac28c666152ee76b390f',sourceHashes:{
+  'src/core/computer.ts':'9a9c381bc9eedfeac329c66f49a4d0783d741e3fe794103229e8e423aac1662e',
+  'src/core/computer-allocation.ts':'297295a9785804e89d4fa0b72da3d133653cc37574681245553cee1cf0e863b3',
+  'src/core/computer-offensive.ts':'78d3b17bad005193a00185b07e68ceb83ea6737eae087b402415597845220915',
+  'src/core/computer-positioning.ts':'2d9c7abf7b0873ba713d61a94dcec8eabfc210e92b610802d03a32780eb86ad1',
+  'src/core/computer-movement.ts':'b5807d32b3577f54d0e4085580207f019b9849edea5a5003645a74540e23ad99',
+  'src/core/computer-view.ts':'8940e23fdcbbf49e911376d977debc950710664e800d24c128b2fa0140124d32',
+ }},
  'baseline-031':{purpose:'Frozen released v0.3.1 decision/card/reserve logic',sourceCommit:'6e75ad9cff3529b3bb13d1dff31a336a86c64627',sourceHashes:{
   'src/core/computer.ts':'0a468ff9e85cb956a7df36219d960cc753f7ac81b48657de0c896ed458a38e0b',
   'src/core/computer-movement.ts':'b5807d32b3577f54d0e4085580207f019b9849edea5a5003645a74540e23ad99',
@@ -24,6 +33,7 @@ export const POLICY_DESCRIPTORS:Readonly<Record<string,{
 });
 export function decideArenaPolicy(id:string,view:ComputerStrategicView):Action|null {
  if(!Object.hasOwn(POLICY_DESCRIPTORS,id))throw Error(`Unknown policy ${id}`);
+ if(id==='standard-v1')return decideTacticalAction(view);
  if(id==='tactical-v1'){
   const action=planAllocation(view).action??baseline031(view);
   const offensive=planOffensive(view);if(offensive.action)return offensive.action;
