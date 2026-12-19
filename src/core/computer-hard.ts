@@ -30,8 +30,10 @@ export const HARD_PARAMETERS=Object.freeze({
 });
 
 /** The candidate's answer to the worst threat, or null when it cannot answer. Answer the worst
- * threat first: reinforce it, move toward it, or attack that stack when the odds favour it. */
+ * threat first: reinforce it, move toward it, or attack that stack when the odds favour it.
+ * A pending discard, raid or capture must be resolved first: no other command is legal then. */
 function threatResponse(view:ComputerStrategicView):Action|null {
+ if(view.pendingDiscard||view.pendingRaid||view.pendingCapture)return null;
  const threats=findThreats(view);
  const worst=threats[0];
  if(!worst)return null;
@@ -46,15 +48,18 @@ function threatResponse(view:ComputerStrategicView):Action|null {
     ||(a.pair.from<b.pair.from?-1:a.pair.from>b.pair.from?1:0));
   if(answers[0])return {...answers[0]!.pair};
  }
- // Move toward it: an adjacent owned stack walks into the threatened country. Only when the
- // threatened country can still be reinforced by a neighbour this turn (one transfer per turn).
+ // Move toward it: the end-of-turn transfer walks an adjacent owned stack into the threatened
+ // country. Only in the redeploy phase, where the move is the turn's remaining business: an
+ // attack-phase threat that no attack can answer is left to Standard's own plans rather than
+ // pausing the candidate's offence for it (the first development run showed the passive shape
+ // loses duels: hard-c1 stopped attacking whenever any stack stood near its border).
  const moves=view.movePairs
   .filter((pair)=>pair.to===worst.country)
   .sort((a,b)=>{
    const from=(pair:Extract<Action,{kind:'friendlyMove'}>)=>view.countries.find(c=>c.id===pair.from)?.armies??0;
    return from(b)-from(a)||(a.from<b.from?-1:a.from>b.from?1:0);
   });
- if(moves[0]&&(view.phase==='attack'||view.phase==='redeploy'))return {...moves[0]};
+ if(moves[0]&&view.phase==='redeploy')return {...moves[0]};
  return null;
 }
 

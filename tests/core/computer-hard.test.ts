@@ -99,6 +99,19 @@ describe('hard-c1: leader check and threat response (T185)',()=>{
   expect(decideHardAction(witness)).toEqual({kind:'friendlyMove',from:'S',to:'T'});
  });
 
+ it('does not pause its offence for a threat it cannot answer: Standard\'s attack stands',()=>{
+  // The 16-stack is a threat, but the only answer (S 6 -> e) is below the attack odds floor.
+  // The candidate keeps Standard's own attack instead of spending the turn on a transfer.
+  const witness=pairs(view([
+   c('T','me',2,['e']),c('e','other',16,['T','S']),c('S','me',6,['e']),
+   c('B','me',12,['s']),c('s','other',1,['B']),
+   ...Array.from({length:40},(_,i)=>c(`L${i}`,'L',3,[])),
+  ]));
+  const standard=decideTacticalAction(witness);
+  expect(standard).toEqual({kind:'attack',from:'B',to:'s'});
+  expect(decideHardAction(witness)).toEqual(standard);
+ });
+
  it('returns Standard\'s action exactly when no leader and no threat exist',()=>{
   const witness=pairs(view([
    c('A','me',3,['s']),c('s','other',1,['A']),
@@ -125,6 +138,19 @@ describe('hard-c1: leader check and threat response (T185)',()=>{
   // The chooser receives no controller flags, so the decision cannot depend on the leader's kind.
   expect(decideHardAction(witness)).toEqual({kind:'attack',from:'A',to:'LC'});
   expect(decideHardAction(structuredClone(witness))).toEqual(decideHardAction(witness));
+ });
+
+ it('resolves a pending discard before answering any threat: no other command is legal',()=>{
+  const witness=pairs(view([
+   c('T','me',2,['e']),c('e','other',12,['T','S']),c('S','me',9,['T']),
+   ...Array.from({length:42},(_,i)=>c(`L${i}`,'L',3,[])),
+  ],{phase:'attack',pendingDiscard:true,ownHand:['Anchor','Compass','Lantern','Anchor','Wild','Compass']}));
+  // Without the guard this witness answered the threat with a friendlyMove, which the engine
+  // refuses while a discard is pending ("choose a discard before drawing") - the defect that
+  // produced 11 error games in the first development run. A discard pending mid-attack is the
+  // shape the arena hit: a capture drew into a full hand.
+  expect(decideHardAction(witness)).toEqual(decideTacticalAction(witness));
+  expect(decideHardAction(witness)).toEqual({kind:'discardCard',handIndex:0});
  });
 
  it('keeps its parameters inside the bounded-odds vocabulary and the design\'s leader numbers',()=>{
