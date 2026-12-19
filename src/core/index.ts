@@ -68,7 +68,12 @@ export { MATCH_SAVE_VERSION, deserializeMatch, serializeMatch, REFERENCE_MATCH_I
 export type { MatchIdentity, LoadedVersionedMatch } from "./match-save";
 
 export { computerAction, decideLevelAction } from "./computer-levels";
-export { decideHardAction, HARD_PARAMETERS, LEADER_ATTACK_ODDS } from "./computer-hard";
+export { decideHardAction, planHardAction, HARD_PARAMETERS, LEADER_ATTACK_ODDS } from "./computer-hard";
+export type { HardDecision, HardLevel } from "./computer-hard";
+export { planCards, raidTargetFor, plannedFirstAttack, raidPlan, surgeNeeded, shieldChance, CARD_PARAMETERS, SURGE_INCOME, SURGE_HAND, RAID_MIN_STACK, ATTACK_THRESHOLD, RAID_MIN_UNSHIELDED } from "./computer-cards-plan";
+export type { CardPlanReason, RaidPlan } from "./computer-cards-plan";
+export { planOffensiveLarge, LARGE_OFFENSIVE_PARAMETERS } from "./computer-campaign-large";
+export type { LargeOffensiveDecision } from "./computer-campaign-large";
 export { findLeader, leaderThresholds, LEADER_COUNTRIES, LEADER_ADJUSTED, LEADER_RATIO } from "./computer-leader";
 export { findThreats, THREAT_TOLERANCE, THREAT_ATTACK_ODDS } from "./computer-threat";
 export type { LeaderSeat } from "./computer-leader";
