@@ -50,7 +50,18 @@ describe('threat detection (T185)',()=>{
   expect(threats[0]!.enemy).toBe('E2');
  });
 
+ it('never sums adjacent stacks: two that would take the country together are no threat',()=>{
+  // 8 against 8 is below the tolerance (7/15); 16 against 8 would be far above it (15/23).
+  const garrison=8;
+  const paired=view([c('G','me',garrison,['E1','E2']),c('E1','enemy',8,['G']),c('E2','enemy',8,['G'])]);
+  expect(findThreats(paired)).toEqual([]);
+  // Control: one stack clearly above the garrison (10 against 8: 9/17) is a threat on its own.
+  const single=view([c('G','me',garrison,['E']),c('E','enemy',10,['G'])]);
+  expect(findThreats(single).map(t=>t.enemy)).toEqual(['E']);
+ });
+
  it('finds no threat without a mover (spectator boards)',()=>{
+
   const board=view([c('T','me',2,['E']),c('E','enemy',12,['T'])],{playerId:null});
   expect(findThreats(board)).toEqual([]);
  });

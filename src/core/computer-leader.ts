@@ -12,9 +12,10 @@ import type {ComputerStrategicView} from './computer-view';
  * field, so the formula cannot treat a human leader differently from a computer leader.
  *
  * On 72- and 96-region maps both counts scale with the domination target. [designed] The factor
- * is the map's domination target over the 46-region target (floor(3·46/4) = 35), rounded; with
- * domination off (no target) it is the country count over 46. Searched: the design states the
- * thresholds at the product's 46-region shape and no source states larger-map values.
+ * is the map's domination target over the 46-region target (dominationThreshold(46) =
+ * floor((3·46+3)/4) = 35, victory.ts), rounded; with domination off (no target) it is the
+ * country count over 46. Searched: the design states the thresholds at the product's 46-region
+ * shape and no source states larger-map values.
  */
 export const LEADER_COUNTRIES=28;  // computer.md "The leader check", A5: at least 28 countries.
 export const LEADER_ADJUSTED=22;   // computer.md A16: adjusted count at least 22.

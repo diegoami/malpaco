@@ -1,7 +1,9 @@
 import {describe,expect,it} from 'vitest';
-import {decideTacticalAction,malpacoRules} from '../../src/core';
-import {decideHardAction,HARD_PARAMETERS,LEADER_ATTACK_ODDS} from '../../src/core/computer-hard';
-import {THREAT_TOLERANCE} from '../../src/core/computer-threat';
+import {createGame,decideTacticalAction,defaultOptions,malpacoRules} from '../../src/core';
+import {computerView} from '../../src/core/computer-view';
+import {findLeader} from '../../src/core/computer-leader';
+import {decideHardAction,planHardAction,HARD_PARAMETERS,LEADER_ATTACK_ODDS} from '../../src/core/computer-hard';
+import {findThreats,THREAT_TOLERANCE} from '../../src/core/computer-threat';
 import {CAPTURE_RISK_SCALE} from '../../src/core/computer-risk';
 import type {ComputerCountry,ComputerStrategicView} from '../../src/core/computer-view';
 import type {Action} from '../../src/core/types';
@@ -18,14 +20,16 @@ function view(countries:ComputerCountry[],overrides:Partial<ComputerStrategicVie
  };
 }
 const c=(id:string,owner:string,armies:number,neighbours:string[]):ComputerCountry=>({id,owner,armies,neighbours});
-/** Fill attackPairs/movePairs from the board exactly as computerView does (all legal pairs). */
+/** Fill attackPairs/movePairs from the board exactly as computerView does: the mover's legal
+ * pairs only (legalAttacks and friendlySources list the active player's). */
 function pairs(built:ComputerStrategicView):ComputerStrategicView {
  const byId=new Map(built.countries.map(x=>[x.id,x]));
- const attackPairs=built.countries.flatMap(from=>from.neighbours.flatMap(to=>{
+ const mine=built.countries.filter(from=>from.owner===built.playerId);
+ const attackPairs=mine.flatMap(from=>from.neighbours.flatMap(to=>{
   const target=byId.get(to)!;
   return target.owner!==from.owner&&from.armies>target.armies?[{kind:'attack' as const,from:from.id,to}]:[];
  }));
- const movePairs=built.countries.flatMap(from=>from.neighbours.flatMap(to=>{
+ const movePairs=mine.flatMap(from=>from.neighbours.flatMap(to=>{
   const target=byId.get(to)!;
   return target.owner===from.owner&&target.id!==from.id?[{kind:'friendlyMove' as const,from:from.id,to}]:[];
  }));
@@ -80,36 +84,37 @@ describe('hard-c1: leader check and threat response (T185)',()=>{
   expect(decideHardAction(witness)).toEqual({kind:'reinforce',province:'V1',amount:5});
  });
 
- it('attacks a massed border stack when the odds favour it, where Standard raids the small front',()=>{
+ it('attacks a massed border stack when the odds favour it, where Standard takes the cheap capture first',()=>{
+  // The 12-stack can take T almost surely. Behind it stands an 80-stack, so the capture would be
+  // exposed to a retake: Standard's planner rates it below the cheap capture B -> s and takes
+  // that first. The candidate answers the threat first: S 60 against the stack is far above the
+  // odds floor. (A faithful view lists only the mover's attack pairs; the first version of this
+  // witness also listed the enemy's, which made Standard's planner bail out - fixed in pairs().)
   const witness=pairs(view([
-   c('T','me',2,['e']),c('e','other',4,['T','S']),c('S','me',24,['e']),
-   c('B','me',3,['s']),c('s','other',1,['B']),
+   c('T','me',2,['e','S']),c('e','other',12,['T','S','f']),c('f','other',80,['e']),c('S','me',60,['e','T']),
+   c('B','me',6,['s']),c('s','other2',1,['B']),
    ...Array.from({length:40},(_,i)=>c(`L${i}`,'L',3,[])),
   ]));
+  expect(findThreats(witness)[0]).toMatchObject({country:'T',enemy:'e'});
   expect(decideTacticalAction(witness)).toEqual({kind:'attack',from:'B',to:'s'});
   expect(decideHardAction(witness)).toEqual({kind:'attack',from:'S',to:'e'});
+  expect(planHardAction(witness).reason).toBe('threat-attack');
  });
 
- it('moves toward the threatened country when no attack or placement can answer',()=>{
+ it('never moves armies for a threat: the turn\'s one transfer is Standard\'s own, not the threat response\'s',()=>{
+  // The 6-stack threatens T and no attack answers it; S is an interior stack next to T, so the
+  // transfer S -> T would answer it. Standard's movement planner makes that transfer itself.
+  // The threat response has two answers, reinforcing and attacking: a transfer of its own,
+  // bounded to the turns Standard would otherwise end, fired three times in 17 325 arena
+  // decisions (T185 review R1), so it was removed and the candidate returns Standard's move.
   const witness=pairs(view([
-   c('T','me',2,['e']),c('e','other',12,['T','S']),c('S','me',9,['T']),
+   c('T','me',2,['e','S']),c('e','other',6,['T']),c('S','me',9,['T']),
    ...Array.from({length:42},(_,i)=>c(`L${i}`,'L',3,[])),
-  ],{phase:'redeploy'}));
-  expect(decideTacticalAction(witness)).toEqual({kind:'endTurn'});
-  expect(decideHardAction(witness)).toEqual({kind:'friendlyMove',from:'S',to:'T'});
- });
-
- it('does not pause its offence for a threat it cannot answer: Standard\'s attack stands',()=>{
-  // The 16-stack is a threat, but the only answer (S 6 -> e) is below the attack odds floor.
-  // The candidate keeps Standard's own attack instead of spending the turn on a transfer.
-  const witness=pairs(view([
-   c('T','me',2,['e']),c('e','other',16,['T','S']),c('S','me',6,['e']),
-   c('B','me',12,['s']),c('s','other',1,['B']),
-   ...Array.from({length:40},(_,i)=>c(`L${i}`,'L',3,[])),
   ]));
   const standard=decideTacticalAction(witness);
-  expect(standard).toEqual({kind:'attack',from:'B',to:'s'});
+  expect(standard).toMatchObject({kind:'friendlyMove',from:'S',to:'T'});
   expect(decideHardAction(witness)).toEqual(standard);
+  expect(planHardAction(witness)).toMatchObject({reason:'standard',threat:{country:'T',enemy:'e'}});
  });
 
  it('returns Standard\'s action exactly when no leader and no threat exist',()=>{
@@ -132,25 +137,39 @@ describe('hard-c1: leader check and threat response (T185)',()=>{
   expect(decideHardAction(witness)).toEqual({kind:'raidTarget',province:'LA'});
  });
 
- it('judges a human leader and a computer leader identically: the public view has no seat kinds',()=>{
-  const witness=leaderWitness();
-  for(const country of witness.countries)expect(Object.keys(country).sort()).toEqual(['armies','id','neighbours','owner']);
-  // The chooser receives no controller flags, so the decision cannot depend on the leader's kind.
-  expect(decideHardAction(witness)).toEqual({kind:'attack',from:'A',to:'LC'});
-  expect(decideHardAction(structuredClone(witness))).toEqual(decideHardAction(witness));
+ it('reads no seat kinds: a human leader and a computer leader give the same real projection and decision',()=>{
+  // Two real games that differ only in the leader seat's controller kind, in the attack phase
+  // with the leader on 30 countries. The projection copies no controller flag, so the chooser
+  // cannot treat a human leader differently from a computer one.
+  const made=createGame({...defaultOptions(),seed:5,seats:[{kind:'computer'},{kind:'human'},{kind:'human'}],computerStrengths:['Standard']});
+  if(!made.ok)throw Error(made.errors.join('; '));
+  const human=structuredClone(made.state),me=human.players[0]!.id,leader=human.players[1]!.id;
+  for(const province of human.map.provinces.slice(0,30))human.ownerOf[province.id]=leader;
+  for(const province of human.map.provinces.slice(30))human.ownerOf[province.id]=me;
+  human.phase='attack';human.reinforcementPool=0;
+  const computer={...human,players:human.players.map((p,i)=>i===1?{...p,kind:'computer' as const}:p)};
+  const a=computerView(human),b=computerView(computer);
+  expect(a.phase).toBe('attack');
+  expect(a).toEqual(b);
+  expect(JSON.stringify([a,b])).not.toMatch(/"kind":"(human|computer)"/);
+  expect(findLeader(a)).toEqual({id:leader,countries:30});
+  expect(decideHardAction(a)).toEqual(decideHardAction(b));
+  expect(decideHardAction(a)).not.toBeNull();
  });
 
  it('resolves a pending discard before answering any threat: no other command is legal',()=>{
+  // Attack phase, a discard pending (a capture drew into a full hand - the shape the arena hit)
+  // and an answer well above the odds floor available: S 24 against e 4 (23/27). Without the
+  // guard the candidate answers the threat with that attack, which the engine refuses while a
+  // discard is pending ("choose a discard before drawing") - the defect that produced 11 error
+  // games in the first development run.
   const witness=pairs(view([
-   c('T','me',2,['e']),c('e','other',12,['T','S']),c('S','me',9,['T']),
+   c('T','me',2,['e','S']),c('e','other',4,['T','S']),c('S','me',24,['e','T']),
    ...Array.from({length:42},(_,i)=>c(`L${i}`,'L',3,[])),
   ],{phase:'attack',pendingDiscard:true,ownHand:['Anchor','Compass','Lantern','Anchor','Wild','Compass']}));
-  // Without the guard this witness answered the threat with a friendlyMove, which the engine
-  // refuses while a discard is pending ("choose a discard before drawing") - the defect that
-  // produced 11 error games in the first development run. A discard pending mid-attack is the
-  // shape the arena hit: a capture drew into a full hand.
-  expect(decideHardAction(witness)).toEqual(decideTacticalAction(witness));
+  expect(decideTacticalAction(witness)).toEqual({kind:'discardCard',handIndex:0});
   expect(decideHardAction(witness)).toEqual({kind:'discardCard',handIndex:0});
+  expect(planHardAction(witness).reason).toBe('pending');
  });
 
  it('keeps its parameters inside the bounded-odds vocabulary and the design\'s leader numbers',()=>{

@@ -1,4 +1,6 @@
 import {describe,expect,it} from 'vitest';
+import {createGame,defaultOptions} from '../../src/core';
+import {computerView} from '../../src/core/computer-view';
 import {findLeader,leaderThresholds,LEADER_ADJUSTED,LEADER_COUNTRIES,LEADER_RATIO} from '../../src/core/computer-leader';
 import type {ComputerStrategicView} from '../../src/core/computer-view';
 
@@ -63,14 +65,28 @@ describe('the leader check (T185)',()=>{
   expect(findLeader(board(45,20,31))).toBeNull();
  });
 
- it('ties on the top count break deterministically to the smaller seat id',()=>{
-  expect(findLeader(view46({aaa:30,bbb:16}))!.id).toBe('aaa');
+ it('breaks a tie on the top count deterministically to the smaller seat id, in either order',()=>{
+  // 30 each: both over the count threshold (28), so the tie-break alone decides.
+  expect(findLeader(view46({aaa:30,bbb:30}))!.id).toBe('aaa');
+  expect(findLeader(view46({bbb:30,aaa:30}))!.id).toBe('aaa');
+  // A tie under the count threshold is no leader at all: the ratio is 1 against an equal count.
+  expect(findLeader(view46({bbb:23,aaa:23}))).toBeNull();
  });
 
- it('judges a human leader and a computer leader identically: the public view has no seat kinds',()=>{
-  const human=view46({me:6,L:30,x:10}),computer=view46({me:6,L:30,x:10});
-  // The country records carry no kind field for any seat, so the formula cannot differ.
-  for(const country of [...human.countries,...computer.countries])expect(Object.keys(country).sort()).toEqual(['armies','id','neighbours','owner']);
-  expect(findLeader(human)).toEqual(findLeader(computer));
+ it('reads no seat kinds: a human leader and a computer leader give the same real projection',()=>{
+  // Two real games that differ only in the leader seat's controller kind. The projection
+  // (computerView) copies no controller flag, so the counts the leader check reads are equal.
+  const made=createGame({...defaultOptions(),seed:5,seats:[{kind:'human'},{kind:'human'},{kind:'human'}],computerStrengths:[]});
+  if(!made.ok)throw Error(made.errors.join('; '));
+  const human=structuredClone(made.state),me=human.players[0]!.id,leader=human.players[1]!.id;
+  for(const province of human.map.provinces.slice(0,30))human.ownerOf[province.id]=leader;
+  for(const province of human.map.provinces.slice(30))human.ownerOf[province.id]=me;
+  const computer={...human,players:human.players.map((p,i)=>i===1?{...p,kind:'computer' as const}:p)};
+  const a=computerView(human),b=computerView(computer);
+  expect(a).toEqual(b);
+  // The projection's shape: no key names a controller kind anywhere in the view.
+  expect(JSON.stringify([a,b])).not.toMatch(/"kind":"(human|computer)"/);
+  expect(findLeader(a)).toEqual({id:leader,countries:30});
+  expect(findLeader(b)).toEqual(findLeader(a));
  });
 });
