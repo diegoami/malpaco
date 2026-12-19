@@ -68,6 +68,11 @@ export { MATCH_SAVE_VERSION, deserializeMatch, serializeMatch, REFERENCE_MATCH_I
 export type { MatchIdentity, LoadedVersionedMatch } from "./match-save";
 
 export { computerAction, decideLevelAction } from "./computer-levels";
+export { decideHardAction, HARD_PARAMETERS, LEADER_ATTACK_ODDS } from "./computer-hard";
+export { findLeader, leaderThresholds, LEADER_COUNTRIES, LEADER_ADJUSTED, LEADER_RATIO } from "./computer-leader";
+export { findThreats, THREAT_TOLERANCE, THREAT_ATTACK_ODDS } from "./computer-threat";
+export type { LeaderSeat } from "./computer-leader";
+export type { Threat } from "./computer-threat";
 
 export { createReferenceGame } from "./reference-game";
 
