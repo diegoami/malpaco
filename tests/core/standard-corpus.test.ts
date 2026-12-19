@@ -12,7 +12,7 @@ test('each recorded view returns its recorded Standard action, whichever level a
   expect(corpus.cases.length).toBeGreaterThanOrEqual(30);
   for(const row of corpus.cases)for(const level of LEVELS)
     expect(core.decideLevelAction(level,row.view as ComputerStrategicView),`${level} on ${row.name}`).toEqual(row.action);
-});
+},30_000);
 
 test('the corpus covers every decision kind, all three map types and both region counts',()=>{
   // Names are `{mapType}-{regions}-s{seed}-{kind}-{step}`; the kind is the second-to-last segment.

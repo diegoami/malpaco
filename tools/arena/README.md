@@ -50,7 +50,8 @@ node tools/arena/run.mjs --config artifacts/T132/smoke.json --out artifacts/T132
 ```
 
 The output directory must be fresh and inside `artifacts/`. Development seeds
-are 0–31; evaluation seeds are 1000–1031; survey seeds are 2000–2099. Supported sizes are 46/72/96, policy
+are 0–31; evaluation seeds are 1000–1031; survey seeds are 2000–2099; strength
+seeds are 3000–3199. Supported sizes are 46/72/96, policy
 rosters have 2–4 seats, and ties are `reroll` or `defender`. Default stopping caps
 are 100 completed rounds and 20,000 actions; smaller positive `roundCap` and
 `actionCap` values are explicit diagnostics, recorded in every case. Larger caps,
