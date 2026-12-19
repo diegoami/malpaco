@@ -106,12 +106,12 @@ Nothing generated goes into Git: write it under `artifacts/` (ignored). Then:
   GitHub release, `python3 tools/artifacts.py release <tag> <file>...`. CI also keeps its
   screenshots and playable archive as Actions artifacts for 14 days.
 - **Otherwise** (proof runs, measurements, diagnostics): the owner's
-  [Google Drive folder](https://drive.google.com/drive/folders/1aUlXfup_GwQOxF3njvXODbOPyrublgeS)
+  [Google Drive folder](https://drive.google.com/drive/folders/1q-suMy_eiuTSwo1n9m0qNp6v0vk2rEXD)
   (`artifacts.json`), through `tools/artifacts.py`, the same interface as goal2's:
   `push [--to T<nn>] <path>...` uploads, `pull [NAME...]` copies into `artifacts/`, `where`
   prints the location. Link the subfolder in the PR or issue.
 - **Setup**, once per machine: install rclone, then
-  `rclone config create malpacodrive drive scope=drive root_folder_id=1aUlXfup_GwQOxF3njvXODbOPyrublgeS`
+  `rclone config create malpacodrive drive scope=drive root_folder_id=1q-suMy_eiuTSwo1n9m0qNp6v0vk2rEXD`
   (a browser login; the remote sees only this folder). **Cloud sessions:** the environment's
   secret `MALPACO_RCLONE_TOKEN` holds the remote's token (the JSON after `token =` in
   `rclone config show malpacodrive`); the session-start hook installs rclone and creates the
