@@ -1,6 +1,11 @@
 import type {ComputerStrategicView} from './computer-view';
 import type {Action} from './types';
-import {decideTacticalAction} from './computer';
+import {decideComputerAction,decideTacticalAction} from './computer';
+import {planAllocation} from './computer-allocation';
+import {planMovement} from './computer-positioning';
+import {planOffensive} from './computer-offensive';
+import {planOffensiveLarge} from './computer-campaign-large';
+import {planCards,raidTargetFor,type CardPlanReason} from './computer-cards-plan';
 import {findLeader,LEADER_ADJUSTED,LEADER_COUNTRIES,LEADER_RATIO} from './computer-leader';
 import {findThreats,THREAT_ATTACK_ODDS,THREAT_TOLERANCE,type Threat} from './computer-threat';
 import {estimateCapturePath} from './computer-risk';
@@ -36,13 +41,24 @@ export const HARD_PARAMETERS=Object.freeze({
  leaderAttackOdds:LEADER_ATTACK_ODDS,threatTolerance:THREAT_TOLERANCE,threatAttackOdds:THREAT_ATTACK_ODDS,
 });
 
+/** The arena-only Hard candidates. hard-c1 (T185): leader check and threat response. hard-c2
+ * (T186): card timing too. hard-c2x (T186): every attack planned too, where Standard's planner
+ * stops on its work budget. */
+export type HardLevel='hard-c1'|'hard-c2'|'hard-c2x';
+
 /** Why the candidate chose its action, for tests and arena instrumentation. */
 export interface HardDecision {
  readonly action:Action|null;
  /** pending: a pending discard, raid or capture is resolved (Standard's, or the leader's raid
-  * target); threat-*: the two answers to the worst threat; leader; standard. */
- readonly reason:'pending'|'threat-reinforce'|'threat-attack'|'leader'|'standard';
+  * target); threat-*: the two answers to the worst threat; leader; standard; cards-plan (hard-c2
+ * and hard-c2x): the card timing of computer-cards-plan. */
+ readonly reason:'pending'|'threat-reinforce'|'threat-attack'|'leader'|'standard'|'cards-plan';
  readonly threat:Threat|null;
+ /** hard-c2x: which planner decided an attack-phase action — planOffensive, the large planner
+  * after planOffensive's budget stop, or neither (the frozen script then plays, as for Standard). */
+ readonly offensive?:'planned'|'large'|'script';
+ /** With reason cards-plan: what the card plan did. */
+ readonly cardPlan?:CardPlanReason;
 }
 const cmp=(a:string,b:string)=>a<b?-1:a>b?1:0;
 
@@ -88,8 +104,39 @@ function leaderAdjustment(view:ComputerStrategicView,base:Action|null):Action|nu
  return {...candidates[0]!.pair};
 }
 
-/** The `hard-c1` plan: threat response, then Standard's composition, then the leader check. */
-export function planHardAction(view:ComputerStrategicView):HardDecision {
+/** Standard's composition (decideTacticalAction) with its offensive step open: allocation, else
+ * the frozen script; the offensive planner's action when it has one; movement after a stop.
+ * decideTacticalAction is this with `offensive = planOffensive(...).action`. */
+function composition(view:ComputerStrategicView,offensive:(view:ComputerStrategicView)=>Action|null):Action|null {
+ const script=planAllocation(view).action??decideComputerAction(view);
+ const attack=offensive(view);if(attack)return attack;
+ return script?.kind==='friendlyMove'||script?.kind==='endTurn'?planMovement(view).action??script:script;
+}
+
+/** hard-c2x's offensive step: planOffensive's choice when it decides; where it stops on its work
+ * budget, the large planner ranks the same campaigns; when that gives up too, the script plays. */
+function coveredOffensive(view:ComputerStrategicView):{readonly action:Action|null;readonly how:'planned'|'large'|'script'} {
+ const planned=planOffensive(view);
+ if(planned.action||planned.reason!=='budget')return {action:planned.action,how:planned.action?'planned':'script'};
+ const large=planOffensiveLarge(view);
+ return large.action?{action:large.action,how:'large'}:{action:null,how:'script'};
+}
+
+/** A candidate's plan. Every level: threat response first (survival outranks aggression), then
+ * the base action (Standard's composition; hard-c2x's with attack coverage), then the leader
+ * check may replace it. hard-c2 and hard-c2x plan their cards in the cards phase. With no
+ * behaviour active the action is Standard's, exactly. */
+export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1'):HardDecision {
+ // T186: card timing. A pending raid lands where the card plan says; otherwise the plan trades
+ // the set worth most this turn or keeps the cards.
+ if(level!=='hard-c1'&&view.phase==='cards'&&!view.pendingDiscard&&!view.pendingCapture){
+  if(view.pendingRaid){
+   const target=raidTargetFor(view);
+   return {action:target?{kind:'raidTarget',province:target}:decideTacticalAction(view),reason:'cards-plan',threat:null};
+  }
+  const plan=planCards(view);
+  return {action:plan.action,reason:'cards-plan',threat:null,cardPlan:plan.reason};
+ }
  // A pending discard, raid or capture must be resolved first: no other command is legal then.
  const pending=view.pendingDiscard||view.pendingRaid||view.pendingCapture;
  const worst=pending?null:findThreats(view)[0]??null;
@@ -100,13 +147,15 @@ export function planHardAction(view:ComputerStrategicView):HardDecision {
   const attack=attackAnswer(view,worst);
   if(attack)return {action:attack,reason:'threat-attack',threat:worst};
  }
- const base=decideTacticalAction(view);
+ const covered=level==='hard-c2x'?coveredOffensive(view):null;
+ const base=covered?composition(view,()=>covered.action):decideTacticalAction(view);
  const leader=leaderAdjustment(view,base);
- return leader?{action:leader,reason:'leader',threat:worst}
-  :{action:base,reason:pending?'pending':'standard',threat:worst};
+ const detail=covered?{offensive:covered.how}:{};
+ return leader?{action:leader,reason:'leader',threat:worst,...detail}
+  :{action:base,reason:pending?'pending':'standard',threat:worst,...detail};
 }
 
-/** The `hard-c1` chooser: threat response, then Standard's composition, then the leader check. */
-export function decideHardAction(view:ComputerStrategicView):Action|null {
- return planHardAction(view).action;
+/** A candidate's chooser. `hard-c1` by default: T185's candidate, unchanged. */
+export function decideHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1'):Action|null {
+ return planHardAction(view,level).action;
 }

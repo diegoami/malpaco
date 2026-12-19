@@ -2,6 +2,8 @@ import type {Action} from '../../src/core/types';
 import type {ComputerStrategicView} from '../../src/core/computer-view';
 import {decideTacticalAction} from '../../src/core/computer';
 import {decideHardAction,HARD_PARAMETERS} from '../../src/core/computer-hard';
+import {CARD_PARAMETERS} from '../../src/core/computer-cards-plan';
+import {LARGE_OFFENSIVE_PARAMETERS} from '../../src/core/computer-campaign-large';
 import {baseline031} from './frozen-031';
 import {planAllocation,ALLOCATION_PARAMETERS} from '../../src/core/computer-allocation';
 import {planMovement,MOVEMENT_PARAMETERS} from '../../src/core/computer-positioning';
@@ -22,6 +24,8 @@ export const POLICY_DESCRIPTORS:Readonly<Record<string,{
   'src/core/computer-view.ts':'8940e23fdcbbf49e911376d977debc950710664e800d24c128b2fa0140124d32',
  }},
  'hard-c1':{purpose:'T185 arena-only Hard candidate: Standard\'s composition plus the leader check and the threat response; no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v])])},
+ 'hard-c2':{purpose:'T186 arena-only Hard candidate: hard-c1 plus card timing (computer.md A7/A10); no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v]),...Object.entries(CARD_PARAMETERS).map(([k,v])=>[`cards.${k}`,v])])},
+ 'hard-c2x':{purpose:'T186 arena-only Hard candidate: hard-c2 plus attack coverage where Standard\'s offensive planner stops on its work budget; no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v]),...Object.entries(CARD_PARAMETERS).map(([k,v])=>[`cards.${k}`,v]),...Object.entries(LARGE_OFFENSIVE_PARAMETERS).map(([k,v])=>[`large.${k}`,v])])},
  'baseline-031':{purpose:'Frozen released v0.3.1 decision/card/reserve logic',sourceCommit:'6e75ad9cff3529b3bb13d1dff31a336a86c64627',sourceHashes:{
   'src/core/computer.ts':'0a468ff9e85cb956a7df36219d960cc753f7ac81b48657de0c896ed458a38e0b',
   'src/core/computer-movement.ts':'b5807d32b3577f54d0e4085580207f019b9849edea5a5003645a74540e23ad99',
@@ -37,6 +41,8 @@ export function decideArenaPolicy(id:string,view:ComputerStrategicView):Action|n
  if(!Object.hasOwn(POLICY_DESCRIPTORS,id))throw Error(`Unknown policy ${id}`);
  if(id==='standard-v1')return decideTacticalAction(view);
  if(id==='hard-c1')return decideHardAction(view);
+ if(id==='hard-c2')return decideHardAction(view,'hard-c2');
+ if(id==='hard-c2x')return decideHardAction(view,'hard-c2x');
  if(id==='tactical-v1'){
   const action=planAllocation(view).action??baseline031(view);
   const offensive=planOffensive(view);if(offensive.action)return offensive.action;

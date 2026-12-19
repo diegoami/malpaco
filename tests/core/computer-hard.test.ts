@@ -1,5 +1,7 @@
 import {describe,expect,it} from 'vitest';
-import {createGame,decideTacticalAction,defaultOptions,malpacoRules} from '../../src/core';
+import {createGame,decideComputerAction,decideTacticalAction,defaultOptions,malpacoRules} from '../../src/core';
+import {planOffensive} from '../../src/core/computer-offensive';
+import {planOffensiveLarge} from '../../src/core/computer-campaign-large';
 import {computerView} from '../../src/core/computer-view';
 import {findLeader} from '../../src/core/computer-leader';
 import {decideHardAction,planHardAction,HARD_PARAMETERS,LEADER_ATTACK_ODDS} from '../../src/core/computer-hard';
@@ -7,6 +9,7 @@ import {findThreats,THREAT_TOLERANCE} from '../../src/core/computer-threat';
 import {CAPTURE_RISK_SCALE} from '../../src/core/computer-risk';
 import type {ComputerCountry,ComputerStrategicView} from '../../src/core/computer-view';
 import type {Action} from '../../src/core/types';
+import type {CardKind} from '../../src/core/cards';
 
 const combat=malpacoRules().combat;
 /** A synthetic public view with the product's combat shape; adjacency is symmetric by construction. */
@@ -179,5 +182,97 @@ describe('hard-c1: leader check and threat response (T185)',()=>{
   expect(THREAT_TOLERANCE).toBe(CAPTURE_RISK_SCALE/2);
   expect(LEADER_ATTACK_ODDS).toBeGreaterThan(THREAT_TOLERANCE);
   expect(HARD_PARAMETERS.threatAttackOdds).toBeGreaterThanOrEqual(LEADER_ATTACK_ODDS);
+ });
+});
+
+
+/** A recorded attack-phase position from development play (standard-v1 against standard-v1,
+ * development cohort), compactly: countries as [id, owner, armies, neighbours], islands as
+ * [bonus, provinces], attack pairs as [from, to], province ids without their prefix. */
+interface RecordedPosition {
+ c:[string,string,number,string[]][];i:[number,string[]][];a:[string,string][];playerId:string;attacksThisTurn:number;
+ drawCount:number;discardCount:number;discardTop:CardKind|null;ownHand:CardKind[];handCounts:Record<string,number>;
+ round:number;turnOrder:string[];roundOrder:string[];dominationTarget:number|null;capturedThisTurn:boolean;
+ ties:'reroll'|'defender';capture:'all'|'choice';
+}
+/** Development seed 16, defender ties, round 16: stacks to 59 armies. Standard's planner stops on
+ * its cell budget (845 706 cells) and the script attacks 21 -> 23. */
+const RECORDED_RANKED=`{"c":[["0","seat2",1,["1","2","3","4","5","6"]],["1","seat2",4,["0","2","3","25"]],["2","seat2",9,["0","1","6"]],["3","seat2",3,["0","1"]],["4","seat2",1,["0","5","6","14","38"]],["5","seat2",1,["0","4"]],["6","seat2",8,["0","2","4"]],["7","seat1",2,["10","11","12","45"]],["8","seat1",14,["9","10","12","20","36"]],["9","seat1",1,["8","11","12"]],["10","seat1",1,["7","8","12"]],["11","seat1",1,["7","9","12"]],["12","seat1",1,["7","8","9","10","11"]],["13","seat2",1,["14","15","16","17","18"]],["14","seat2",13,["13","17","38","4"]],["15","seat2",1,["13","16","27"]],["16","seat2",1,["13","15","18"]],["17","seat2",1,["13","14","18","31"]],["18","seat2",1,["13","16","17"]],["19","seat2",1,["22","23","39"]],["20","seat2",3,["21","22","23","8","33"]],["21","seat1",7,["20","23","45"]],["22","seat2",1,["19","20","23"]],["23","seat2",2,["19","20","21","22"]],["24","seat2",1,["26","27","28"]],["25","seat2",1,["28","1"]],["26","seat2",1,["24","27","40"]],["27","seat2",1,["24","26","28","15"]],["28","seat2",1,["24","25","27"]],["29","seat2",1,["30","31","32"]],["30","seat2",1,["29","31"]],["31","seat2",1,["29","30","32","17"]],["32","seat2",1,["29","31","41","43"]],["33","seat1",9,["35","36","20"]],["34","seat1",1,["35","36"]],["35","seat1",1,["33","34","36"]],["36","seat1",1,["33","34","35","8"]],["37","seat2",1,["38","39"]],["38","seat2",1,["37","14","4"]],["39","seat2",1,["37","19"]],["40","seat2",1,["42","26"]],["41","seat2",1,["42","32","43"]],["42","seat2",2,["40","41"]],["43","seat2",53,["44","45","41","32"]],["44","seat2",59,["43","45"]],["45","seat1",52,["43","44","7","21"]]],"i":[[5,["0","1","2","3","4","5","6"]],[5,["7","8","9","10","11","12"]],[6,["13","14","15","16","17","18"]],[5,["19","20","21","22","23"]],[5,["24","25","26","27","28"]],[4,["29","30","31","32"]],[4,["33","34","35","36"]],[3,["37","38","39"]],[3,["40","41","42"]],[3,["43","44","45"]]],"a":[["8","20"],["21","20"],["21","23"],["33","20"],["45","43"],["45","44"]],"playerId":"seat1","attacksThisTurn":0,"drawCount":11,"discardCount":21,"discardTop":"Wild","ownHand":["Shield","Lantern","Anchor"],"handCounts":{"seat1":3,"seat2":5},"round":16,"turnOrder":["seat1","seat2"],"roundOrder":["seat1","seat2"],"dominationTarget":35,"capturedThisTurn":false,"ties":"defender","capture":"choice"}`;
+/** Development seed 2, defender ties, round 2: stacks to 17 armies. Standard's planner stops on
+ * its budget (the move-in planning needs position headroom it no longer has) and the script
+ * attacks 17 -> 14. */
+const RECORDED_STOP=`{"c":[["0","seat2",2,["3","5","6","17"]],["1","seat1",1,["3","33","21"]],["2","seat1",1,["3","4","6"]],["3","seat1",2,["0","1","2","6"]],["4","seat2",1,["2","5","6"]],["5","seat2",1,["0","4","6"]],["6","seat2",1,["0","2","3","4","5"]],["7","seat2",2,["8","9","11","12","39"]],["8","seat2",3,["7","10","12","13"]],["9","seat2",1,["7","11","29"]],["10","seat2",3,["8","12","13"]],["11","seat2",3,["7","9","12","35"]],["12","seat1",3,["7","8","10","11"]],["13","seat2",1,["8","10"]],["14","seat2",1,["17","18","19"]],["15","seat1",1,["16","18","42","41"]],["16","seat2",1,["15","18","19"]],["17","seat1",17,["14","18","31","0"]],["18","seat2",1,["14","15","16","17","19"]],["19","seat2",1,["14","16","18"]],["20","seat2",2,["21","22","23","24"]],["21","seat2",1,["20","23","24","33","1"]],["22","seat1",3,["20","24"]],["23","seat2",1,["20","21"]],["24","seat1",3,["20","21","22"]],["25","seat1",5,["28","29","35"]],["26","seat1",1,["27","28"]],["27","seat1",1,["26","28","29","45"]],["28","seat1",1,["25","26","27","29"]],["29","seat1",1,["25","27","28","9"]],["30","seat1",1,["31","32"]],["31","seat1",1,["30","32","33","17"]],["32","seat1",2,["30","31"]],["33","seat1",2,["31","21","1"]],["34","seat1",1,["35","36","37"]],["35","seat1",4,["34","37","11","25"]],["36","seat1",2,["34","37"]],["37","seat1",2,["34","35","36"]],["38","seat2",1,["39","40","41"]],["39","seat2",14,["38","41","7","42"]],["40","seat2",1,["38","41"]],["41","seat2",1,["38","39","40","15"]],["42","seat2",1,["45","15","39"]],["43","seat1",2,["44"]],["44","seat1",3,["43","45"]],["45","seat2",1,["42","44","27"]]],"i":[[5,["0","1","2","3","4","5","6"]],[6,["7","8","9","10","11","12","13"]],[5,["14","15","16","17","18","19"]],[3,["20","21","22","23","24"]],[5,["25","26","27","28","29"]],[4,["30","31","32","33"]],[3,["34","35","36","37"]],[4,["38","39","40","41"]],[4,["42","43","44","45"]]],"a":[["3","0"],["3","6"],["12","7"],["12","8"],["12","10"],["12","11"],["17","14"],["17","18"],["17","0"],["22","20"],["24","20"],["24","21"],["33","21"],["35","11"],["44","45"]],"playerId":"seat1","attacksThisTurn":2,"drawCount":38,"discardCount":0,"discardTop":null,"ownHand":["Anchor"],"handCounts":{"seat1":1,"seat2":1},"round":2,"turnOrder":["seat1","seat2"],"roundOrder":["seat2","seat1"],"dominationTarget":35,"capturedThisTurn":true,"ties":"defender","capture":"choice"}`;
+function recorded(json:string):ComputerStrategicView {
+ const r=JSON.parse(json) as RecordedPosition,id=(n:string)=>`province_${n}`;
+ const countries=r.c.map(([n,owner,armies,neighbours])=>({id:id(n!),owner,armies,neighbours:neighbours.map(id)}));
+ const byId=new Map(countries.map(x=>[x.id,x]));
+ return {
+  strategy:{islands:r.i.map(([bonus,provinces],k)=>({id:`island_${k}`,bonus,provinces:provinces.map(id)})),
+   combat:{...combat,ties:r.ties,capture:r.capture},reinforcementDivisor:3,turnSequence:'reinforcement',turnOrder:r.turnOrder,
+   roundOrder:r.roundOrder,round:r.round,roundLimit:null,dominationTarget:r.dominationTarget,capture:null,capturedThisTurn:r.capturedThisTurn},
+  playerId:r.playerId,phase:'attack',cardStage:'raid-v1',pendingCapture:false,pendingDiscard:false,pendingRaid:false,
+  ownHand:r.ownHand,handCounts:r.handCounts,drawCount:r.drawCount,discardCount:r.discardCount,discardTop:r.discardTop,reinforcementPool:0,
+  countries,
+  attackPairs:r.a.map(([from,to])=>({kind:'attack' as const,from:id(from),to:id(to)})),
+  // Move pairs as computerView lists them: each owned stack of two or more, to each owned neighbour.
+  movePairs:countries.filter(x=>x.owner===r.playerId&&x.armies>=2)
+   .flatMap(from=>from.neighbours.flatMap(to=>byId.get(to)?.owner===r.playerId?[{kind:'friendlyMove' as const,from:from.id,to}]:[])),
+  attacksThisTurn:r.attacksThisTurn,attackBudget:r.c.length,
+ };
+}
+
+describe('hard-c2 and hard-c2x (T186): every attack planned, and card timing',()=>{
+ it('on a recorded big-stack position where Standard gives up on budget, hard-c2x ranks the campaigns and attacks elsewhere',()=>{
+  const view=recorded(RECORDED_RANKED);
+  // Standard gives up: the planner stops on its work budget and the frozen script's attack plays.
+  expect(planOffensive(view)).toMatchObject({reason:'budget',action:null,modelCells:845706,positions:52});
+  expect(decideTacticalAction(view)).toEqual({kind:'attack',from:'province_21',to:'province_23'});
+  // The large planner ranks the same shortlist: a different attack, with its expected gain.
+  const large=planOffensiveLarge(view);
+  expect(large).toMatchObject({reason:'candidate',action:{kind:'attack',from:'province_33',to:'province_20'},positions:28});
+  expect(large.utility!.lower).toBeGreaterThan(0);
+  expect(view.attackPairs).toContainEqual(large.action);
+  // hard-c2x makes that attack; hard-c2 and hard-c1 make Standard's.
+  const c2x=planHardAction(view,'hard-c2x');
+  expect(c2x).toMatchObject({reason:'standard',offensive:'large',action:{kind:'attack',from:'province_33',to:'province_20'}});
+  expect(planHardAction(view,'hard-c2').action).toEqual({kind:'attack',from:'province_21',to:'province_23'});
+  expect(decideHardAction(view)).toEqual(decideTacticalAction(view));
+  expect(planHardAction(view,'hard-c2x')).toEqual(c2x);
+ });
+
+ it('on a recorded position where Standard gives up, hard-c2x can stop instead: a reasoned stop',()=>{
+  const view=recorded(RECORDED_STOP);
+  expect(planOffensive(view)).toMatchObject({reason:'budget',action:null});
+  expect(decideTacticalAction(view)).toEqual({kind:'attack',from:'province_17',to:'province_14'});
+  const large=planOffensiveLarge(view);
+  expect(large).toMatchObject({reason:'stop',action:{kind:'friendlyMove',from:'province_25',to:'province_35',amount:4}});
+  expect(planHardAction(view,'hard-c2x')).toMatchObject({reason:'standard',offensive:'large',
+   action:{kind:'friendlyMove',from:'province_25',to:'province_35',amount:4}});
+  expect(planHardAction(view,'hard-c2').action).toEqual({kind:'attack',from:'province_17',to:'province_14'});
+ });
+
+ it('where Standard\'s planner decides, hard-c2x is Standard, decision for decision',()=>{
+  // No coverage without a budget stop: on every earlier witness board of this file the offensive
+  // step is Standard's own, so hard-c2x and hard-c1 return the same action as Standard's layers.
+  for(const build of [leaderWitness,ninthStackWitness])for(const phase of ['attack','reinforce'] as const){
+   const view={...build(),phase,reinforcementPool:phase==='reinforce'?5:0};
+   expect(planOffensive(view).reason).not.toBe('budget');
+   expect(decideHardAction(view,'hard-c2x')).toEqual(decideHardAction(view,'hard-c1'));
+  }
+ });
+
+ it('hard-c2 plans its cards; hard-c1 keeps the script\'s timing',()=>{
+  const base=leaderWitness();
+  const cards:ComputerStrategicView={...base,phase:'cards',attackPairs:[],reinforcementPool:3,ownHand:['Surge','Surge','Surge'],handCounts:{me:3}};
+  // Nothing needs the doubled pool, the turn is small and the hand is short: hard-c2 keeps the set.
+  expect(decideComputerAction(cards)).toEqual({kind:'tradeCards',handIndices:[0,1,2]});
+  expect(planHardAction(cards,'hard-c1').action).toEqual({kind:'tradeCards',handIndices:[0,1,2]});
+  expect(planHardAction(cards,'hard-c2')).toMatchObject({reason:'cards-plan',cardPlan:'keep',action:{kind:'skipCards'}});
+  expect(planHardAction(cards,'hard-c2x').action).toEqual({kind:'skipCards'});
+  // A pending raid lands where the card plan says: no raid of the plan is worth a set on this
+  // board, so T185's leader rule names the target, the leader's largest adjacent country.
+  const pending:ComputerStrategicView={...base,phase:'cards',attackPairs:[],pendingRaid:true};
+  expect(planHardAction(pending,'hard-c2')).toMatchObject({reason:'cards-plan',action:{kind:'raidTarget',province:'LC'}});
+  expect(decideHardAction(pending,'hard-c2')).toEqual(decideHardAction(pending,'hard-c1'));
  });
 });
