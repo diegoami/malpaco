@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { computerAction } from "../../src/core/computer";
+import { computerAction } from "../../src/core";
 import { deserializeMatch, serializeMatch } from "../../src/core";
 import { mixedOpening, mixedOptions, passive, step } from "../helpers/computer";
 function freeze(v:unknown):void {if(v&&typeof v==="object"){Object.freeze(v);Object.values(v).forEach(freeze);}}

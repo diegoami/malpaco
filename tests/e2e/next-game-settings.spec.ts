@@ -45,7 +45,7 @@ for(const width of [390,1280])test(`${width}: Settings changes only the next gam
   await expect.poll(async()=>deserializeVersionedMatch((await read(page,KEY))!).options.seats.length).toBe(count+1);
   const loaded=deserializeVersionedMatch((await read(page,KEY))!);
   expect(loaded.options.seats.map(s=>s.kind)).toEqual(['human',...Array(count).fill('computer')]);
-  expect(loaded.options.computerStrengths).toEqual(Array(count).fill('Normal'));
+  expect(loaded.options.computerStrengths).toEqual(Array(count).fill('Standard'));
   await openSurface(page,'menu');
   const kept=(await read(page,KEY))!;await reloadGame(page);await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
   expect(await read(page,KEY)).toBe(kept);expect(deserializeVersionedMatch(kept).options.seats.length).toBe(count+1);

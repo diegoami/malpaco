@@ -70,8 +70,8 @@ describe("T08 shared combat acceptance", () => {
     expect(core.apply(state, attack).ok).toBe(false);
   });
 
-  it("gives human and Easy, Normal, Hard computer seats identical combat results", () => {
-    const configurations = [["human", undefined], ["computer", "Easy"], ["computer", "Normal"], ["computer", "Hard"]] as const;
+  it("gives human and Standard, Hard, Harder, legacy Normal computer seats identical combat results", () => {
+    const configurations = [["human", undefined], ["computer", "Standard"], ["computer", "Hard"], ["computer", "Harder"], ["computer", "Normal"]] as const;
     const results = configurations.map(([kind, difficulty]) => {
       const state = battle(2, 2000, 19);
       state.players[0] = { ...state.players[0]!, kind, ...(difficulty === undefined ? {} : { difficulty }) };

@@ -163,7 +163,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  const createMatch=(options:GameOptions)=>(dependencies.create??(o=>createGeographicGame(o,geographicSetupIdentity(o,manual).rules.id==='island-defender'?defenderIslandRules(o):geographicSetupIdentity(o,manual).rules.id==='island'?islandRules(o):geographicSetupIdentity(o,manual).rules.id==='configurable-cards'?configurableRaidCardsRules(o):geographicSetupIdentity(o,manual).rules.id==='cards'?raidCardsRules(o):undefined,{},mapGeneratorFor(resolveMapType(o.mapType,o.seed),o.regionCount===undefined?setupGenerator():3))))(options);
  /**
   * T96: a refresh resumes the player's game, then a new game starts on a random seed with one
-  * human and three Normal computers, Domination on, no round limit, place names by seed.
+  * human and three Standard computers, Domination on, no round limit, place names by seed.
   * `?seed=N` fixes the seed (a hidden route for tests and bug reports); T100 keeps it per seed.
   */
  const instantStart=async(fresh=false)=>{
@@ -248,11 +248,11 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    finally{if(epoch===own+1)status.textContent='';}
   };
   const controller=createGeographicSetupController({create:createMatch,report:result=>{alert.textContent=`This seed could not produce a valid board after ${result.attempts} attempts. Choose another seed and start again.`;},mount:dependencies.mountAccepted??((options,result)=>{void mountAccepted(options,result);})});
-  const form=h('form',{class:'card setup-card victory-setup'},h('h1',{},'New geographic game'),h('p',{},manual?'Manual play on generated islands. Computer seats are driven manually.':'Play on generated islands against three Normal computers, or choose each seat’s controller. The seed fixes geography, deal and dice. Cards are enabled with zero or one human seat. Games with two or more human seats play without cards.'),h('label',{for:input.id},'Seed'),input,h('label',{for:count.id},'Seats'),count,fields,victory,h('label',{for:theme.id},'Place names'),theme,h('button',{type:'submit',class:'primary'},'Start game'),status,alert);
+  const form=h('form',{class:'card setup-card victory-setup'},h('h1',{},'New geographic game'),h('p',{},manual?'Manual play on generated islands. Computer seats are driven manually.':'Play on generated islands against three Standard computers, or choose each seat’s controller. The seed fixes geography, deal and dice. Cards are enabled with zero or one human seat. Games with two or more human seats play without cards.'),h('label',{for:input.id},'Seed'),input,h('label',{for:count.id},'Seats'),count,fields,victory,h('label',{for:theme.id},'Place names'),theme,h('button',{type:'submit',class:'primary'},'Start game'),status,alert);
   form.onsubmit=e=>{e.preventDefault();cancel();setupFiles?.cancelPending();if(closed||!form.reportValidity())return;
    try{seed=input.value;seats=count.value;dominationWin=domination.checked;roundLimit=limit.value==='off'?null:Number(limit.value) as 20|30|40;names=theme.value as NameChoice;
     const kinds=Array.from({length:Number(seats)},(_,i)=>controllers[i]!);
-    controller.start({...defaultOptions(),seed:Number(seed),seats:kinds.map(kind=>({kind})),computerStrengths:kinds.filter(kind=>kind==='computer').map(()=>'Normal' as const),dominationWin,roundLimit,names});
+    controller.start({...defaultOptions(),seed:Number(seed),seats:kinds.map(kind=>({kind})),computerStrengths:kinds.filter(kind=>kind==='computer').map(()=>'Standard' as const),dominationWin,roundLimit,names});
    }catch(error){alert.textContent=error instanceof Error?error.message:String(error);}
   };
   setupFiles=new ReferenceMatchFiles(onLoad,undefined,undefined,REFERENCE_MATCH_IDENTITY,true,cancel,true);form.append(setupFiles.el);root.replaceChildren(form);

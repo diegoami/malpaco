@@ -4,7 +4,7 @@ import type {NextGameStore} from '../../src/ui/nextGameSettings';
 import {validateGameOptions} from '../../src/core/options';
 for(const version of [1,2,3])for(const count of [1,2,3] as const)test(`v${version} migrates ${count} opponents and drops obsolete rate only from future preferences`,()=>{
  const old={version,computerOpponents:count,reinforcementDivisor:7,mapSize:46},text=JSON.stringify(old),settings=parseNextGameSettings(text);expect(settings).toEqual({...defaultNextGameSettings(),computerOpponents:count});expect(JSON.stringify(old)).toBe(text);
- const o=nextGameOptions(7,settings);expect(validateGameOptions(o)).toEqual(o);expect(o.seats).toHaveLength(count+1);expect(o.computerStrengths).toEqual(Array(count).fill('Normal'));expect(o.islandRules).toBe(1);expect(Object.hasOwn(o,'reinforcementDivisor')).toBe(false);
+ const o=nextGameOptions(7,settings);expect(validateGameOptions(o)).toEqual(o);expect(o.seats).toHaveLength(count+1);expect(o.computerStrengths).toEqual(Array(count).fill('Standard'));expect(o.islandRules).toBe(1);expect(Object.hasOwn(o,'reinforcementDivisor')).toBe(false);
 });
 for(const range of ['1-2','1-3','1-4'] as const)for(const frequency of ['Off','Rare','Normal','Often'] as const)test(`${range} / ${frequency} remains independent from opponent edits`,()=>{
  let text=JSON.stringify({version:2,computerOpponents:2,reinforcementDivisor:1});const store:NextGameStore={get:()=>text,set:v=>{text=v;}};

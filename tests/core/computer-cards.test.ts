@@ -115,7 +115,7 @@ describe('independent computer card policy acceptance',()=>{
   const pending=step(s,trade);expect(pending).toEqual(fixture('policy-raid-pending').state);expect(p.computerAction(pending)).toEqual({kind:'raidTarget',province:'province_30'});
   const after=step(pending,{kind:'raidTarget',province:'province_30'});expect(pending.armies.province_30).toBe(22);expect(after.armies.province_30).toBe(5);expect(after).toEqual(fixture('policy-raid-after').state);expect(after.computerRngs).toEqual(streams);
   // Spy on the actual policy module exports while calling the actual codec.
-  const policyModule=await import('../../src/core/computer');const spy=vi.spyOn(policyModule,'computerAction').mockImplementation(()=>{throw Error('load reran policy');});const decisionSpy=vi.spyOn(policyModule,'decideComputerAction').mockImplementation(()=>{throw Error('load reran decision policy');});
+  const policyModule=await import('../../src/core/computer-levels');const decisionModule=await import('../../src/core/computer');const spy=vi.spyOn(policyModule,'computerAction').mockImplementation(()=>{throw Error('load reran policy');});const decisionSpy=vi.spyOn(decisionModule,'decideComputerAction').mockImplementation(()=>{throw Error('load reran decision policy');});
   try{const text=c.serializeVersionedMatch(loaded.options,after.history,loaded.identity);expect(c.deserializeVersionedMatch(text).state).toEqual(after);expect(fixture('policy-raid-pending').state).toEqual(pending);expect(spy).not.toHaveBeenCalled();expect(decisionSpy).not.toHaveBeenCalled();}finally{decisionSpy.mockRestore();spy.mockRestore();}
  });
  it('completes a legal mixed seed-one game within 2N+6 actions per computer turn',async()=>{

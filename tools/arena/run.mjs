@@ -23,7 +23,7 @@ const files=[];
 async function collect(dir){for(const entry of (await readdir(join(root,dir),{withFileTypes:true})).sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)){
  const file=join(dir,entry.name);if(entry.isDirectory())await collect(file);else files.push(file);
 }}
-await collect('src/core');await collect('tools/arena');files.push('package.json','package-lock.json','fixtures/arena/baseline-031.json');
+await collect('src/core');await collect('tools/arena');files.push('package.json','package-lock.json','fixtures/arena/baseline-031.json','fixtures/arena/standard-060.json','fixtures/arena/standard-060-games.json');
 const sourceHashes=Object.fromEntries(await Promise.all(files.map(async file=>[file,hash(await readFile(join(root,file)))])));
 const result=await build({root,configFile:false,logLevel:'warn',build:{write:false,minify:false,
  lib:{entry:join(root,'tools/arena/measure.ts'),formats:['es']},rollupOptions:{external:[/^node:/]}}});

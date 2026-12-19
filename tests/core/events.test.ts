@@ -2,7 +2,7 @@ import {expect,test} from 'vitest';
 import * as factories from '../../src/core/state';
 import {defaultOptions} from '../../src/core/options';
 import {createGeographicGame} from '../../src/core/geographic-game';
-import {computerAction} from '../../src/core/computer';
+import {computerAction} from '../../src/core';
 import {apply} from '../../src/core/rules';
 import type {GameOptions,RuleSet} from '../../src/core';
 const factory=(factories as typeof factories & {islandRules?:(o:GameOptions)=>RuleSet}).islandRules??factories.raidCardsRules;

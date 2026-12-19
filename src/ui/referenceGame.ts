@@ -50,14 +50,14 @@ export function mountReferenceGame(root:HTMLElement){
   const limit=h("select",{id:"reference-round-limit"},h("option",{value:"off"},"Off"),...[20,30,40].map(n=>h("option",{value:String(n)},`${n} rounds`)));limit.value=String(roundLimit??"off");
   const victoryOptions=h("div",{class:"reference-victory-options"},h("div",{class:"reference-domination"},domination,h("label",{for:"reference-domination"},"Domination win")),h("div",{},h("label",{for:"reference-round-limit"},"Round limit"),limit));
   const alert=h("p",{role:"alert"});
-  const form=h("form",{class:"card setup-card"},h("h1",{},"New reference game"),h("p",{},legacy?"Play on the Nine Isles map. The seed changes the deal.":manual?"Manual testing on Nine Isles. Computer seats are driven manually in this mode.":"Play on Nine Isles against three Normal computers, or choose each seat’s controller. The seed changes the deal."),h("label",{for:"reference-seed"},"Seed"),input,h("label",{for:"reference-seats"},legacy?"Human seats":"Seats"),count,...(legacy?[]:[controllerFields,victoryOptions]),h("button",{type:"submit",class:"primary"},"Start game"),alert);
+  const form=h("form",{class:"card setup-card"},h("h1",{},"New reference game"),h("p",{},legacy?"Play on the Nine Isles map. The seed changes the deal.":manual?"Manual testing on Nine Isles. Computer seats are driven manually in this mode.":"Play on Nine Isles against three Standard computers, or choose each seat’s controller. The seed changes the deal."),h("label",{for:"reference-seed"},"Seed"),input,h("label",{for:"reference-seats"},legacy?"Human seats":"Seats"),count,...(legacy?[]:[controllerFields,victoryOptions]),h("button",{type:"submit",class:"primary"},"Start game"),alert);
   if(!legacy)form.classList.add("victory-setup");
   form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity())return;seed=input.value;seats=count.value;
    try{dominationWin=domination.checked;roundLimit=limit.value==="off"?null:Number(limit.value) as 20|30|40;
     const kinds=Array.from({length:Number(seats)},(_,i)=>legacy?"human" as const:controllers[i]!);
     // Regional names belong to generated maps (T94); the authored Nine Isles keep theirs.
     const {names:_names,...defaults}=defaultOptions();
-    const options={...defaults,seed:Number(seed),seats:kinds.map(kind=>({kind})),computerStrengths:kinds.filter(kind=>kind==="computer").map(()=>"Normal" as const),dominationWin,roundLimit};const result=createReferenceGame(referenceMap,options,legacy?undefined:victoryRules(options));if(!result.ok){alert.textContent=result.errors.join("; ");return;}
+    const options={...defaults,seed:Number(seed),seats:kinds.map(kind=>({kind})),computerStrengths:kinds.filter(kind=>kind==="computer").map(()=>"Standard" as const),dominationWin,roundLimit};const result=createReferenceGame(referenceMap,options,legacy?undefined:victoryRules(options));if(!result.ok){alert.textContent=result.errors.join("; ");return;}
     mountMatch(options,result.state);
    }catch(error){alert.textContent=error instanceof Error?error.message:String(error);}
   };if(!legacy){setupFiles=new ReferenceMatchFiles(mountMatch);form.append(setupFiles.el);}root.replaceChildren(form);

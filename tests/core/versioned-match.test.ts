@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import * as codec from "../../src/core/match-save";
-import * as policy from "../../src/core/computer";
+import * as policy from "../../src/core/computer-levels";
 import { apply, SaveFormatError } from "../../src/core";
 import type { Action, GameOptions, GameState } from "../../src/core";
 import { caseNames, envelope, legacyIdentity, logicalState, pinned, referenceIdentity } from "./versioned-match-fixture";

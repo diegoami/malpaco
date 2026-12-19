@@ -4,7 +4,7 @@ import {expect,test} from '@playwright/test';
 import {defaultOptions} from '../../src/core/options';
 import {createGeographicGame} from '../../src/core/geographic-game';
 import {islandRules} from '../../src/core/state';
-import {computerAction} from '../../src/core/computer';
+import {computerAction} from '../../src/core';
 import {apply} from '../../src/core/rules';
 import {serializeVersionedMatch,GEOGRAPHIC_EVENT_MATCH_IDENTITY} from '../../src/core/match-save';
 import type {Page} from '@playwright/test';

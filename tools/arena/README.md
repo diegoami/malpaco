@@ -17,6 +17,14 @@ to allocation-v1, retaining frozen attacks/cards. The component profile remains 
 The opt-in `tactical-v1` experiment adds finite-budget campaign objectives and
 stopping to allocation/movement; see [attack semantics](../../docs/plans/offensive-candidate.md).
 
+`standard-v1` (T184) is not an experiment: it is the production Standard chooser
+(`decideTacticalAction`), today's computer decision for decision, registered as the
+yardstick level. Its provenance is the v0.6.0 source (`73093c3`) and the frozen public-decision
+corpus in `fixtures/arena/standard-060.json`; Standard's decisions must not change. The
+`strength` cohort (seeds 3000–3199) is the held-out cohort for the computer-level adoption
+gates (#499 decision 2). `node tools/arena/report.mjs artifacts/RUN…` pools sharded run
+directories into win rates with a clustered 95% interval by seed (`tools/arena/pool.ts`).
+
 `frozen-031.ts` preserves the released decision/card/reserve logic from
 `6e75ad9cff3529b3bb13d1dff31a336a86c64627`; it imports types, not current policy
 helpers. Source provenance, a frozen public-decision corpus and the module's
@@ -42,7 +50,8 @@ node tools/arena/run.mjs --config artifacts/T132/smoke.json --out artifacts/T132
 ```
 
 The output directory must be fresh and inside `artifacts/`. Development seeds
-are 0–31; evaluation seeds are 1000–1031; survey seeds are 2000–2099. Supported sizes are 46/72/96, policy
+are 0–31; evaluation seeds are 1000–1031; survey seeds are 2000–2099; strength
+seeds are 3000–3199. Supported sizes are 46/72/96, policy
 rosters have 2–4 seats, and ties are `reroll` or `defender`. Default stopping caps
 are 100 completed rounds and 20,000 actions; smaller positive `roundCap` and
 `actionCap` values are explicit diagnostics, recorded in every case. Larger caps,

@@ -67,7 +67,7 @@ export {
 export { MATCH_SAVE_VERSION, deserializeMatch, serializeMatch, REFERENCE_MATCH_IDENTITY, GEOGRAPHIC_MATCH_IDENTITY, deserializeVersionedMatch, serializeVersionedMatch } from "./match-save";
 export type { MatchIdentity, LoadedVersionedMatch } from "./match-save";
 
-export { computerAction } from "./computer";
+export { computerAction, decideLevelAction } from "./computer-levels";
 
 export { createReferenceGame } from "./reference-game";
 

@@ -5,7 +5,7 @@ import {activePlayer,victoryRules} from '../../src/core/state';
 import {createReferenceGame} from '../../src/core/reference-game';
 import {referenceMap} from '../../src/core/reference-map';
 import {apply} from '../../src/core/rules';
-import * as policy from '../../src/core/computer';
+import * as policy from '../../src/core/computer-levels';
 import {computerView} from '../../src/core/computer-view';
 import {baseline031} from '../../tools/arena/frozen-031';
 import {deserializeVersionedMatch,serializeVersionedMatch,REFERENCE_MATCH_IDENTITY} from '../../src/core/match-save';
@@ -16,10 +16,10 @@ const hash=(value:string)=>createHash('sha256').update(value).digest('hex');
 function canonical(value:unknown):unknown {
  return Array.isArray(value)?value.map(canonical):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).sort(([a],[b])=>a<b?-1:a>b?1:0).map(([k,v])=>[k,canonical(v)])):value;
 }
-test('historical conquest still replays to its accepted 0.3.0 state without invoking current AI',()=>{
+test('historical conquest still replays to its accepted 0.3.0 state without invoking current AI',async()=>{
  const old=read('fixtures/new-game/T33/fixtures/conquest.json') as Witness,expected=read('fixtures/new-game/T128/historical-conquest-compat.json');
  const host=vi.spyOn(policy,'computerAction').mockImplementation(()=>{throw Error('Replay invoked live policy');});
- const decision=vi.spyOn(policy,'decideComputerAction').mockImplementation(()=>{throw Error('Replay invoked decision policy');});
+ const decision=vi.spyOn(await import('../../src/core/computer'),'decideComputerAction').mockImplementation(()=>{throw Error('Replay invoked decision policy');});
  try{
   const wire=serializeVersionedMatch(old.options,old.actions,REFERENCE_MATCH_IDENTITY),loaded=deserializeVersionedMatch(wire);
   expect(hash(wire)).toBe(expected.wireSha256);expect(hash(JSON.stringify(canonical(loaded.state)))).toBe(expected.canonicalStateSha256);
