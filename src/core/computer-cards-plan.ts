@@ -13,8 +13,9 @@ import {CAPTURE_RISK_SCALE,estimateCapturePath} from './computer-risk';
  *
  * The cards phase comes before placement, so "the plan" here is what the seat would do with the
  * turn if it kept its cards: Standard's own placement (planAllocation, step by step), then the
- * first attack the offensive planner chooses, or the script's first attack when that planner
- * gives up. Everything is read from the public view; no draw order, no other hand.
+ * first attack the offensive planner chooses — none when it stops the turn — or the script's
+ * first attack when that planner gives up. Everything is read from the public view; no draw
+ * order, no other hand.
  */
 
 /** computer.md "Cards" (A7): the Surge set is traded once the income is at least this. */
@@ -67,31 +68,41 @@ function attackPairs(countries:readonly ComputerCountry[],me:string,minArmies:nu
 
 /** The board as the attack phase would see it after Standard's placement of the pool: the
  * allocation planner is asked step by step on hypothetical views until the pool is placed or it
- * stops placing (then the rest stays unplaced, as it would for Standard). */
+ * stops placing (then the rest stays unplaced, as it would for Standard). Each step places at
+ * least one army of a whole-number pool, so the loop ends in at most that many steps. */
 function placedBoard(view:ComputerStrategicView):ComputerStrategicView {
  const me=view.playerId!;
  let countries=view.countries.map(c=>({...c})),pool=view.reinforcementPool;
- for(let step=0;pool>0&&step<64;step++){
+ while(pool>0){
   const hypothetical:ComputerStrategicView={...view,phase:'reinforce',reinforcementPool:pool,countries,
    attackPairs:[],movePairs:[],attacksThisTurn:0,pendingCapture:false,pendingRaid:false,pendingDiscard:false};
   const action=planAllocation(hypothetical).action??decideComputerAction(hypothetical);
   if(!action||action.kind!=='reinforce'||!Number.isSafeInteger(action.amount)||action.amount<=0||action.amount>pool)break;
   countries=countries.map(c=>c.id===action.province?{...c,armies:c.armies+action.amount}:c);pool-=action.amount;
  }
+ // Move pairs as computerView lists them in the attack phase (friendlySources/friendlyTargets):
+ // each owned stack of two or more, to each owned neighbour. The planner values stopping against
+ // them, so the plan's board needs them.
+ const byId=new Map(countries.map(c=>[c.id,c]));
+ const movePairs=countries.filter(c=>c.owner===me&&c.armies>=2)
+  .flatMap(from=>from.neighbours.flatMap(to=>{const target=byId.get(to);return target&&target.owner===me&&to!==from.id?[{kind:'friendlyMove' as const,from:from.id,to}]:[];}));
  return {...view,phase:'attack',reinforcementPool:0,countries,attackPairs:attackPairs(countries,me,view.strategy.combat.minArmiesToAttack),
-  movePairs:[],attacksThisTurn:0,pendingCapture:false,pendingRaid:false,pendingDiscard:false};
+  movePairs,attacksThisTurn:0,pendingCapture:false,pendingRaid:false,pendingDiscard:false};
 }
 
 /** The turn as the seat would play it without a Surge or a Raid: the placed board and the first
- * attack on it — the offensive planner's choice, or the script's first attack when the planner
- * gives up (what Standard then plays). Computed once per card decision. */
+ * attack on it. The offensive planner's choice when it returns one — an attack, or none when it
+ * stops the turn (the script's attack does not then play in Standard's composition); the script's
+ * first attack only when the planner gives up and returns nothing, which is when Standard plays
+ * it. Computed once per card decision. */
 interface TurnPlan {readonly board:ComputerStrategicView;readonly first:Attack|null}
 function turnPlan(view:ComputerStrategicView,offensive:Offensive):TurnPlan {
  const board=placedBoard(view);
  if(!board.attackPairs.length)return {board,first:null};
  const planned=offensive(board).action;
- const first=planned?.kind==='attack'?planned:decideComputerAction(board);
- return {board,first:first?.kind==='attack'?first:null};
+ if(planned)return {board,first:planned.kind==='attack'?planned:null};
+ const scripted=decideComputerAction(board);
+ return {board,first:scripted?.kind==='attack'?scripted:null};
 }
 
 /** The plan's first attack this turn, or null when the seat would not attack. */
@@ -114,37 +125,55 @@ export function shieldChance(view:ComputerStrategicView,owner:string):number {
 }
 
 /** The enemy armies a raid on a stack of `armies` removes in expectation: an unshielded stack
- * becomes uniform in 1..floor(armies/2) (raid.ts). */
-export const expectedRaidRemoval=(armies:number)=>Math.max(0,armies-(1+Math.floor(armies/2))/2);
+ * becomes uniform in 1..floor(armies/2), and a one-army stack stays at 1 (raid.ts). */
+export const expectedRaidRemoval=(armies:number)=>Math.max(0,armies-(1+Math.max(1,Math.floor(armies/2)))/2);
+/** The stack a raid leaves in expectation, rounded up to whole armies: the interval's mean,
+ * 1..floor(armies/2), never below 1. */
+export const expectedRaidStack=(armies:number)=>Math.ceil((1+Math.max(1,Math.floor(armies/2)))/2);
 
-/** The raid worth a set: `planned` when it turns this turn's first battle from a poor one into a
- * good one even at the raid's worst outcome, else `leader` for a leader's largest stack of at
- * least RAID_MIN_STACK armies. Its value is the armies it removes in expectation, less the
- * chance a Shield cancels it; a raid shielded more often than not is not worth a set. */
+/** The raid worth a set. `planned` (computer.md A10, "the raid-then-attack combination"): an
+ * enemy stack of two or more next to one of my placed stacks is a poor battle today (its capture
+ * upper bound is below ATTACK_THRESHOLD, whether or not I could attack it) and a good one once the
+ * raid leaves its expected stack (the lower bound is at it); the target of the plan's first
+ * attack comes first among those, else the one whose raid removes most in expectation. `leader`:
+ * a leader's largest stack with at least RAID_MIN_STACK armies, when no battle qualifies. The
+ * value is the armies the raid removes in expectation, less the chance a Shield cancels it; a
+ * raid shielded more often than not is not worth a set. */
 export interface RaidPlan {readonly target:string;readonly why:'planned'|'leader';readonly value:number}
 function raidFor(view:ComputerStrategicView,plan:TurnPlan):RaidPlan|null {
  if(view.cardStage!=='raid-v1')return null;
  const byId=new Map(plan.board.countries.map(c=>[c.id,c]));
- const worth=(target:ComputerCountry,why:RaidPlan['why'])=>{
+ const worth=(target:ComputerCountry,why:RaidPlan['why']):RaidPlan|null=>{
   const unshielded=CAPTURE_RISK_SCALE-shieldChance(view,target.owner);
   return unshielded>=RAID_MIN_UNSHIELDED?{target:target.id,why,value:Math.round(expectedRaidRemoval(target.armies)*unshielded/CAPTURE_RISK_SCALE)}:null;
  };
+ const turnsPoorIntoGood=(from:ComputerCountry,target:ComputerCountry)=>{
+  if(target.owner===view.playerId||!target.owner||target.armies<2)return false;
+  const before=estimateCapturePath(plan.board,from.id,[target.id]);
+  if(before.kind!=='bounded'||before.upper>=ATTACK_THRESHOLD)return false;
+  const raided:ComputerStrategicView={...plan.board,countries:plan.board.countries.map(c=>c.id===target.id?{...c,armies:expectedRaidStack(target.armies)}:c)};
+  const after=estimateCapturePath(raided,from.id,[target.id]);
+  return after.kind==='bounded'&&after.lower>=ATTACK_THRESHOLD;
+ };
  if(plan.first){
   const from=byId.get(plan.first.from),target=byId.get(plan.first.to);
-  if(from&&target&&target.armies>=2){
-   // The worst raid outcome leaves floor(armies/2) armies: judge the battle on that board.
-   const halved=target.armies-Math.max(1,Math.floor(target.armies/2));
-   const raided:ComputerStrategicView={...plan.board,countries:plan.board.countries.map(c=>c.id===target.id?{...c,armies:c.armies-halved}:c)};
-   const before=estimateCapturePath(plan.board,from.id,[target.id]),worst=estimateCapturePath(raided,from.id,[target.id]);
-   if(before.kind==='bounded'&&before.upper<ATTACK_THRESHOLD&&worst.kind==='bounded'&&worst.lower>=ATTACK_THRESHOLD){
-    const plan2=worth(target,'planned');if(plan2)return plan2;
-   }
+  if(from&&target&&turnsPoorIntoGood(from,target)){const first=worth(target,'planned');if(first)return first;}
+ }
+ let best:{target:ComputerCountry;value:number}|null=null;
+ for(const from of plan.board.countries){
+  if(from.owner!==view.playerId||from.armies<view.strategy.combat.minArmiesToAttack)continue;
+  for(const id of from.neighbours){
+   const target=byId.get(id);
+   if(!target||!turnsPoorIntoGood(from,target))continue;
+   const value=expectedRaidRemoval(target.armies)*(CAPTURE_RISK_SCALE-shieldChance(view,target.owner));
+   if(!best||value>best.value||value===best.value&&target.id<best.target.id)best={target,value};
   }
  }
+ if(best){const raid=worth(best.target,'planned');if(raid)return raid;}
  const leader=findLeader(view);
  if(leader&&leader.id!==view.playerId){
   const stack=view.countries.filter(c=>c.owner===leader.id).sort((a,b)=>b.armies-a.armies||cmp(a.id,b.id))[0];
-  if(stack&&stack.armies>=RAID_MIN_STACK){const plan2=worth(stack,'leader');if(plan2)return plan2;}
+  if(stack&&stack.armies>=RAID_MIN_STACK){const raid=worth(stack,'leader');if(raid)return raid;}
  }
  return null;
 }

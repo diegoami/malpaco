@@ -48,13 +48,6 @@ actually answer — the stack can no longer take the country, and nothing is wor
 never qualified. So the answer was deleted rather than kept idle or loosened into marginal moves;
 defending with the turn's move belongs to whole-turn planning (T186/T187), where that planner lives.
 
-2. **Standard's composition.** `decideTacticalAction` — allocation, then the offensive planner,
-   then movement — unchanged. With no leader and no threat the candidate returns it exactly.
-3. **Leader check.** When a leader exists (below) and it is not the mover: a pending raid
-   targets the leader's largest adjacent country; otherwise a leader-targeting attack whose
-   capture lower bound reaches `hard.leaderAttackOdds` (600_000) replaces Standard's choice.
-   Standard already attacking the leader stands.
-
 ## Leader check
 
 `src/core/computer-leader.ts`: a seat is a leader when it holds at least `hard.leaderCountries`
@@ -98,32 +91,40 @@ first (it never grows), then the Surge, a Raid last.
 - **Army sets** (Anchor 5, Compass 8, Lantern 15) are always tradeable.
 - **The Surge set** is worth the turn's income. It is tradeable when the income is at least
   `cards.surgeIncome` (8), or the hand holds `cards.surgeHand` (4) or more cards, or the plan
-  needs the doubled pool: on the board as Standard would place the income, an attack pair whose
-  capture upper bound is below `cards.attackThreshold` (600_000, Normal's 0.60) but whose lower
-  bound reaches it once the income is added once more to the same source. The three conditions
-  are computer.md's; its fourth (the doubled pool completing an island or reaching domination)
-  is approximated by that poor-to-good test, and its Squall condition (the Squall in a draw pile
-  of 15 or fewer) is not implemented: the view carries only the top of the discard pile.
-- **The Raid set** is tradeable when a target is worth it: `planned`, the target of the plan's
-  first attack, when the raid turns that battle from poor (capture upper bound below the
-  threshold) to good (lower bound at it) even at the raid's worst outcome, the stack left with
-  floor(armies/2); or `leader`, a leader's largest stack with at least `cards.raidMinStack` (8)
-  armies. Its value is the armies it removes in expectation (the stack becomes uniform in
-  1..floor(armies/2), `raid.ts`), less the chance a Shield cancels it. That chance is
-  computer.md's model on public counts: 1 - C(u-s,h)/C(u,h) for u unseen cards, s unseen Shields
-  and h cards in the target's hand. [designed] `cards.raidMinUnshielded` (500_000): a raid
-  shielded more often than not is not worth a set. Searched: the design lowers a raid's value by
-  the Shield chance but states no floor; half keeps the trade honest while the estimate is
-  coarse, since Shields buried in the discard pile still count as unseen.
+  needs the doubled pool: on the plan's board, an attack pair whose capture upper bound is below
+  `cards.attackThreshold` (600_000, Normal's 0.60) but whose lower bound reaches it once the
+  income is added once more to the same source. The three conditions are computer.md's; its
+  fourth (the doubled pool completing an island or reaching domination) is approximated by that
+  poor-to-good test, and its Squall condition (the Squall in a draw pile of 15 or fewer) is not
+  implemented: the view carries only the top of the discard pile.
+- **The Raid set** is tradeable when a target is worth it. `planned` is computer.md's
+  raid-then-attack combination: an enemy stack of two or more next to one of my stacks on the
+  plan's board is a poor battle today (capture upper bound below the threshold, whether or not I
+  could attack it) and a good one once the raid leaves its expected stack (the lower bound at
+  it). The target of the plan's first attack comes first among those, else the stack whose raid
+  removes most in expectation. `leader` is a leader's largest stack with at least
+  `cards.raidMinStack` (8) armies, when no battle qualifies. A raid leaves a stack uniform in
+  1..floor(armies/2) (`raid.ts`); [designed] the expected stack is judged rounded up to whole
+  armies. The set's value is the armies the raid removes in expectation, less the chance a
+  Shield cancels it: computer.md's model on public counts, 1 - C(u-s,h)/C(u,h) for u unseen
+  cards, s unseen Shields and h cards in the target's hand. [designed]
+  `cards.raidMinUnshielded` (500_000): a raid shielded more often than not is not worth a set.
+  Searched: the design lowers a raid's value by the Shield chance but states no floor; half
+  keeps the trade honest while the estimate is coarse, since Shields buried in the discard pile
+  still count as unseen.
 - **The plan** is what the seat would do with the turn if it kept its cards: Standard's placement
-  of the pool (`planAllocation`, step by step), then the offensive planner's first attack on that
-  board, or the script's first attack when the planner gives up. With a pending raid,
-  `raidTargetFor` names the plan's target, else T185's leader rule (the leader's largest adjacent
-  country), else the script's.
+  of the pool (`planAllocation`, step by step, until the pool is placed or the planner stops
+  placing), then on that board — with the attack pairs and the legal moves the attack phase
+  would list — the offensive planner's first action. An attack is the plan's first attack; a
+  reasoned stop (the planner ends the turn or moves) means none, since Standard's composition
+  does not then play the script's attack; only when the planner gives up does the script's first
+  attack stand in. With a pending raid, `raidTargetFor` names the plan's target, else T185's
+  leader rule (the leader's largest adjacent country), else the script's.
 
 Known limits: no Squall condition; no hand-room rule for a Raid set that finds no target
 (computer.md keeps it "unless the hand needs the room"); the plan's placement is Standard's, not
-the doubled pool's.
+the doubled pool's; the expected stack is rounded up, so a battle is called good only against a
+slightly larger stack than the raid leaves in expectation.
 
 ## hard-c2x: every attack planned (T186)
 
@@ -143,5 +144,6 @@ conditional expectation, the engine's default move-in), weighted by the exact ca
 expected casualties stay exact. It returns a ranked attack (`candidate`), the turn's stop action
 when no attack has positive expected gain (`stop`), or gives up (`budget` or `unsupported`: the
 script then plays). Its utility is an estimate where `planOffensive`'s is a bound: the exposure of
-an expected board is not the expected exposure.
+an expected board is not the expected exposure. The choice between an attack and stopping is made
+on that estimate: a "reasoned stop" is a decision of the estimate, as a ranked attack is.
 
