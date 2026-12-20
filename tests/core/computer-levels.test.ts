@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from 'vitest';
-import { computerAction,computerView,decideLevelAction,decideTacticalAction,decideHardAction,hardSeatOf,HARD_TABLE,newGameFromOptions,validateGameOptions } from '../../src/core';
+import { computerAction,computerView,decideLevelAction,decideTacticalAction,decideHardAction,hardCandidateOf,HARD_TABLE,newGameFromOptions,validateGameOptions } from '../../src/core';
 import { serializeOptions,deserializeOptions } from '../../src/core/save';
 import { RECORDED } from './recorded-attack-views';
 import { islandRules } from '../../src/core/state';
@@ -63,23 +63,17 @@ describe("computer strength levels (T184)", () => {
     let differ = 0;
     for (const view of RECORDED) {
       const chosen = [0, 1, 2, 3].map((seat) => decideLevelAction("Hard", view, seat));
-      HARD_TABLE.forEach((level, seat) => expect(chosen[seat]).toEqual(decideHardAction(view, level)));
-      expect(chosen[3]).toEqual(chosen[0]);
-      expect(decideLevelAction("Standard", view, 1)).toEqual(decideTacticalAction(view));
-      if (new Set(chosen.slice(0, 3).map((a) => JSON.stringify(a))).size > 1) differ++;
+      HARD_TABLE.forEach((level, i) => expect(chosen[i + 1]).toEqual(decideHardAction(view, level)));
+      expect(chosen[0]).toEqual(chosen[3]);
+      expect(decideLevelAction("Standard", view, 2)).toEqual(decideTacticalAction(view));
+      if (new Set(chosen.slice(1, 4).map((a) => JSON.stringify(a))).size > 1) differ++;
     }
     expect(differ).toBeGreaterThan(0);
   });
 
-  it("numbers the Hard seats among the game's Hard computer seats, in player order", () => {
-    const options = { ...defaultOptions(), islandRules: 1 as const, humanShare: 0, seats: [
-      { kind: "human" }, { kind: "computer" }, { kind: "computer" }, { kind: "computer" },
-    ] as const, computerStrengths: ["Hard", "Standard", "Hard"] as const };
-    const state = newGameFromOptions(smallSea(), islandRules(options), options, 7);
-    expect(state.players.map((p) => hardSeatOf(state, p.id))).toEqual([0, 0, 1, 1]);
-    const all = { ...options, computerStrengths: ["Hard", "Hard", "Hard"] as const };
-    const hard = newGameFromOptions(smallSea(), islandRules(all), all, 7);
-    expect(hard.players.map((p) => hardSeatOf(hard, p.id))).toEqual([0, 0, 1, 2]);
+  it("assigns the table by the seat's own index: seats 1, 2 and 3 are hard-c1, hard-c2x and hard-c3", () => {
+    expect([0, 1, 2, 3, 4, 5].map(hardCandidateOf)).toEqual(["hard-c3", "hard-c1", "hard-c2x", "hard-c3", "hard-c1", "hard-c2x"]);
+    expect(decideLevelAction("Hard", RECORDED[0]!)).toEqual(decideHardAction(RECORDED[0]!, "hard-c1"));
   });
 
   it("computerAction picks the chooser by the seat's level", () => {
@@ -93,7 +87,7 @@ describe("computer strength levels (T184)", () => {
       const view = computerView(state);
       const action = computerAction(state);
       expect(action).not.toBeNull();
-      expect(action).toEqual(decideLevelAction(mover.difficulty ?? "Standard", view, hardSeatOf(state, mover.id)));
+      expect(action).toEqual(decideLevelAction(mover.difficulty ?? "Standard", view, state.currentPlayer));
       if (mover.difficulty !== "Hard") expect(action).toEqual(decideTacticalAction(view));
     }
   });
@@ -107,6 +101,6 @@ describe("computer strength levels (T184)", () => {
     const a = newGameFromOptions(smallSea(), islandRules(options), options, 11);
     const b = newGameFromOptions(smallSea(), islandRules(restored), restored, 11);
     expect(b.players.map((p) => p.difficulty)).toEqual(a.players.map((p) => p.difficulty));
-    expect(b.players.map((p) => hardSeatOf(b, p.id))).toEqual(a.players.map((p) => hardSeatOf(a, p.id)));
+    expect(computerAction(b)).toEqual(computerAction(a));
   });
 });

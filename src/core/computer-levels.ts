@@ -20,21 +20,19 @@ import type { Difficulty } from './seats';
  */
 export const HARD_TABLE: readonly HardLevel[] = Object.freeze(['hard-c1', 'hard-c2x', 'hard-c3'] as const);
 
-/** `hardSeat` is the seat's place among the game's Hard computer seats, from 0; it only matters to Hard. */
-export function decideLevelAction(level:Difficulty,view:ComputerStrategicView,hardSeat=0):Action|null {
- if(level==='Hard')return decideHardAction(view,HARD_TABLE[((hardSeat%HARD_TABLE.length)+HARD_TABLE.length)%HARD_TABLE.length]!);
- // Standard, the legacy Normal and Harder (wired in T189) decide as Standard.
- return decideTacticalAction(view);
+/** The table's candidate for a seat, from the seat's own index only: a normal game's human has seat
+ * 0, so seats 1, 2 and 3 are `hard-c1`, `hard-c2x` and `hard-c3`, and the table starts again after
+ * that (seat 0 of an all-computer game plays the last). It reads no other seat's controller. */
+export function hardCandidateOf(seat:number):HardLevel {
+ const n=HARD_TABLE.length;
+ return HARD_TABLE[((((seat-1)%n)+n)%n)]!;
 }
 
-/** The seat's place among the game's Hard computer seats, in player order (0 for the first). */
-export function hardSeatOf(state:GameState,playerId:string):number {
- let place=0;
- for(const p of state.players){
-  if(p.id===playerId)return place;
-  if(p.kind==='computer'&&p.difficulty==='Hard')place++;
- }
- return 0;
+/** `seat` is the deciding seat's index, 0-based in player order; it only matters to Hard. */
+export function decideLevelAction(level:Difficulty,view:ComputerStrategicView,seat=1):Action|null {
+ if(level==='Hard')return decideHardAction(view,hardCandidateOf(seat));
+ // Standard, the legacy Normal and Harder (wired in T189) decide as Standard.
+ return decideTacticalAction(view);
 }
 
 /** Host eligibility only; decision code receives no GameState or controller flags. Moved here
@@ -42,5 +40,5 @@ export function hardSeatOf(state:GameState,playerId:string):number {
 export function computerAction(state:GameState):Action|null {
  const mover=activePlayer(state);
  if(!mover||mover.kind!=='computer'||mover.eliminated||state.phase==='finished'||state.phase==='human-loss')return null;
- return decideLevelAction(mover.difficulty??'Standard',computerView(state),hardSeatOf(state,mover.id));
+ return decideLevelAction(mover.difficulty??'Standard',computerView(state),state.currentPlayer);
 }
