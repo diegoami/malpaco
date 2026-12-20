@@ -4,6 +4,7 @@ import {decideTacticalAction} from '../../src/core/computer';
 import {decideHardAction,HARD_PARAMETERS} from '../../src/core/computer-hard';
 import {CARD_PARAMETERS} from '../../src/core/computer-cards-plan';
 import {LARGE_OFFENSIVE_PARAMETERS} from '../../src/core/computer-campaign-large';
+import {SEARCH_PARAMETERS} from '../../src/core/computer-search';
 import {LOOKAHEAD_PARAMETERS} from '../../src/core/computer-lookahead';
 import type {LookaheadParameters} from '../../src/core/computer-lookahead';
 
@@ -36,6 +37,7 @@ export const POLICY_DESCRIPTORS:Readonly<Record<string,{
  'hard-c2':{purpose:'T186 arena-only Hard candidate: hard-c1 plus card timing (computer.md A7/A10); no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v]),...Object.entries(CARD_PARAMETERS).map(([k,v])=>[`cards.${k}`,v])])},
  'hard-c2x':{purpose:'T186 arena-only Hard candidate: hard-c2 plus attack coverage where Standard\'s offensive planner stops on its work budget; no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v]),...Object.entries(CARD_PARAMETERS).map(([k,v])=>[`cards.${k}`,v]),...Object.entries(LARGE_OFFENSIVE_PARAMETERS).map(([k,v])=>[`large.${k}`,v])])},
  'hard-c3':{purpose:'T186/T187 arena-only Hard candidate: hard-c2 plus a bounded look at the whole turn in place of the single-battle attack planner; no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v]),...Object.entries(CARD_PARAMETERS).map(([k,v])=>[`cards.${k}`,v]),...Object.entries(LOOKAHEAD_PARAMETERS).filter(([,v])=>typeof v==='number').map(([k,v])=>[`lookahead.${k}`,v as number])])},
+ 'hard-c4':{purpose:'T195 arena-only Hard candidate: hard-c3 plus a model of the opponents\' replies scoring each plan\'s end board; no adoption claim',parameters:Object.fromEntries([...Object.entries(HARD_PARAMETERS).map(([k,v])=>[`hard.${k}`,v]),...Object.entries(CARD_PARAMETERS).map(([k,v])=>[`cards.${k}`,v]),...Object.entries(LOOKAHEAD_PARAMETERS).filter(([,v])=>typeof v==='number').map(([k,v])=>[`lookahead.${k}`,v as number]),...Object.entries(SEARCH_PARAMETERS).map(([k,v])=>[`search.${k}`,v])])},
  'probe-heavy-c3':{purpose:'T194 measuring instrument, never a candidate: hard-c3 with the heavy lookahead (shortlists 8/4/2, 256 positions) for the ceiling of decisions by search',parameters:Object.fromEntries([...Object.entries(HEAVY_LOOKAHEAD).filter(([,v])=>typeof v==='number').map(([k,v])=>[`lookahead.${k}`,v as number]),...HEAVY_LOOKAHEAD.shortlist.map((n,i)=>[`lookahead.shortlist.${i}`,n])])},
  'baseline-031':{purpose:'Frozen released v0.3.1 decision/card/reserve logic',sourceCommit:'6e75ad9cff3529b3bb13d1dff31a336a86c64627',sourceHashes:{
   'src/core/computer.ts':'0a468ff9e85cb956a7df36219d960cc753f7ac81b48657de0c896ed458a38e0b',
@@ -55,6 +57,7 @@ export function decideArenaPolicy(id:string,view:ComputerStrategicView):Action|n
  if(id==='hard-c2')return decideHardAction(view,'hard-c2');
  if(id==='hard-c2x')return decideHardAction(view,'hard-c2x');
  if(id==='hard-c3')return decideHardAction(view,'hard-c3');
+ if(id==='hard-c4')return decideHardAction(view,'hard-c4');
  if(id==='probe-heavy-c3')return decideHardAction(view,'hard-c3',HEAVY_LOOKAHEAD);
  if(id==='tactical-v1'){
   const action=planAllocation(view).action??baseline031(view);
