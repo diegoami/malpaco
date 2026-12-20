@@ -1,26 +1,4 @@
 {
  "task": "T194",
- "runs": [
-  {
-   "name": "ci-drive-check2-hard-c1-1v1-s0",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     0
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c1",
-     "standard-v1"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ]
-   }
-  }
- ]
+ "runs": []
 }
