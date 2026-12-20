@@ -13,7 +13,7 @@ export default defineConfig({
   },
   build: { target: "es2022", sourcemap: false },
   test: {
-    include: ["tests/core/**/*.test.ts", "tests/ui/**/*.test.ts"],
+    include: ["tests/core/**/*.test.ts", "tests/ui/**/*.test.ts", "tests/arena/**/*.test.ts"],
     environment: "node",
   },
 });

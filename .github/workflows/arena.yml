@@ -1,0 +1,68 @@
+name: arena
+
+# Long arena runs (T194's heavy probe) on GitHub-hosted runners, one job per shard.
+# A push that changes .github/arena/queue.json on a work branch starts it: workflow_dispatch would
+# need this file on main. Each shard runs at the pushed commit on a clean checkout (the evidence
+# rule of docs/process.md §6) and goes to the owner's Drive, artifacts/<task>/ there, when the
+# repository secret MALPACO_RCLONE_TOKEN is set; it is also kept as an Actions artifact for 14 days.
+# Empty the queue before the work branch merges. Usage and format: .github/arena/shard.mjs.
+on:
+  push:
+    branches: ['claude/**', 'task/**']
+    paths: ['.github/arena/queue.json']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      task: ${{ steps.queue.outputs.task }}
+      count: ${{ steps.queue.outputs.count }}
+      matrix: ${{ steps.queue.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: queue
+        run: node .github/arena/shard.mjs plan >> "$GITHUB_OUTPUT"
+
+  shard:
+    needs: plan
+    if: needs.plan.outputs.count != '0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        name: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      TASK: ${{ needs.plan.outputs.task }}
+      MALPACO_RCLONE_TOKEN: ${{ secrets.MALPACO_RCLONE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run the shard
+        run: node .github/arena/shard.mjs run "${{ matrix.name }}"
+      - name: Digest
+        if: always()
+        run: echo "::notice title=${{ matrix.name }}::$(node .github/arena/shard.mjs digest '${{ matrix.name }}' 2>&1 | tail -1)"
+      - name: Keep as an Actions artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ needs.plan.outputs.task }}-${{ matrix.name }}
+          path: artifacts/${{ needs.plan.outputs.task }}/${{ matrix.name }}*
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Push to Drive
+        if: always() && env.MALPACO_RCLONE_TOKEN != ''
+        run: |
+          sudo apt-get install -y -qq rclone >/dev/null
+          folder=$(node -p "require('./artifacts.json').drive.folderUrl.split('/').pop()")
+          rclone config create malpacodrive drive scope=drive root_folder_id="$folder" token="$MALPACO_RCLONE_TOKEN" --non-interactive >/dev/null
+          python3 tools/artifacts.py push --to "$TASK" artifacts/"$TASK"/"${{ matrix.name }}" artifacts/"$TASK"/"${{ matrix.name }}".json artifacts/"$TASK"/"${{ matrix.name }}".log
