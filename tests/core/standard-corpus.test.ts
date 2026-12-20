@@ -6,9 +6,11 @@ import type {ComputerStrategicView} from '../../src/core/computer-view';
 
 const policyModules=import.meta.glob('../../tools/arena/policies.ts',{eager:true});
 function policies():typeof Policies {const api=Object.values(policyModules)[0];expect(api).toHaveProperty('decideArenaPolicy',expect.any(Function));return api as typeof Policies;}
-const LEVELS=['Standard','Hard','Harder','Normal'] as const;
+// T188: Hard is the table of hard-c1, hard-c2x and hard-c3 and no longer returns Standard's action;
+// the levels that are Standard's are Standard, the legacy Normal and Harder (T189 wires it).
+const LEVELS=['Standard','Harder','Normal'] as const;
 
-test('each recorded view returns its recorded Standard action, whichever level asks',()=>{
+test('each recorded view returns its recorded Standard action, whichever Standard level asks',()=>{
   expect(corpus.cases.length).toBeGreaterThanOrEqual(30);
   for(const row of corpus.cases)for(const level of LEVELS)
     expect(core.decideLevelAction(level,row.view as ComputerStrategicView),`${level} on ${row.name}`).toEqual(row.action);

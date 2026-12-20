@@ -67,7 +67,7 @@ export {
 export { MATCH_SAVE_VERSION, deserializeMatch, serializeMatch, REFERENCE_MATCH_IDENTITY, GEOGRAPHIC_MATCH_IDENTITY, deserializeVersionedMatch, serializeVersionedMatch } from "./match-save";
 export type { MatchIdentity, LoadedVersionedMatch } from "./match-save";
 
-export { computerAction, decideLevelAction } from "./computer-levels";
+export { computerAction, decideLevelAction, hardSeatOf, HARD_TABLE } from "./computer-levels";
 export { decideHardAction, planHardAction, HARD_PARAMETERS, LEADER_ATTACK_ODDS } from "./computer-hard";
 export type { HardDecision, HardLevel } from "./computer-hard";
 export { planCards, raidTargetFor, plannedFirstAttack, raidPlan, surgeNeeded, shieldChance, CARD_PARAMETERS, SURGE_INCOME, SURGE_HAND, RAID_MIN_STACK, ATTACK_THRESHOLD, RAID_MIN_UNSHIELDED } from "./computer-cards-plan";
