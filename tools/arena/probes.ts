@@ -4,7 +4,6 @@ import type {Action,AttackOutcome,GameState} from '../../src/core/types';
 import type {ComputerStrategicView} from '../../src/core/computer-view';
 import {computerView} from '../../src/core/computer-view';
 import {apply} from '../../src/core/rules';
-import {planMovement} from '../../src/core/computer-positioning';
 import {createArenaStart,runArenaCase,scheduleArena,summarizeArena} from './model';
 import type {ArenaCase,ArenaConfig,ArenaProof,ArenaRow} from './model';
 import {decideArenaPolicy,POLICY_DESCRIPTORS} from './policies';
@@ -14,20 +13,35 @@ import {decideArenaPolicy,POLICY_DESCRIPTORS} from './policies';
  * tools/arena, and no src/core file reads a stream. It plays through the arena's own case runner
  * (runArenaCase), so its records have the arena's shape, case ids and replay verification.
  *
- * Dice foresight ([designed], #519): the named policy decides as it always does; when its action is
- * an attack, the oracle resolves that one exchange on a copy of the true state. The attack is made
- * only when the exchange goes the attacker's way: the defender loses more armies than the attacker
- * (a capture included). Otherwise it is withheld and the policy's attacks end for the turn: the
- * oracle plays Standard's stop, the movement planner's transfer or else the end of the turn (the
- * composition's own branch after a stop, computer-hard.ts `composition`). Withholding consumes no
- * dice, so the unspent exchange passes to whoever attacks next. Searched computer.md and #519: the
- * probe's rule for an even exchange and its fallback after a withheld attack are unspecified. */
-export interface ForesightStats {attacks:number;withheld:number}
+ * Dice foresight ([designed], #519; the burn chosen by the owner on 2026-12-20): the named policy
+ * decides as it always does; when its action is an attack, the oracle resolves that one exchange on
+ * a copy of the true state. The attack is made only when the exchange goes the attacker's way: the
+ * defender loses more armies than the attacker (a capture included). Otherwise the oracle burns the
+ * exchange: it attacks from its largest stack, where one army matters least, the strongest adjacent
+ * enemy (ties by country id), and the policy decides again on the next view. Under island rules
+ * (one die each) the next exchange's result is the same whichever attack is made, and holding back
+ * consumes no dice, so the literal rule (withhold and stop for the turn) left the same losing
+ * exchange waiting every turn: on development seeds 0-2 it won 0 of 24 one-on-one games against
+ * Standard, 6 stalled at the round cap, where the policy alone won 16 (#519). Foresight's power
+ * here is where a loss lands, never whether it happens. */
+export interface ForesightStats {attacks:number;burned:number}
 
-export const newForesightStats=():ForesightStats=>({attacks:0,withheld:0});
+export const newForesightStats=():ForesightStats=>({attacks:0,burned:0});
 
 /** True when an exchange goes the attacker's way: the defender loses more than the attacker. */
 export const attackerWins=(outcome:AttackOutcome)=>outcome.defenderLosses>outcome.attackerLosses;
+
+/** The burn: from the largest stack, the strongest adjacent enemy; ties by source, then target id. */
+export function burnAttack(view:ComputerStrategicView):Extract<Action,{kind:'attack'}>|null {
+ const armies=new Map(view.countries.map(c=>[c.id,c.armies]));
+ const key=(a:{from:string;to:string})=>[-armies.get(a.from)!,-armies.get(a.to)!,a.from,a.to] as const;
+ const better=(a:{from:string;to:string},b:{from:string;to:string})=>{
+  const x=key(a),y=key(b);for(let i=0;i<4;i++)if(x[i]!==y[i])return x[i]!<y[i]!;return false;
+ };
+ let best:{from:string;to:string}|null=null;
+ for(const pair of view.attackPairs)if(!best||better(pair,best))best=pair;
+ return best?{kind:'attack',from:best.from,to:best.to}:null;
+}
 
 /** One foresight decision on the true state: `base` is the policy's own chooser on the view. */
 export function foresightDecision(state:GameState,view:ComputerStrategicView,base:(view:ComputerStrategicView)=>Action|null,stats:ForesightStats):Action|null {
@@ -37,8 +51,8 @@ export function foresightDecision(state:GameState,view:ComputerStrategicView,bas
  const trial=apply(state,action);
  if(!trial.ok)return action; // The runner reports the illegal attempt as the arena would.
  if(attackerWins(trial.outcome as AttackOutcome))return action;
- stats.withheld++;
- return planMovement(view).action??{kind:'endTurn'};
+ stats.burned++;
+ return burnAttack(view)??action;
 }
 
 /** Run one arena case with dice foresight for every seat whose policy is `foresight`. The oracle
@@ -62,7 +76,7 @@ export function runForesightCase(c:ArenaCase,foresight:string,stats:ForesightSta
 export type ForesightConfig=ArenaConfig&{readonly foresight:string;readonly repeat?:boolean};
 
 /** The oracle runner's measurement, tools/arena/measure.ts's flow with foresight: the same files
- * in the same run directory, plus `foresight.jsonl` (attacks considered and withheld per case). */
+ * in the same run directory, plus `foresight.jsonl` (the policy's attacks and the exchanges burned, per case). */
 export function measureForesight(input:{config:ForesightConfig;out:string}):void {
  const {repeat:repeatPass=true,foresight,...config}=input.config;
  if(typeof repeatPass!=='boolean')throw Error('Invalid arena configuration: repeat must be a boolean');
@@ -80,7 +94,7 @@ export function measureForesight(input:{config:ForesightConfig;out:string}):void
    rows.push(proof.row);
    appendFileSync(`${out}/costs.jsonl`,JSON.stringify({id:c.id,repeat,totalMs:performance.now()-started})+'\n');
    if(!repeat){
-    first.push(proof.row);totals.attacks+=stats.attacks;totals.withheld+=stats.withheld;
+    first.push(proof.row);totals.attacks+=stats.attacks;totals.burned+=stats.burned;
     appendFileSync(`${out}/proofs.jsonl`,JSON.stringify(proof)+'\n');
     appendFileSync(`${out}/foresight.jsonl`,JSON.stringify({id:c.id,foresight,...stats})+'\n');
    }
