@@ -14,7 +14,10 @@ import {OFFENSIVE_PARAMETERS} from './computer-offensive';
  * board each leaf leaves is scored by the shared exposure evaluator. The shortlists at depths 1,
  * 2 and 3 are the first `shortlist` attacks of planOffensive's ordering. `maxPositions` board
  * evaluations and `modelCellBudget` evaluator cells are the work budget of one decision; a leaf
- * that cannot be valued counts as the stop value. The next seats' replies are not searched.
+ * that cannot be valued counts as the stop value. A battle spends its casualties from the turn's
+ * exchanges before the next one (a captured branch: the target's armies and its expected own
+ * losses, rounded up), and a board that holds the domination target is terminal. The next seats'
+ * replies are not searched.
  * Searched: with shortlists 4, 2 and 1 a full tree values at most 29 boards (28 leaves and the
  * stop board), so 32 is a ceiling the tree cannot outgrow and the cell budget is the limit that
  * binds on large boards; one attack decision costs a few times Standard's, and the arena
@@ -142,7 +145,9 @@ export function planTurn(view:ComputerStrategicView):TurnLookahead {
    ||byL.get(x.to)!.armies-byL.get(y.to)!.armies||byL.get(y.from)!.armies-byL.get(x.from)!.armies||cmp(x.from,y.from)||cmp(x.to,y.to));
   const short=ordered.slice(0,depth<p.shortlist.length?p.shortlist[depth]??0:0);
   const leafNode=():Node=>{const d=leaf(cs,used)??0;return {utility:add(casualties,mul(weight,d)),winning:won(cs)?weight:ZERO,attacks:[]};};
-  if(depth>=p.maxAttacks||!short.length)return leafNode();
+  // A board that holds the domination target (or every country) is terminal: the win is earned
+  // and no later battle may lose it. A board with no exchanges left cannot be attacked from.
+  if(depth>=p.maxAttacks||!short.length||remaining<=0||depth>0&&won(cs))return leafNode();
   let best:Node|null=null;
   for(const a of short){
    if(p.modelCellBudget-modelCells<p.campaignReserve)break;
@@ -166,12 +171,16 @@ export function planTurn(view:ComputerStrategicView):TurnLookahead {
    const capturedCasualties=add(casualties,mul(capturedWeight,casC)),failedCasualties=add(casualties,mul(failedWeight,casF));
    // Not captured in expectation: both stacks keep their expected survivors.
    const failedBoard=cs.map(c=>c.id===a.from?{...c,armies:Math.max(1,c.armies-stoppedLosses)}:c.id===a.to?{...c,armies:Math.max(1,c.armies-stoppedEnemy)}:c);
-   const failedValue=leaf(failedBoard,used+1)??0;
+   const failedValue=leaf(failedBoard,Math.min(view.attackBudget,used+stoppedLosses+stoppedEnemy))??0;
    const failedNode:Node={utility:add(failedCasualties,mul(failedWeight,failedValue)),winning:ZERO,attacks:[]};
    // Captured in expectation: the source keeps one army, the rest moves in (the engine's default).
+   // One attack action is one exchange, so a battle spends its casualties from the turn's budget:
+   // a captured branch the target's armies plus its own losses, a stopped branch both sides'
+   // losses, rounded up so a continuation never receives more exchanges than were left.
+   const capturedUsed=Math.min(view.attackBudget,used+target.armies+capturedLosses);
    const capturedBoard=cs.map(c=>c.id===a.from?{...c,armies:1}:c.id===a.to?{...c,owner:player,armies:Math.max(1,available-capturedLosses)}:c);
-   const capturedNode:Node=depth+1<p.maxAttacks?expand(capturedBoard,used+1,depth+1,capturedWeight,capturedCasualties)
-    :{utility:add(capturedCasualties,mul(capturedWeight,leaf(capturedBoard,used+1)??0)),winning:won(capturedBoard)?capturedWeight:ZERO,attacks:[]};
+   const capturedNode:Node=depth+1<p.maxAttacks?expand(capturedBoard,capturedUsed,depth+1,capturedWeight,capturedCasualties)
+    :{utility:add(capturedCasualties,mul(capturedWeight,leaf(capturedBoard,capturedUsed)??0)),winning:won(capturedBoard)?capturedWeight:ZERO,attacks:[]};
    const total:Node={utility:add(failedNode.utility,capturedNode.utility),
     winning:{lo:Math.max(failedNode.winning.lo,capturedNode.winning.lo),hi:Math.max(failedNode.winning.hi,capturedNode.winning.hi)},attacks:[a,...capturedNode.attacks]};
    if(depth===0)ranked.push({attack:a,lower:total.utility.lo,upper:total.utility.hi,winning:total.winning.lo,plan:total.attacks});

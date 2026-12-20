@@ -103,6 +103,30 @@ describe('whole-turn lookahead (T187, hard-c3)',()=>{
   expect(turn.campaigns).toBe(2);
  });
 
+ it('charges a battle its casualties from the turn\'s exchanges: a chain that outruns them is not planned (T187 review R1)',()=>{
+  // S (20) takes T1 (2) and the stack moves on to T2 (1). One attack action is one exchange, so
+  // taking T1 spends at least its two armies: with two exchanges left, none remain for T2,
+  // which the plan used to model with an exchange the first battle had already spent.
+  const countries=[c('S','me',20,['T1']),c('T1','other',2,['S','T2']),c('T2','other',1,['T1']),...fill(43)];
+  const tight=board(countries,{attacksThisTurn:44});
+  expect(tight.attackBudget-tight.attacksThisTurn).toBe(2);
+  expect(planTurn(tight).attacks).toEqual([{kind:'attack',from:'S',to:'T1'}]);
+  // The same chain with exchanges to spare is still planned whole.
+  expect(planTurn(board(countries)).attacks).toEqual([{kind:'attack',from:'S',to:'T1'},{kind:'attack',from:'T1',to:'T2'}]);
+ });
+
+ it('keeps a capture that reaches the domination target as the win, and searches no further (T187 review R2)',()=>{
+  // The attacker holds 34 of 46 countries, the target is 35: taking T1 wins. T2 behind it is a
+  // 3-army country the planner used to add, so that a failed second battle dropped the win.
+  const own=Array.from({length:33},(_,i)=>c(`M${i}`,'me',1,[]));
+  const view=board([c('S','me',20,['T1']),c('T1','other',1,['S','T2']),c('T2','other',3,['T1']),...own,...fill(10)]);
+  expect(view.countries.length).toBe(46);
+  const turn=planTurn(view);
+  expect(turn.attacks).toEqual([{kind:'attack',from:'S',to:'T1'}]);
+  // The chance of the win is the capture's: a 20-army stack takes a 1-army country almost surely.
+  expect(turn.winningChance!.lower).toBeGreaterThan(0.999*turn.winningChance!.scale);
+ });
+
  it('stops when no plan is worth more than stopping, where the script and the single-battle planner would act',()=>{
   const view=RECORDED[3]!;
   expect(planOffensive(view).reason).toBe('budget');

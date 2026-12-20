@@ -170,6 +170,14 @@ to attack with, `planTurn` looks at the whole turn instead of one battle.
   chance of already holding the domination target, then the highest lower bound, is chosen; a
   plan is played only if its lower bound (or winning chance) is positive, otherwise the turn's
   stop action stands: a reasoned stop.
+- **Exchanges.** One attack action is exactly one exchange (one army lost by the loser), so a
+  battle spends its casualties from the turn's exchange budget (`attackBudget`, the province
+  count) before the next one starts. A continuation is searched from the exchanges its branch
+  left: a captured branch has spent the target's armies and its expected own losses, rounded up,
+  so it never receives more than were left; a plan with none left ends there (T187 review R1).
+- **A won board is terminal.** A captured board that holds the domination target (or every
+  country) is a leaf: its weight is the chance of the win, and no later battle is searched from
+  it, so a failed later battle cannot drop a win already earned (T187 review R2).
 - **Budget** [designed]. With shortlists 4, 2 and 1 a full tree values at most 29 boards (28
   leaves and the stop board), so `lookahead.maxPositions` (32) is a ceiling the tree cannot
   outgrow; `lookahead.modelCellBudget` (2 097 152 evaluator cells) is the limit that binds on
