@@ -215,12 +215,20 @@ slice, only if this one lifts the four-seat rate. Arena-only; adoption is T188's
   better target elsewhere does not hit us; two weak countries of ours next to one stack cost one
   attack, not two; different opponents' replies add.
 - **Hook.** `planTurn` takes an optional `boardCost`, charged after the exposure term and counted
-  in the decision's evaluator cells. Without it `planTurn` is T187's, decision for decision (the
-  lookahead tests and the weight-0 test).
+  in the decision's evaluator cells. It is told the cells left and refuses an uncached campaign it
+  has no cells for (the lookahead's own reserve); at weight zero it does no work. It is never asked
+  about a board that holds the domination target: that is a won game and no seat replies to it
+  (T195 review R1; the exposure evaluator treats it as terminal too). Without the hook `planTurn`
+  is T187's, decision for decision (the lookahead tests and the weight-0 test, also under a 315 000
+  cell limit, R2).
 - **`search.replyPercent`** [designed] = 100: the cost's weight against the rest of the board's
   value. Searched: computer.md gives no opponent model; 100 is the unweighted value, and the
   report lists every other weight tried on the development seeds, never on `strength`.
-- **Known limits.** Replies are independent: one does not change the board the next opponent sees,
+- **Known limits.** The decision is the same when the draw and discard piles' sizes change, as long
+  as one card remains in them: the inherited first-card bonus reads whether a capture earns a card,
+  so both piles empty is a different position (a synthetic edge; the arena's deck never reaches
+  it). A leaf the reply model cannot value counts as the stop value; no witness separates that
+  from the alternatives, so it is stated, not pinned. Replies are independent: one does not change the board the next opponent sees,
   a country may be lost to two, and an opponent is assumed to play its highest-value attack, which
   Standard's planner may not; no reply to the leader check or the card plan; income is not
   placed jointly with the battles.

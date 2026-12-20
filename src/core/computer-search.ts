@@ -1,5 +1,5 @@
 import type {ComputerStrategicView} from './computer-view';
-import {estimateAttackCampaign,CAMPAIGN_SCALE} from './computer-campaign';
+import {estimateAttackCampaign,CAMPAIGN_SCALE,CAMPAIGN_MAX_CELLS} from './computer-campaign';
 import {LOOKAHEAD_PARAMETERS,planTurn} from './computer-lookahead';
 import type {BoardCost,LookaheadParameters,TurnLookahead} from './computer-lookahead';
 
@@ -29,9 +29,12 @@ export function replyCost(view:ComputerStrategicView,search:SearchParameters=SEA
  const cache=new Map<string,number|null>();
  /** The chance (in S) that `a` armies capture a country of `d` in the turn's exchanges, and the
   * evaluator cells spent finding it (0 when cached); null when the campaign model cannot say. */
- function capture(a:number,d:number):{p:number;cells:number}|null{
+ function capture(a:number,d:number,left:number):{p:number;cells:number}|null{
   const key=`${a}|${d}`;
   if(cache.has(key)){const p=cache.get(key)!;return p===null?null:{p,cells:0};}
+  // A campaign may spend up to CAMPAIGN_MAX_CELLS: refuse it when the decision's cells left (less
+  // what this board has spent) could not cover that, as the lookahead does before its own.
+  if(left<CAMPAIGN_MAX_CELLS)return null;
   const campaign=estimateAttackCampaign({...view,playerId:'attacker',phase:'attack',pendingRaid:false,pendingDiscard:false,pendingCapture:false,
    countries:[{id:'a',owner:'attacker',armies:a,neighbours:['d']},{id:'d',owner:'defender',armies:d,neighbours:['a']}],attackPairs:[],movePairs:[],
    attacksThisTurn:0,attackBudget:view.attackBudget,strategy:{...strategy,capture:null}},'a','d');
@@ -39,8 +42,10 @@ export function replyCost(view:ComputerStrategicView,search:SearchParameters=SEA
   const p=Math.floor((campaign.capture.lower+campaign.capture.upper)/2);
   cache.set(key,p);return {p,cells:campaign.cells};
  }
- return board=>{
+ return (board,cellsLeft)=>{
   if(!me)return null;
+  // A weight of zero charges nothing and does no campaign work: the decision is the lookahead's.
+  if(search.replyPercent===0)return {cost:0,cells:0};
   const cs=board.countries,byId=new Map(cs.map(c=>[c.id,c]));
   const owned=new Map<string,number>();for(const c of cs)owned.set(c.owner,(owned.get(c.owner)??0)+1);
   const income=(owner:string,changed?:string,newOwner?:string):number=>{
@@ -62,7 +67,7 @@ export function replyCost(view:ComputerStrategicView,search:SearchParameters=SEA
     for(const to of [...from.neighbours].sort()){
      const target=byId.get(to);
      if(!target||target.owner===o||a<=target.armies)continue;
-     const r=capture(a,target.armies);
+     const r=capture(a,target.armies,cellsLeft-cells);
      if(!r)return null;
      cells+=r.cells;
      const gain=lookahead.landValue+lookahead.incomeHorizon*(income(o,to,o)-bonus+income(target.owner)-income(target.owner,to,o))
