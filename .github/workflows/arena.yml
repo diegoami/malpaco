@@ -4,7 +4,8 @@ name: arena
 # A push that changes .github/arena/queue.json on a work branch starts it: workflow_dispatch would
 # need this file on main. Each shard runs at the pushed commit on a clean checkout (the evidence
 # rule of docs/process.md §6) and goes to the owner's Drive, artifacts/<task>/ there, when the
-# repository secret MALPACO_RCLONE_TOKEN is set; it is also kept as an Actions artifact for 14 days.
+# repository secrets MALPACO_RCLONE_TOKEN, RCLONE_DRIVE_CLIENT_ID and RCLONE_DRIVE_CLIENT_SECRET are set
+# (the environment's own); it is also kept as an Actions artifact for 14 days.
 # Empty the queue before the work branch merges. Usage and format: .github/arena/shard.mjs.
 on:
   push:
@@ -39,6 +40,9 @@ jobs:
     env:
       TASK: ${{ needs.plan.outputs.task }}
       MALPACO_RCLONE_TOKEN: ${{ secrets.MALPACO_RCLONE_TOKEN }}
+      # The token belongs to the owner's own OAuth client (docs/process.md §1); rclone reads these.
+      RCLONE_DRIVE_CLIENT_ID: ${{ secrets.RCLONE_DRIVE_CLIENT_ID }}
+      RCLONE_DRIVE_CLIENT_SECRET: ${{ secrets.RCLONE_DRIVE_CLIENT_SECRET }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -61,6 +65,8 @@ jobs:
           retention-days: 14
       - name: Push to Drive
         if: always() && env.MALPACO_RCLONE_TOKEN != ''
+        # A Drive failure leaves the shard's result standing: the Actions artifact and the digest keep it.
+        continue-on-error: true
         run: |
           sudo apt-get install -y -qq rclone >/dev/null
           folder=$(node -p "require('./artifacts.json').drive.folderUrl.split('/').pop()")
