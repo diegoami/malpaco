@@ -233,9 +233,13 @@ slice, only if this one lifts the four-seat rate. Arena-only; adoption is T188's
   Standard's planner may not; no reply to the leader check or the card plan; income is not
   placed jointly with the battles.
 
-Measured on the development seeds (T195 report; Drive `T195/`): `hard-c4` against `hard-c3` 26 of
-64 one-on-one (40.6%, [0.298, 0.514]) and 55 of 253 four-seat (21.7%, [0.156, 0.278]); against
-Standard 31 of 64 (48.4%, [0.381, 0.588]) and 54 of 255 (21.2%, [0.136, 0.288]), where `hard-c3`
-reached 56.3% and 24.6% (T194). Weights tried against Standard (`probe-c4-r25`, `probe-c4-r300`):
-25%: 46.9% and 23.4%; 300%: 33.3% and 22.7%. No weight beats `hard-c3`; the model does not add
-strength, so the recommendation is to leave it out of Hard.
+Measured on the development seeds at the reworked head (T195 report; Drive `T195/`), eight seeds:
+`hard-c4` against `hard-c3` 26 of 64 one-on-one (40.6%, [0.298, 0.514]) and 55 of 253 four-seat
+(21.7%, [0.156, 0.278]); against Standard 31 of 64 (48.4%, [0.381, 0.588]) and 54 of 255 (21.2%,
+[0.136, 0.288]), where `hard-c3` reached 56.3% and 24.6% (T194). Weights tried against Standard
+(`probe-c4-r25`, `probe-c4-r300`): 25%: 46.9% and 23.4%; 300%: 33.3% and 23.1%. The tested
+configuration showed no improvement over `hard-c3` on these development seeds, at any of the three
+weights; the two other weights ran against Standard only, so their comparison with `hard-c3` is
+indirect, and eight seeds cannot settle small effects. The first measurement, before the review's R1
+fix, gave the same rates: the fix changed play in 36 of 64 shards and left 7 of the 8 pooled counts
+as they were. The recommendation is to leave it out of Hard.
