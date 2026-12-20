@@ -34,6 +34,14 @@ export const LOOKAHEAD_PARAMETERS=Object.freeze({
  * budgets (tools/arena/policies.ts); every product and candidate decision uses LOOKAHEAD_PARAMETERS. */
 export type LookaheadParameters={readonly [K in Exclude<keyof typeof LOOKAHEAD_PARAMETERS,'shortlist'>]:number}&{readonly shortlist:readonly number[]};
 
+/** T195: an optional cost charged to every board the lookahead values, after the exposure
+ * evaluator: `cost` in the value's scale (CAMPAIGN_SCALE per unit) and the evaluator `cells` it
+ * spent, or null when it cannot be valued (the leaf then counts as the stop value). It is told
+ * the evaluator cells left in the decision's budget and must stay within them. It is not asked
+ * about a board that holds the domination target: that board is a won game, terminal, and no
+ * seat replies to it (T195 review R1). Off by default: without it planTurn is T187's, decision for decision. */
+export type BoardCost=(board:ComputerStrategicView,cellsLeft:number)=>{readonly cost:number;readonly cells:number}|null;
+
 export interface TurnLookahead {
  readonly action:Action|null;
  /** candidate: the best plan starts with an attack worth more than stopping; stop: no plan is
@@ -66,7 +74,7 @@ const ZERO:Interval={lo:0,hi:0};
 /** The turn's best plan, or a reasoned stop. Pure: it reads the public view only, models the dice
  * by the campaign model's probabilities and never touches a game stream, so the same view gives
  * the same decision. */
-export function planTurn(view:ComputerStrategicView,parameters:LookaheadParameters=LOOKAHEAD_PARAMETERS):TurnLookahead {
+export function planTurn(view:ComputerStrategicView,parameters:LookaheadParameters=LOOKAHEAD_PARAMETERS,boardCost?:BoardCost):TurnLookahead {
  const p=parameters,S=CAMPAIGN_SCALE,me=view.playerId;
  let positions=0,modelCells=0,campaigns=0;
  const ranked:{attack:Attack;lower:number;upper:number;winning:number;plan:readonly Attack[]}[]=[];
@@ -109,7 +117,12 @@ export function planTurn(view:ComputerStrategicView,parameters:LookaheadParamete
    const score=ev.assess({countries:cs,strategy:v.strategy});modelCells+=ev.modelCells;
    if(ev.stopped)return null;exposure=score.risks[0]??0;
   }
-  const n=(cs.filter(c=>c.owner===player).length*p.landValue+p.incomeHorizon*income(player,cs))*S-exposure;
+  let n=(cs.filter(c=>c.owner===player).length*p.landValue+p.incomeHorizon*income(player,cs))*S-exposure;
+  if(boardCost&&!won(cs)){
+   const extra=boardCost(v,p.modelCellBudget-modelCells);
+   if(!extra||extra.cells>p.modelCellBudget-modelCells)return null;
+   modelCells+=extra.cells;n-=extra.cost;
+  }
   return Number.isSafeInteger(n)?n:null;
  }
  // The turn's stop action and board, as planOffensive values them.

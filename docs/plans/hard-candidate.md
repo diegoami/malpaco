@@ -1,4 +1,4 @@
-# Hard candidate semantics: hard-c1, hard-c2, hard-c2x
+# Hard candidate semantics: hard-c1, hard-c2, hard-c2x, hard-c3, hard-c4
 
 Arena-only Hard candidates, each the one before plus a behaviour (owner decisions #499, decision
 3; #341 slices 1–4). Registered in `tools/arena/policies.ts` with their parameters; nothing in the
@@ -196,3 +196,50 @@ witness separates the lower from the upper bound, nor a plan that values the fai
 board and the end-of-turn move from one that does not, because plan intervals on real boards are
 narrow: these three are stated, not pinned.
 
+
+## hard-c4: the opponents' replies (T195)
+
+`hard-c4` is `hard-c3` with a model of the opponents' replies. T187's lookahead scores the board a
+plan leaves by land and income less the worst single capture threat; T194 named the opponents'
+replies as untried (`docs/plans/hard-diagnosis.md`). The task's first slice (amended 2026-12-20 on
+the owner's request) adds that model; placing the income and the move in the search is a later
+slice, only if this one lifts the four-seat rate. Arena-only; adoption is T188's.
+
+- **The reply model** (`src/core/computer-search.ts`, `replyCost`). On each board the lookahead
+  values, every opponent seat, in turn order, gets one attack: over every country it owns with
+  armies (plus its income on that stack, the exposure evaluator's all-on-one-source hypothesis)
+  and every enemy country it borders and out-numbers, the one with the highest expected value to
+  itself: the exact campaign's capture chance (the middle of its bounds) times what the country is
+  worth to it (land, income swing over the horizon, an elimination: the lookahead's constants).
+  The plan pays that attack's expected loss only when its target is ours. An opponent with a
+  better target elsewhere does not hit us; two weak countries of ours next to one stack cost one
+  attack, not two; different opponents' replies add.
+- **Hook.** `planTurn` takes an optional `boardCost`, charged after the exposure term and counted
+  in the decision's evaluator cells. It is told the cells left and refuses an uncached campaign it
+  has no cells for (the lookahead's own reserve); at weight zero it does no work. It is never asked
+  about a board that holds the domination target: that is a won game and no seat replies to it
+  (T195 review R1; the exposure evaluator treats it as terminal too). Without the hook `planTurn`
+  is T187's, decision for decision (the lookahead tests and the weight-0 test, also under a 315 000
+  cell limit, R2).
+- **`search.replyPercent`** [designed] = 100: the cost's weight against the rest of the board's
+  value. Searched: computer.md gives no opponent model; 100 is the unweighted value, and the
+  report lists every other weight tried on the development seeds, never on `strength`.
+- **Known limits.** The decision is the same when the draw and discard piles' sizes change, as long
+  as one card remains in them: the inherited first-card bonus reads whether a capture earns a card,
+  so both piles empty is a different position (a synthetic edge; the arena's deck never reaches
+  it). A leaf the reply model cannot value counts as the stop value; no witness separates that
+  from the alternatives, so it is stated, not pinned. Replies are independent: one does not change the board the next opponent sees,
+  a country may be lost to two, and an opponent is assumed to play its highest-value attack, which
+  Standard's planner may not; no reply to the leader check or the card plan; income is not
+  placed jointly with the battles.
+
+Measured on the development seeds at the reworked head (T195 report; Drive `T195/`), eight seeds:
+`hard-c4` against `hard-c3` 26 of 64 one-on-one (40.6%, [0.298, 0.514]) and 55 of 253 four-seat
+(21.7%, [0.156, 0.278]); against Standard 31 of 64 (48.4%, [0.381, 0.588]) and 54 of 255 (21.2%,
+[0.136, 0.288]), where `hard-c3` reached 56.3% and 24.6% (T194). Weights tried against Standard
+(`probe-c4-r25`, `probe-c4-r300`): 25%: 46.9% and 23.4%; 300%: 33.3% and 23.1%. The tested
+configuration showed no improvement over `hard-c3` on these development seeds, at any of the three
+weights; the two other weights ran against Standard only, so their comparison with `hard-c3` is
+indirect, and eight seeds cannot settle small effects. The first measurement, before the review's R1
+fix, gave the same rates: the fix changed play in 36 of 64 shards and left 7 of the 8 pooled counts
+as they were. The recommendation is to leave it out of Hard.

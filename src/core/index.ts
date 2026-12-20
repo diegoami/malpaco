@@ -76,6 +76,7 @@ export { planOffensiveLarge, LARGE_OFFENSIVE_PARAMETERS } from "./computer-campa
 export type { LargeOffensiveDecision } from "./computer-campaign-large";
 export { planTurn, LOOKAHEAD_PARAMETERS } from "./computer-lookahead";
 export type { TurnLookahead } from "./computer-lookahead";
+export { planSearchTurn, replyCost, SEARCH_PARAMETERS } from "./computer-search";
 export { findLeader, leaderThresholds, LEADER_COUNTRIES, LEADER_ADJUSTED, LEADER_RATIO } from "./computer-leader";
 export { findThreats, THREAT_TOLERANCE, THREAT_ATTACK_ODDS } from "./computer-threat";
 export type { LeaderSeat } from "./computer-leader";
