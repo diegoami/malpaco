@@ -2,29 +2,7 @@
  "task": "T195",
  "runs": [
   {
-   "name": "c4-v-c3-1v1-s0",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     0
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s0",
+   "name": "c4r25-v-std-1v1-s0",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -36,7 +14,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -46,31 +24,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s0",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     0
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s0",
+   "name": "c4r25-v-std-4p-s0",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -84,7 +38,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -94,29 +48,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s1",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     1
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s1",
+   "name": "c4r25-v-std-1v1-s1",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -128,7 +60,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -138,31 +70,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s1",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     1
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s1",
+   "name": "c4r25-v-std-4p-s1",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -176,7 +84,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -186,29 +94,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s2",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     2
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s2",
+   "name": "c4r25-v-std-1v1-s2",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -220,7 +106,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -230,31 +116,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s2",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     2
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s2",
+   "name": "c4r25-v-std-4p-s2",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -268,7 +130,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -278,29 +140,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s3",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     3
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s3",
+   "name": "c4r25-v-std-1v1-s3",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -312,7 +152,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -322,31 +162,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s3",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     3
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s3",
+   "name": "c4r25-v-std-4p-s3",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -360,7 +176,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -370,29 +186,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s4",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     4
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s4",
+   "name": "c4r25-v-std-1v1-s4",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -404,7 +198,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -414,31 +208,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s4",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     4
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s4",
+   "name": "c4r25-v-std-4p-s4",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -452,7 +222,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -462,29 +232,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s5",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     5
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s5",
+   "name": "c4r25-v-std-1v1-s5",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -496,7 +244,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -506,31 +254,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s5",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     5
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s5",
+   "name": "c4r25-v-std-4p-s5",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -544,7 +268,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -554,29 +278,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s6",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     6
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s6",
+   "name": "c4r25-v-std-1v1-s6",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -588,7 +290,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -598,31 +300,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s6",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     6
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s6",
+   "name": "c4r25-v-std-4p-s6",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -636,7 +314,7 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -646,29 +324,7 @@
    }
   },
   {
-   "name": "c4-v-c3-1v1-s7",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     7
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-1v1-s7",
+   "name": "c4r25-v-std-1v1-s7",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -680,7 +336,7 @@
     ],
     "policies": [
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
     ],
     "ties": [
      "reroll",
@@ -690,31 +346,7 @@
    }
   },
   {
-   "name": "c4-v-c3-4p-s7",
-   "runner": "run.mjs",
-   "config": {
-    "cohort": "development",
-    "seeds": [
-     7
-    ],
-    "regions": [
-     46
-    ],
-    "policies": [
-     "hard-c3",
-     "hard-c3",
-     "hard-c3",
-     "hard-c4"
-    ],
-    "ties": [
-     "reroll",
-     "defender"
-    ],
-    "repeat": false
-   }
-  },
-  {
-   "name": "c4-v-std-4p-s7",
+   "name": "c4r25-v-std-4p-s7",
    "runner": "run.mjs",
    "config": {
     "cohort": "development",
@@ -728,7 +360,375 @@
      "standard-v1",
      "standard-v1",
      "standard-v1",
-     "hard-c4"
+     "probe-c4-r25"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s0",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     0
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s0",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     0
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s1",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     1
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s1",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     1
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s2",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     2
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s2",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     2
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s3",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     3
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s3",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     3
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s4",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     4
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s4",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     4
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s5",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     5
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s5",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     5
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s6",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     6
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s6",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     6
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-1v1-s7",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     7
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "probe-c4-r300"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "c4r300-v-std-4p-s7",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "development",
+    "seeds": [
+     7
+    ],
+    "regions": [
+     46
+    ],
+    "policies": [
+     "standard-v1",
+     "standard-v1",
+     "standard-v1",
+     "probe-c4-r300"
     ],
     "ties": [
      "reroll",
