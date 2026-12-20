@@ -7,6 +7,8 @@ product changes, and adoption is T188's, gated on the `strength` cohort.
 - `hard-c1` (T185): Standard's composition plus the leader check and the threat response.
 - `hard-c2` (T186): `hard-c1` plus card timing ("hard-c2: card timing" below).
 - `hard-c2x` (T186): `hard-c2` plus every attack planned ("hard-c2x: every attack planned").
+- `hard-c3` (T187): `hard-c2` plus a bounded look at the whole turn ("hard-c3: whole-turn
+  lookahead"), in place of the single-battle attack planners.
 
 `planHardAction(view, level)` is the one plan; `decideHardAction(view)` is `hard-c1`'s chooser.
 
@@ -146,4 +148,51 @@ when no attack has positive expected gain (`stop`), or gives up (`budget` or `un
 script then plays). Its utility is an estimate where `planOffensive`'s is a bound: the exposure of
 an expected board is not the expected exposure. The choice between an attack and stopping is made
 on that estimate: a "reasoned stop" is a decision of the estimate, as a ranked attack is.
+
+## hard-c3: whole-turn lookahead (T187)
+
+`src/core/computer-lookahead.ts` (computer.md "Difficulty levels": Hard foresees "the whole
+turn: a chain of battles ... and the board it leaves"; owner decision 4). `hard-c3` is `hard-c2`
+with its offensive step replaced: on every free attack-phase decision that has a stronger stack
+to attack with, `planTurn` looks at the whole turn instead of one battle.
+
+- **Plans.** Up to `lookahead.maxAttacks` (3) attacks in order, each made only if the one before
+  captured, then the script's end-of-turn transfer. A failed battle ends the plan. The first
+  attack is one of the shortlist (`lookahead.shortlist`, 4, 2 and 1 at depths 1, 2 and 3) of
+  `planOffensive`'s ordering: elimination, within the exchange budget, income swing, weakest
+  target, strongest source, ids.
+- **Value.** Each battle is an exact campaign (`computer-campaign.ts`). Its two branches carry
+  their probability and, conditional on the branch, their expected losses and casualties; the
+  board each leaf leaves is scored by the shared exposure evaluator (land, income and exposure,
+  `planOffensive`'s `value()`), less the value of stopping (the turn's stop action, as
+  `planOffensive` values it). Everything is summed in outward-rounded integers, so a plan's gain
+  is an interval over the battles' bounds. The first attack whose best plan has the highest
+  chance of already holding the domination target, then the highest lower bound, is chosen; a
+  plan is played only if its lower bound (or winning chance) is positive, otherwise the turn's
+  stop action stands: a reasoned stop.
+- **Exchanges.** One attack action is exactly one exchange (one army lost by the loser), so a
+  battle spends its casualties from the turn's exchange budget (`attackBudget`, the province
+  count) before the next one starts. A continuation is searched from the exchanges its branch
+  left: a captured branch has spent the target's armies and its expected own losses, rounded up,
+  so it never receives more than were left; a plan with none left ends there (T187 review R1).
+- **A won board is terminal.** A captured board that holds the domination target (or every
+  country) is a leaf: its weight is the chance of the win, and no later battle is searched from
+  it, so a failed later battle cannot drop a win already earned (T187 review R2).
+- **Budget** [designed]. With shortlists 4, 2 and 1 a full tree values at most 29 boards (28
+  leaves and the stop board), so `lookahead.maxPositions` (32) is a ceiling the tree cannot
+  outgrow; `lookahead.modelCellBudget` (2 097 152 evaluator cells) is the limit that binds on
+  large boards. A leaf that cannot be valued counts as the stop value. The stop action comes from
+  Standard's movement planner, with its own declared budget, and is reported separately.
+- **Purity.** The plan reads the public view only, models the dice by the campaign model's
+  probabilities, never touches a game stream, and does not search the other seats' replies: the
+  same view gives the same decision.
+
+Known limits: each battle is judged at its branches' expected losses (an estimate where a
+per-terminal figure would be a bound); a capture is assumed to move in all but one army (the
+engine's default; under the capture-choice rules the allocation planner may choose less); the
+move after the attacks is the script's reserve transfer in the plan's value, while in play
+Standard's movement planner makes it. The stop decision is made on the plan's lower bound; no
+witness separates the lower from the upper bound, nor a plan that values the failed battle's
+board and the end-of-turn move from one that does not, because plan intervals on real boards are
+narrow: these three are stated, not pinned.
 

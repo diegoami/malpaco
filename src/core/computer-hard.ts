@@ -6,6 +6,7 @@ import {planMovement} from './computer-positioning';
 import {planOffensive} from './computer-offensive';
 import {planOffensiveLarge} from './computer-campaign-large';
 import {planCards,raidTargetFor,type CardPlanReason} from './computer-cards-plan';
+import {planTurn} from './computer-lookahead';
 import {findLeader,LEADER_ADJUSTED,LEADER_COUNTRIES,LEADER_RATIO} from './computer-leader';
 import {findThreats,THREAT_ATTACK_ODDS,THREAT_TOLERANCE,type Threat} from './computer-threat';
 import {estimateCapturePath} from './computer-risk';
@@ -43,8 +44,9 @@ export const HARD_PARAMETERS=Object.freeze({
 
 /** The arena-only Hard candidates. hard-c1 (T185): leader check and threat response. hard-c2
  * (T186): card timing too. hard-c2x (T186): every attack planned too, where Standard's planner
- * stops on its work budget. */
-export type HardLevel='hard-c1'|'hard-c2'|'hard-c2x';
+ * stops on its work budget. hard-c3 (T187): hard-c2x with a bounded look at the whole turn in
+ * place of the single-battle planner. */
+export type HardLevel='hard-c1'|'hard-c2'|'hard-c2x'|'hard-c3';
 
 /** Why the candidate chose its action, for tests and arena instrumentation. */
 export interface HardDecision {
@@ -54,9 +56,10 @@ export interface HardDecision {
  * and hard-c2x): the card timing of computer-cards-plan. */
  readonly reason:'pending'|'threat-reinforce'|'threat-attack'|'leader'|'standard'|'cards-plan';
  readonly threat:Threat|null;
- /** hard-c2x: which planner decided an attack-phase action — planOffensive, the large planner
-  * after planOffensive's budget stop, or neither (the frozen script then plays, as for Standard). */
- readonly offensive?:'planned'|'large'|'script';
+ /** hard-c2x and hard-c3: which planner decided an attack-phase action — planOffensive, the
+  * large planner after planOffensive's budget stop, the whole-turn lookahead, its reasoned stop,
+  * or neither (the frozen script then plays, as for Standard). */
+ readonly offensive?:'planned'|'large'|'script'|'lookahead'|'stop';
  /** With reason cards-plan: what the card plan did. */
  readonly cardPlan?:CardPlanReason;
 }
@@ -113,9 +116,19 @@ function composition(view:ComputerStrategicView,offensive:(view:ComputerStrategi
  return script?.kind==='friendlyMove'||script?.kind==='endTurn'?planMovement(view).action??script:script;
 }
 
-/** hard-c2x's offensive step: planOffensive's choice when it decides; where it stops on its work
- * budget, the large planner ranks the same campaigns; when that gives up too, the script plays. */
-function coveredOffensive(view:ComputerStrategicView):{readonly action:Action|null;readonly how:'planned'|'large'|'script'} {
+/** hard-c3's offensive step: the whole-turn lookahead's first attack, or its reasoned stop;
+ * with nothing to plan, the composition goes on as Standard's. */
+function lookaheadOffensive(view:ComputerStrategicView):{readonly action:Action|null;readonly how:'lookahead'|'stop'|'script'} {
+ const turn=planTurn(view);
+ if(turn.reason==='phase')return {action:null,how:'script'};
+ return {action:turn.action,how:turn.reason==='candidate'?'lookahead':'stop'};
+}
+
+/** The offensive step with coverage (hard-c2x, hard-c3): planOffensive's choice when it decides;
+ * where it stops on its work budget, the large planner ranks the same campaigns (hard-c2x);
+ * hard-c3 plans the whole turn instead. When nothing decides, the script plays. */
+function coveredOffensive(view:ComputerStrategicView,level:'hard-c2x'|'hard-c3'):{readonly action:Action|null;readonly how:'planned'|'large'|'script'|'lookahead'|'stop'} {
+ if(level==='hard-c3')return lookaheadOffensive(view);
  const planned=planOffensive(view);
  if(planned.action||planned.reason!=='budget')return {action:planned.action,how:planned.action?'planned':'script'};
  const large=planOffensiveLarge(view);
@@ -123,7 +136,8 @@ function coveredOffensive(view:ComputerStrategicView):{readonly action:Action|nu
 }
 
 /** A candidate's plan. Every level: threat response first (survival outranks aggression), then
- * the base action (Standard's composition; hard-c2x's with attack coverage), then the leader
+ * the base action (Standard's composition; hard-c2x's with attack coverage, hard-c3's with the
+ * whole-turn lookahead), then the leader
  * check may replace it. hard-c2 and hard-c2x plan their cards in the cards phase. With no
  * behaviour active the action is Standard's, exactly. */
 export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1'):HardDecision {
@@ -147,7 +161,7 @@ export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-
   const attack=attackAnswer(view,worst);
   if(attack)return {action:attack,reason:'threat-attack',threat:worst};
  }
- const covered=level==='hard-c2x'?coveredOffensive(view):null;
+ const covered=level==='hard-c2x'||level==='hard-c3'?coveredOffensive(view,level):null;
  const base=covered?composition(view,()=>covered.action):decideTacticalAction(view);
  const leader=leaderAdjustment(view,base);
  const detail=covered?{offensive:covered.how}:{};
