@@ -324,3 +324,5 @@ requires parent preflight before `status:ready`; dependencies alone are insuffic
 - [T191](T191.md): computers under the forfeit rule (#507), after T188, T190.
 - [T192](T192.md): suggest trying other settings (#508), after T188, T190.
 - [T193](T193.md): 0.7.0 Help, manual and candidate (#509), after T184–T192.
+- [T194](T194.md): Diagnose the Hard margins (#519), a parallel track for the rescope; after none, `hard-c3`'s row after T187.
+- [T195](T195.md): Hard candidate: search over the whole turn with the engine (#520), after T187, T194.
