@@ -1,4 +1,4 @@
-# Hard candidate semantics: hard-c1, hard-c2, hard-c2x
+# Hard candidate semantics: hard-c1, hard-c2, hard-c2x, hard-c3, hard-c4
 
 Arena-only Hard candidates, each the one before plus a behaviour (owner decisions #499, decision
 3; #341 slices 1–4). Registered in `tools/arena/policies.ts` with their parameters; nothing in the
@@ -196,3 +196,31 @@ witness separates the lower from the upper bound, nor a plan that values the fai
 board and the end-of-turn move from one that does not, because plan intervals on real boards are
 narrow: these three are stated, not pinned.
 
+
+## hard-c4: the opponents' replies (T195)
+
+`hard-c4` is `hard-c3` with a model of the opponents' replies. T187's lookahead scores the board a
+plan leaves by land and income less the worst single capture threat; T194 named the opponents'
+replies as untried (`docs/plans/hard-diagnosis.md`). The task's first slice (amended 2026-12-20 on
+the owner's request) adds that model; placing the income and the move in the search is a later
+slice, only if this one lifts the four-seat rate. Arena-only; adoption is T188's.
+
+- **The reply model** (`src/core/computer-search.ts`, `replyCost`). On each board the lookahead
+  values, every opponent seat, in turn order, gets one attack: over every country it owns with
+  armies (plus its income on that stack, the exposure evaluator's all-on-one-source hypothesis)
+  and every enemy country it borders and out-numbers, the one with the highest expected value to
+  itself: the exact campaign's capture chance (the middle of its bounds) times what the country is
+  worth to it (land, income swing over the horizon, an elimination: the lookahead's constants).
+  The plan pays that attack's expected loss only when its target is ours. An opponent with a
+  better target elsewhere does not hit us; two weak countries of ours next to one stack cost one
+  attack, not two; different opponents' replies add.
+- **Hook.** `planTurn` takes an optional `boardCost`, charged after the exposure term and counted
+  in the decision's evaluator cells. Without it `planTurn` is T187's, decision for decision (the
+  lookahead tests and the weight-0 test).
+- **`search.replyPercent`** [designed] = 100: the cost's weight against the rest of the board's
+  value. Searched: computer.md gives no opponent model; 100 is the unweighted value, and the
+  report lists every other weight tried on the development seeds, never on `strength`.
+- **Known limits.** Replies are independent: one does not change the board the next opponent sees,
+  a country may be lost to two, and an opponent is assumed to play its highest-value attack, which
+  Standard's planner may not; no reply to the leader check or the card plan; income is not
+  placed jointly with the battles.
