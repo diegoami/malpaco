@@ -4,7 +4,8 @@
 //   {"task":"T194","runs":[{"name":"heavy-1v1-s0","runner":"run.mjs","config":{...arena config...}}]}
 // `plan` prints the matrix for the workflow; `run NAME` writes artifacts/<task>/<name>.json and runs
 // node tools/arena/<runner> --config it --out artifacts/<task>/<name>, its log beside it; `digest
-// NAME` prints one line for the job's annotation: games, wins per policy, a hash of the records.
+// NAME` prints one line for the job's annotation: games, wins per policy, a hash of the records, and
+// each seed's valid games and wins, so a multi-seed shard still pools by seed.
 // The queue lives outside tools/arena on purpose: arena manifests hash tools/arena, and a queue
 // edit must not change a run's source hash.
 import {readFileSync,writeFileSync,mkdirSync,openSync} from 'node:fs';
@@ -47,6 +48,12 @@ if(command==='plan'){
   const rows=readFileSync(resolve(root,`${out}/outcomes.jsonl`),'utf8').trim().split('\n').filter(Boolean).map(l=>JSON.parse(l));
   const wins={};for(const r of rows)if(r.status==='finished'&&r.replayVerified===true&&r.winnerPolicy)wins[r.winnerPolicy]=(wins[r.winnerPolicy]??0)+1;
   const records=createHash('sha256').update(rows.map(r=>`${r.case.id} ${r.status} ${r.winnerPolicy} ${r.historyHash}`).sort().join('\n')).digest('hex');
-  console.log(`${shard.name}: ${rows.length} games, ${rows.filter(r=>r.status==='finished').length} finished, wins ${JSON.stringify(wins)}, records ${records}`);
+  // Per seed: valid games (finished, replay verified) and wins per policy, for T184's clustered interval.
+  const seeds={};
+  for(const r of rows){
+   if(r.status!=='finished'||r.replayVerified!==true)continue;
+   const s=seeds[r.case.seed]??={n:0,w:{}};s.n++;if(r.winnerPolicy)s.w[r.winnerPolicy]=(s.w[r.winnerPolicy]??0)+1;
+  }
+  console.log(`${shard.name}: ${rows.length} games, ${rows.filter(r=>r.status==='finished').length} finished, wins ${JSON.stringify(wins)}, records ${records}, seeds ${JSON.stringify(seeds)}`);
  }
 }else throw Error('Usage: node .github/arena/shard.mjs plan | run NAME | digest NAME');
