@@ -30,6 +30,10 @@ export const LOOKAHEAD_PARAMETERS=Object.freeze({
  firstCardValue:OFFENSIVE_PARAMETERS.firstCardValue,eliminationValue:OFFENSIVE_PARAMETERS.eliminationValue,
 });
 
+/** The lookahead's limits and utility constants. T194's heavy probe passes larger shortlists and
+ * budgets (tools/arena/policies.ts); every product and candidate decision uses LOOKAHEAD_PARAMETERS. */
+export type LookaheadParameters={readonly [K in Exclude<keyof typeof LOOKAHEAD_PARAMETERS,'shortlist'>]:number}&{readonly shortlist:readonly number[]};
+
 export interface TurnLookahead {
  readonly action:Action|null;
  /** candidate: the best plan starts with an attack worth more than stopping; stop: no plan is
@@ -62,8 +66,8 @@ const ZERO:Interval={lo:0,hi:0};
 /** The turn's best plan, or a reasoned stop. Pure: it reads the public view only, models the dice
  * by the campaign model's probabilities and never touches a game stream, so the same view gives
  * the same decision. */
-export function planTurn(view:ComputerStrategicView):TurnLookahead {
- const p=LOOKAHEAD_PARAMETERS,S=CAMPAIGN_SCALE,me=view.playerId;
+export function planTurn(view:ComputerStrategicView,parameters:LookaheadParameters=LOOKAHEAD_PARAMETERS):TurnLookahead {
+ const p=parameters,S=CAMPAIGN_SCALE,me=view.playerId;
  let positions=0,modelCells=0,campaigns=0;
  const ranked:{attack:Attack;lower:number;upper:number;winning:number;plan:readonly Attack[]}[]=[];
  const result=(reason:TurnLookahead['reason'],action:Action|null=null,attacks:readonly Attack[]=[],

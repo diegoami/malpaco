@@ -6,7 +6,8 @@ import {planMovement} from './computer-positioning';
 import {planOffensive} from './computer-offensive';
 import {planOffensiveLarge} from './computer-campaign-large';
 import {planCards,raidTargetFor,type CardPlanReason} from './computer-cards-plan';
-import {planTurn} from './computer-lookahead';
+import {planTurn,LOOKAHEAD_PARAMETERS} from './computer-lookahead';
+import type {LookaheadParameters} from './computer-lookahead';
 import {findLeader,LEADER_ADJUSTED,LEADER_COUNTRIES,LEADER_RATIO} from './computer-leader';
 import {findThreats,THREAT_ATTACK_ODDS,THREAT_TOLERANCE,type Threat} from './computer-threat';
 import {estimateCapturePath} from './computer-risk';
@@ -118,8 +119,8 @@ function composition(view:ComputerStrategicView,offensive:(view:ComputerStrategi
 
 /** hard-c3's offensive step: the whole-turn lookahead's first attack, or its reasoned stop;
  * with nothing to plan, the composition goes on as Standard's. */
-function lookaheadOffensive(view:ComputerStrategicView):{readonly action:Action|null;readonly how:'lookahead'|'stop'|'script'} {
- const turn=planTurn(view);
+function lookaheadOffensive(view:ComputerStrategicView,lookahead:LookaheadParameters):{readonly action:Action|null;readonly how:'lookahead'|'stop'|'script'} {
+ const turn=planTurn(view,lookahead);
  if(turn.reason==='phase')return {action:null,how:'script'};
  return {action:turn.action,how:turn.reason==='candidate'?'lookahead':'stop'};
 }
@@ -127,8 +128,8 @@ function lookaheadOffensive(view:ComputerStrategicView):{readonly action:Action|
 /** The offensive step with coverage (hard-c2x, hard-c3): planOffensive's choice when it decides;
  * where it stops on its work budget, the large planner ranks the same campaigns (hard-c2x);
  * hard-c3 plans the whole turn instead. When nothing decides, the script plays. */
-function coveredOffensive(view:ComputerStrategicView,level:'hard-c2x'|'hard-c3'):{readonly action:Action|null;readonly how:'planned'|'large'|'script'|'lookahead'|'stop'} {
- if(level==='hard-c3')return lookaheadOffensive(view);
+function coveredOffensive(view:ComputerStrategicView,level:'hard-c2x'|'hard-c3',lookahead:LookaheadParameters):{readonly action:Action|null;readonly how:'planned'|'large'|'script'|'lookahead'|'stop'} {
+ if(level==='hard-c3')return lookaheadOffensive(view,lookahead);
  const planned=planOffensive(view);
  if(planned.action||planned.reason!=='budget')return {action:planned.action,how:planned.action?'planned':'script'};
  const large=planOffensiveLarge(view);
@@ -139,8 +140,9 @@ function coveredOffensive(view:ComputerStrategicView,level:'hard-c2x'|'hard-c3')
  * the base action (Standard's composition; hard-c2x's with attack coverage, hard-c3's with the
  * whole-turn lookahead), then the leader
  * check may replace it. hard-c2 and hard-c2x plan their cards in the cards phase. With no
- * behaviour active the action is Standard's, exactly. */
-export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1'):HardDecision {
+ * behaviour active the action is Standard's, exactly. `lookahead` is hard-c3's limits: T187's unless
+ * a measuring probe passes others (T194's heavy probe, tools/arena/policies.ts). */
+export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1',lookahead:LookaheadParameters=LOOKAHEAD_PARAMETERS):HardDecision {
  // T186: card timing. A pending raid lands where the card plan says; otherwise the plan trades
  // the set worth most this turn or keeps the cards.
  if(level!=='hard-c1'&&view.phase==='cards'&&!view.pendingDiscard&&!view.pendingCapture){
@@ -161,7 +163,7 @@ export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-
   const attack=attackAnswer(view,worst);
   if(attack)return {action:attack,reason:'threat-attack',threat:worst};
  }
- const covered=level==='hard-c2x'||level==='hard-c3'?coveredOffensive(view,level):null;
+ const covered=level==='hard-c2x'||level==='hard-c3'?coveredOffensive(view,level,lookahead):null;
  const base=covered?composition(view,()=>covered.action):decideTacticalAction(view);
  const leader=leaderAdjustment(view,base);
  const detail=covered?{offensive:covered.how}:{};
@@ -170,6 +172,6 @@ export function planHardAction(view:ComputerStrategicView,level:HardLevel='hard-
 }
 
 /** A candidate's chooser. `hard-c1` by default: T185's candidate, unchanged. */
-export function decideHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1'):Action|null {
- return planHardAction(view,level).action;
+export function decideHardAction(view:ComputerStrategicView,level:HardLevel='hard-c1',lookahead:LookaheadParameters=LOOKAHEAD_PARAMETERS):Action|null {
+ return planHardAction(view,level,lookahead).action;
 }
