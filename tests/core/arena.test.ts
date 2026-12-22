@@ -256,4 +256,8 @@ test('T191: a real forfeit-rule arena game finishes, replays, and no computer fo
  let s=structuredClone(proof.initial!);for(const a of proof.history){const r=core.apply(s,a);if(!r.ok)throw Error(r.error);s=r.state;}
  expect(s.log.filter(e=>e.event==='attack').length).toBeGreaterThan(20);
  expect(s.log.filter(e=>e.event==='attack'&&(e as {penalty?:boolean}).penalty)).toEqual([]);
+ expect(proof.row.penalties).toBe(0);
+ // Without the guard the same matchup forfeits again and again: the row counts them, so the zero above is the guard's.
+ const bare=api.runArenaCase(c,{decide:(id,v)=>id==='standard-v1'?core.decideTacticalAction(v):core.decideHardAction(v,'hard-c1')});
+ expect(bare.row.penalties).toBeGreaterThan(5);
 },120000);
