@@ -28,11 +28,30 @@ export function hardCandidateOf(seat:number):HardLevel {
  return HARD_TABLE[((((seat-1)%n)+n)%n)]!;
 }
 
+/**
+ * T191 (owner decisions #499, decision 7): under the original failed-attack rule (the view's
+ * `failurePenalty` is `forfeit`) a computer never attacks from a country with exactly two armies,
+ * at every level: a lost battle there leaves one army and forfeits the country, the only attack
+ * that can. The rule is read from the view, never from the state. The level's own decision is
+ * asked again on a view without those attacks, so everything else it decides stays its own; if it
+ * still names such an attack the turn ends. With the rule off the decision passes through untouched.
+ * [designed] The threshold is the rule's own: one army left is the only forfeit (computer.md C-CMB-09).
+ */
+export function avoidForfeit(view:ComputerStrategicView,decide:(view:ComputerStrategicView)=>Action|null):Action|null {
+ const action=decide(view);
+ if(view.strategy.combat.failurePenalty!=='forfeit'||action?.kind!=='attack')return action;
+ const armies=new Map(view.countries.map(c=>[c.id,c.armies]));
+ const risky=(a:Action|null)=>a?.kind==='attack'&&armies.get(a.from)===2;
+ if(!risky(action))return action;
+ const safe={...view,attackPairs:view.attackPairs.filter(a=>armies.get(a.from)!==2)};
+ const again=decide(safe);
+ return risky(again)?{kind:'endTurn'}:again;
+}
+
 /** `seat` is the deciding seat's index, 0-based in player order; it only matters to Hard. */
 export function decideLevelAction(level:Difficulty,view:ComputerStrategicView,seat=1):Action|null {
- if(level==='Hard')return decideHardAction(view,hardCandidateOf(seat));
  // Standard, the legacy Normal and Harder (wired in T189) decide as Standard.
- return decideTacticalAction(view);
+ return avoidForfeit(view,v=>level==='Hard'?decideHardAction(v,hardCandidateOf(seat)):decideTacticalAction(v));
 }
 
 /** Host eligibility only; decision code receives no GameState or controller flags. Moved here

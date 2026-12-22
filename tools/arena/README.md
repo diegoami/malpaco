@@ -66,6 +66,15 @@ map types and sizes. `"repeat": false` skips the reverse-order repeat pass to ha
 a long survey's cost; it is part of the config hash, and every game's history is
 still replayed and verified.
 
+Failed-attack rule (T191): an optional `"failedAttack": ["off","forfeit"]` axis runs the
+same matchup with and without the original rule (T190, C-CMB-09: a failed attack that leaves
+one army forfeits the country and ends the turn). `forfeit` cases carry `failedAttack` in
+their case ID and use rules ID `research-arena-*-forfeit-v1`; absent (or `off` only), every
+case keeps its earlier shape and ID. Every registered policy plays through
+`avoidForfeit` (`src/core/computer-levels.ts`): with the rule on no seat attacks from a country
+with exactly two armies, the only attack that can forfeit; with it off the decision passes
+through untouched.
+
 Every distinct cyclic policy assignment runs with every first-player offset on
 the same seeded deal. Identical policy rotations are deduplicated. First-player
 rotation changes current player/round origin and recomputes the initial income;
