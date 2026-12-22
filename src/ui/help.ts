@@ -83,7 +83,7 @@ export function mountHelp(
  * stay out of this help: the page may show only your own or publicly spent cards. */
 const ICON_NAMES: readonly (readonly [shape: string, name: string, use: string])[] = [
   ["help", "Help", "Instructions, icon names and explanations of the settings."],
-  ["settings", "Settings", "The next game’s opponents, starting armies, event frequency, map type, map size and combat rules, plus the scoreboard. New game and Help have their own top-left buttons. These commands stay available during computer play."],
+  ["settings", "Settings", "The next game’s opponents, computer strength, starting armies, event frequency, map type, map size and combat rules, plus the scoreboard. New game and Help have their own top-left buttons. These commands stay available during computer play."],
   ["play", "Resume", "After an interruption, Resume appears in the turn tracker. Settings and Help pause play while open; closing them cannot release an Android background pause."],
   ["fit", "Fit", "Shows the whole map again."],
   ["countries", "Countries", "Every country by island, or only the ones you can use now."],
@@ -110,7 +110,7 @@ export const HOW_TO: readonly (readonly [string, string])[] = [
   ["Map type", "Seed picks (default) lets the seed choose Archipelago, Continents or Pangea (Atlantis), each equally likely. Archipelago is islands joined by sea lanes, Continents several landmasses joined by ocean routes, Pangea one landmass. Continents and Pangea use real or Atlantean place names, draw heavy borders between countries and dashed ocean routes that play like sea lanes, and a chosen region shows its country, continent and bonus. The choice applies only to the next game."],
   ["Map size", "Choose 46, 72 or 96 regions for any map type. Larger Archipelago maps add more islands and use numbered names. The choice applies only to the next game; use zoom for a closer view on a phone."],
   ["Macroregions", "On Continents and Pangea the bonus belongs to each country (an Atlantis realm on Pangea), the group of regions inside a heavy border. Hold every region of a country at the start of your turn to add its bonus: half its regions plus half its entrances (its regions that touch another country by land, sea lane or ocean route), rounded down, at least 2 and at most its number of regions. Pointing at a region shows the bonus. A whole continent pays nothing extra; only countries count."],
-  ["Settings", "Game setup changes apply to the next game; Button labels and computer turn speed apply immediately. Choose 1–3 computer opponents and starting-army ranges 1–2, 1–3 or 1–4 equally for all seats. New games use fixed territory income: one army per three countries, rounded down with a minimum of 2, plus bonuses for complete islands, or complete countries on Continents and Pangea. Kept games retain their original rules."],
+  ["Settings", "Game setup changes apply to the next game; Button labels and computer turn speed apply immediately. Choose 1–3 computer opponents, their strength (Standard, or Hard: a table of three different computers) and starting-army ranges 1–2, 1–3 or 1–4 equally for all seats. New games use fixed territory income: one army per three countries, rounded down with a minimum of 2, plus bonuses for complete islands, or complete countries on Continents and Pangea. Kept games retain their original rules."],
   ["Production centres and disasters", "With events on, three starred countries are production centres. Harvest doubles their stacks, adding at most 10 per centre. Shift redraws the three centres. Storm affects a connected group of three or four countries, leaving every stack positive. Revolt transfers one border country, with its armies, to a bordering owner; it cannot eliminate a seat. Events do not target a leader or guarantee catch-up help."],
   ["Event frequency", "Off disables events and hides centres; Rare, Normal and Often give one chance in 21, 14 or 8 at an eligible turn change. Round one, imminent wins, the last three rounds of a round-limit game and the transition after an event are protected. An event card shows exact changes; Continue acknowledges it. Fold or Back lets you inspect the marked countries without acknowledging. Acknowledgement never resumes a background-paused game."],
   ["Placing", "Tap your countries to place armies from the pool shown at the top; combat starts when the last one is placed."],
@@ -134,11 +134,21 @@ export const HOW_TO: readonly (readonly [string, string])[] = [
 ];
 
 /** The in-game help: the objective, how the game plays, and every icon's name. Visible and accessible names match. */
+/** T188: what Help says about the computers of the running game, from the seats' strengths. Hard is a
+ * table of three different computers, not one stronger player, and the text says so. */
+export function computerStrengthText(levels:readonly string[]):string {
+  if(!levels.length)return 'There are no computer players in this game.';
+  const hard=levels.filter(level=>level==='Hard').length;
+  if(!hard)return 'The computers play at Standard strength.';
+  const table='In a normal game Hard seats the computers as different players, one after another: the first defends and strikes back at the biggest threat or the leader, the second plays every attack it can and times its cards, the third plans a whole turn before it moves. It is a different table, not a stronger computer.';
+  return hard===levels.length?`The computers play at Hard strength. ${table}`:`${hard} of ${levels.length} computers play at Hard strength, the rest at Standard. ${table}`;
+}
 export class GameHelp {
   readonly button = h("button", { id: "game-help-button", type: "button" }, "Help & icon names");
   readonly dialog = h("dialog", { class: "game-help", "aria-labelledby": "game-help-title" });
   /** T97: the objective and your progress, which the retired Information icon showed. */
   private readonly combatRules = h('p',{id:'game-help-combat-rules'});
+  private readonly computerStrength = h('p',{id:'game-help-computer-strength'});
   private readonly objective = h("p", { id: "game-help-objective" });
   constructor(onOpen?: () => void, player = true) {
     const icons = player ? ICON_NAMES.filter(([shape])=>shape!=='countries').map(([shape,name,use])=>shape==='info'?[shape,'Details','On the result card: the seed, options and record.'] as const:[shape,name,use] as const) : ICON_NAMES.flatMap(([shape, name, use]) => {
@@ -165,7 +175,7 @@ export class GameHelp {
         ' · ',h('a',{id:'github-releases',href:'https://github.com/diegoami/malpaco/releases',target:'_blank',rel:'noopener noreferrer'},'Releases and downloads')),
       h("p", {}, h("a", {id:"full-player-manual",href:`${import.meta.env.BASE_URL}manual/index.html`,target:"_blank",rel:"noopener"}, "Full player manual with screenshots")),
       h('p',{},h('a',{href:`${import.meta.env.BASE_URL}third-party/oxygen/index.html`,target:'_blank',rel:'noopener'},'Oxygen icon credits and licence')),
-      h("section", {}, h("h3", {}, "Objective"), this.objective),h("section",{},h("h3",{},"Combat rules"),this.combatRules),
+      h("section", {}, h("h3", {}, "Objective"), this.objective),h("section",{},h("h3",{},"Combat rules"),this.combatRules),h("section",{},h("h3",{},"Computer strength"),this.computerStrength),
       ...howTo.map(([title, copy]) => h("section", {}, h("h3", {}, title), h("p", {}, copy))),
       h("h3", {}, "Icons"),
       h("ul", { class: "game-help-icons", "aria-label": "Icon names" }, ...icons.map(([shape, name, use]) =>
@@ -177,5 +187,7 @@ export class GameHelp {
   /** The current objective line, e.g. "Domination · 7 / 23 · Round 3". */
   setObjective(text: string): void { if (this.objective.textContent !== text) this.objective.textContent = text; }
   setCombatRules(ties:'reroll'|'defender'|'attacker'):void {this.combatRules.textContent=ties==='defender'?'Defender wins tied rolls.':ties==='reroll'?'Legacy: tied rolls reroll.':'Attacker wins tied rolls.';}
+  /** T188: the running game's computer strength, from its computer seats' levels. */
+  setComputerStrength(levels:readonly string[]):void {this.computerStrength.textContent=computerStrengthText(levels);}
   dispose(): void { this.dialog.close(); this.dialog.remove(); }
 }

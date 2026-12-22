@@ -11,7 +11,8 @@ export type SeatKind = "human" | "computer";
 
 /** A computer seat's strength. Listed in options.computerStrengths, not on the seat itself.
  * T184 (owner decisions #499, computer.md A1–A3): Standard is today's computer, decision for
- * decision, and the default for new games; Hard and Harder are stronger levels. A level changes
+ * decision, and the default for new games; Hard (T188) is a table of three different computers,
+ * not one stronger player, and Harder is planned (T189). A level changes
  * decisions only — never armies, cards or dice. "Normal" is the legacy name every released
  * version wrote from its screens: it loads and re-serializes unchanged and decides exactly like
  * Standard. "Easy" was never written by a released version and is rejected on load. */

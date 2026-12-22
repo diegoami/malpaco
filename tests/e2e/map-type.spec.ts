@@ -37,7 +37,7 @@ for(const {choice,label,seed,size} of cases)test(`${label} at ${size} regions st
  expect(loaded.options.mapType).toBe(expected==='archipelago'?undefined:expected);
  if(expected!=='archipelago')expect(loaded.state.map.provinces.every(p=>!/^Country \d+$/.test(p.name))).toBe(true);
  await page.screenshot({path:`artifacts/T180/map-type-${choice}-${size}.png`});
- expect(JSON.parse((await page.evaluate(k=>localStorage.getItem(k),PREF))!)).toMatchObject({version:6,mapType:choice,mapSize:size});
+ expect(JSON.parse((await page.evaluate(k=>localStorage.getItem(k),PREF))!)).toMatchObject({version:7,mapType:choice,mapSize:size});
  // After a reload the kept game resumes, and the next game's Map type is still the choice.
  await page.reload();await expect(page.locator('#game-launcher')).toBeVisible();
  await page.locator('#configure-new-game').click();
