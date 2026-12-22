@@ -101,11 +101,13 @@ test('a computer starts its turn with a fresh attack count after the seat before
  const held=staged(options('defender'),0,'attacker',3);expect(computerView(play(held.s,held.action).state).attacksThisTurn).toBe(1);
 });
 
-for(const [ties,level] of [['reroll','Standard'],['defender','Hard']] as const)test(`an all-computer ${level} game under the rule (${ties} ties) finishes, with forfeits, and replays from its save`,()=>{
+for(const [ties,level] of [['reroll','Standard'],['defender','Hard']] as const)test(`an all-computer ${level} game under the rule (${ties} ties) finishes, without a forfeit (T191), and replays from its save`,()=>{
  const o=options(ties,true,{seats:[{kind:'computer'},{kind:'computer'},{kind:'computer'}],computerStrengths:[level,level,level],roundLimit:20});
  const made=createGeographicGame(o,forfeitIslandRules(o),{},2);if(!made.ok)throw Error(made.errors.join('; '));
  let s=made.state;for(let n=0;n<20_000&&!s.result;n++){const a=computerAction(s);if(!a)throw Error('no action');s=play(s,a).state;}
- expect(s.phase).toBe('finished');expect(s.log.filter(e=>e.event==='attack'&&e.penalty).length).toBeGreaterThan(0);
+ expect(s.phase).toBe('finished');expect(s.log.filter(e=>e.event==='attack').length).toBeGreaterThan(0);
+ // T191: a computer never attacks from two armies under the rule, the only attack that can forfeit (the forfeits themselves are staged above).
+ expect(s.log.filter(e=>e.event==='attack'&&e.penalty)).toEqual([]);
  const identity=forfeitMatchIdentity(2,ties==='defender'?'island-defender-forfeit':'island-forfeit');
  expect(deserializeVersionedMatch(serializeVersionedMatch(o,s.history,identity)).state).toEqual(s);
 },120_000);
