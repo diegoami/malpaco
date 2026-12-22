@@ -119,6 +119,8 @@ export interface GameOptions {
   readonly regionCount?:72|96;
   /** T142: explicit defender preset;absence preserves historical rerolled ties. */
   readonly combatPreset?:'defender-v1';
+  /** T190: a failed attack loses its country and ends the turn, with either tie rule; absence keeps today's rule. */
+  readonly failedAttack?:'forfeit';
   /**
    * T180: the map type. Absent means Archipelago, so every earlier save, replay and record keeps
    * its board; `seed` resolves through `resolveMapType`. Saves store the resolved type, and an
@@ -305,6 +307,7 @@ export function validateGameOptions(value: unknown): GameOptions {
   }
   const options:GameOptions = {
     ...(Object.hasOwn(obj,'combatPreset')?{combatPreset:parseCombatPreset(obj.combatPreset)}:{}),
+    ...(Object.hasOwn(obj,'failedAttack')?{failedAttack:parseFailedAttack(obj.failedAttack)}:{}),
     ...(Object.hasOwn(obj,"islandRules")?{islandRules:parseIslandRules(obj.islandRules)}:{}),
     ...(Object.hasOwn(obj,"regionCount")?{regionCount:parseRegionCount(obj.regionCount)}:{}),
     ...(Object.hasOwn(obj,"mapType")?{mapType:parseMapType(obj.mapType)}:{}),
@@ -323,9 +326,11 @@ export function validateGameOptions(value: unknown): GameOptions {
     ...(obj.reinforcementDivisor === undefined && !Object.hasOwn(obj,"reinforcementDivisor") ? {} : {reinforcementDivisor: parseReinforcementDivisor(obj.reinforcementDivisor)}),
   };
   if(options.combatPreset!==undefined&&(options.islandRules!==1||options.humanShare!==0||options.reinforcementDivisor!==undefined))throw new OptionsError('Defender combat requires explicit island rules and neutral fixed-income options.','combatPreset');
+  if(options.failedAttack!==undefined&&(options.islandRules!==1||options.humanShare!==0||options.reinforcementDivisor!==undefined))throw new OptionsError('The failed-attack rule requires explicit island rules and neutral fixed-income options.','failedAttack');
   return options;
 }
 
+function parseFailedAttack(value:unknown):'forfeit' {if(value==='forfeit')return value;throw new OptionsError('Unsupported failed-attack rule.','failedAttack');}
 function parseCombatPreset(value:unknown):'defender-v1' {if(value==='defender-v1')return value;throw new OptionsError('Unsupported combat preset.','combatPreset');}
 
 function parseNames(value: unknown): NameChoice {

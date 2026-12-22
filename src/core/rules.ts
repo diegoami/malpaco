@@ -7,7 +7,7 @@ import { reinforcementIncome } from "./reinforcement";
 import { whyNotFriendlyMove } from "./movement";
 import { activePlayer, cloneState, livingPlayers, provincesOf } from "./state";
 import { nextLivingTurn, resolveTurnVictory } from "./victory";
-import type { Action, ApplyResult, GameState, Player } from "./types";
+import type { Action, ApplyResult, AttackOutcome, GameState, Player } from "./types";
 
 // The engine's one way in: apply(state, action). Total, deterministic, no I/O,
 // no ambient randomness. Ported from core/rules/rules.gd, restricted to the
@@ -115,8 +115,21 @@ function attack(state: GameState, from: string, to: string): ApplyResult {
     checkElimination(state);
     if (state.rules.combat.capture !== "choice" && checkVictory(state)) return { ok: true, state, outcome };
   }
+  if (outcome.penalty && state.rules.combat.failurePenalty === "forfeit") return forfeitTurn(state, outcome);
   if (outcome.endsPhase) state.phase = "redeploy";
   return { ok: true, state, outcome };
+}
+
+/**
+ * T190, C-CMB-09: a failed attack under the original rule has already given the country away
+ * (`resolve`); the turn now ends at once, with no friendly move. The capture flag is cleared
+ * before the end-of-turn reward, so neither a card nor a pending discard arises.
+ */
+function forfeitTurn(state: GameState, outcome: AttackOutcome): ApplyResult {
+  state.capturedThisTurn = false;
+  checkElimination(state);
+  const ended = endTurn(state);
+  return ended.ok ? { ...ended, outcome } : ended;
 }
 
 function captureMove(state: GameState, requested: number | undefined): ApplyResult {

@@ -11,9 +11,9 @@ import { createReferenceGame } from "./reference-game";
 import { createGeographicGame, mapGeneratorFor } from "./geographic-game";
 import type { MapType } from "./options";
 import type {MatchGeography} from "./geographic-game";
-import { cardsRules, tradeCardsRules, raidCardsRules, configurableRaidCardsRules, islandRules, victoryRules } from "./state";
+import { cardsRules, tradeCardsRules, raidCardsRules, configurableRaidCardsRules, victoryRules } from "./state";
 
-import {defenderIslandRules,defenderMatchIdentity} from './combat-presets';
+import {defenderMatchIdentity,forfeitMatchIdentity,isForfeitRulesId,islandRulesFor} from './combat-presets';
 
 export const MATCH_SAVE_VERSION = 1;
 function actionFrom(value: unknown, index: number): Action {
@@ -142,6 +142,13 @@ export function identityMapType(identity:MatchIdentity):MapType {
   return v===4?'pangea':v===5?'continents':'archipelago';
 }
 function supportedIdentity(value: Record<string, unknown>): MatchIdentity {
+  if(record(value.rules)&&isForfeitRulesId(value.rules.id)){
+    const v=record(value.boardGenerator)?value.boardGenerator.version:null;
+    if(v!==2&&v!==3&&v!==4&&v!==5)throw new SaveFormatError('Unsupported forfeit generator.','boardGenerator');
+    const expected=forfeitMatchIdentity(v,value.rules.id);
+    for(const field of ['boardGenerator','rules'] as const){const part=value[field],wanted=expected[field];if(!record(part)||Object.keys(part).length!==2||part.id!==wanted.id||part.version!==wanted.version)throw new SaveFormatError('Unsupported forfeit identity.',field);}
+    if(value.actionSchemaVersion!==5)throw new SaveFormatError('Unsupported forfeit action schema.');return expected;
+  }
   if(record(value.rules)&&value.rules.id==='island-defender'){
     const v=record(value.boardGenerator)?value.boardGenerator.version:null;
     if(v!==2&&v!==3&&v!==4&&v!==5)throw new SaveFormatError('Unsupported defender generator.','boardGenerator');
@@ -239,15 +246,17 @@ export function deserializeVersionedMatch(text: string): LoadedVersionedMatch {
   try { options = validateGameOptions(value.options); } catch (error) {
     throw new SaveFormatError(`Invalid game options: ${error instanceof Error ? error.message : String(error)}`, "options");
   }
-  if((identity.rules.id==='island'||identity.rules.id==='island-defender')?(options.islandRules!==1||options.humanShare!==0):options.islandRules!==undefined)throw new SaveFormatError('Island option does not match rules identity.','options');
-  if(identity.rules.id==='island-defender'?options.combatPreset!=='defender-v1':options.combatPreset!==undefined)throw new SaveFormatError('Combat preset does not match rules identity.','options');
+  const forfeit=isForfeitRulesId(identity.rules.id),island=forfeit||identity.rules.id==='island'||identity.rules.id==='island-defender';
+  if(island?(options.islandRules!==1||options.humanShare!==0):options.islandRules!==undefined)throw new SaveFormatError('Island option does not match rules identity.','options');
+  if(identity.rules.id==='island-defender'||identity.rules.id==='island-defender-forfeit'?options.combatPreset!=='defender-v1':options.combatPreset!==undefined)throw new SaveFormatError('Combat preset does not match rules identity.','options');
+  if(forfeit?options.failedAttack!=='forfeit':options.failedAttack!==undefined)throw new SaveFormatError('Failed-attack rule does not match rules identity.','options');
   if(identity.rules.id==='configurable-cards' ? options.reinforcementDivisor===undefined : options.reinforcementDivisor!==undefined)throw new SaveFormatError('Replenishment option does not match the rules identity.','options');
   const larger=identity.boardGenerator.id==='geographic'&&identity.boardGenerator.version===3,mapType=identityMapType(identity),lore=mapType!=='archipelago';
   // T180: a Pangea or Continents save stores its resolved type and no T94 theme (lore names are always used); an Archipelago save stores no type.
   if(lore?(options.mapType!==mapType||options.names!==undefined):options.mapType!==undefined)throw new SaveFormatError('Map type does not match geography.','options');
   if(!lore&&(larger?(options.regionCount===undefined||options.names!=='numbered'):options.regionCount!==undefined))throw new SaveFormatError('Map size/names do not match geography.','options');
   const actions = value.actions.map((action,index)=>versionedAction(action,index,identity.actionSchemaVersion));
-  const rules=identity.rules.id==='island-defender'?defenderIslandRules(options):identity.rules.id==='island'?islandRules(options):identity.rules.id==='configurable-cards'?configurableRaidCardsRules(options):identity.rules.id==='cards'?(identity.rules.version===3?raidCardsRules(options):identity.rules.version===2?tradeCardsRules(options):cardsRules(options)):victoryRules(options);
+  const rules=island?islandRulesFor(options):identity.rules.id==='configurable-cards'?configurableRaidCardsRules(options):identity.rules.id==='cards'?(identity.rules.version===3?raidCardsRules(options):identity.rules.version===2?tradeCardsRules(options):cardsRules(options)):victoryRules(options);
   const geographic=identity.boardGenerator.id==='geographic'?createGeographicGame(options,rules,{},mapGeneratorFor(mapType,identity.boardGenerator.version===3?3:identity.boardGenerator.version===2?2:1)):null;
   const created=geographic??createReferenceGame(referenceMap,options,rules);
   if (!created.ok) throw new SaveFormatError(`Cannot generate this saved game: ${created.errors.join("; ")}.`, "boardGenerator");

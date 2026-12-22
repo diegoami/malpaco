@@ -46,20 +46,23 @@ export class TurnTracker {
  private readonly controls=h('div',{class:'turn-widget-controls',role:'group','aria-label':'Turn widget view'},this.smaller,this.larger,this.hide);
  private size=1;
  private signature='';
- constructor(private readonly onResume?:()=>void){
+ /** Hidden by the player: whatever it would say needs another place. */
+ get folded():boolean {return Boolean(this.content.hidden);}
+ constructor(private readonly onResume?:()=>void,private readonly onFold?:()=>void){
   this.resume.onclick=()=>this.onResume?.();
   this.smaller.onclick=()=>this.resize(-1);this.larger.onclick=()=>this.resize(1);
-  const fold=(hidden:boolean)=>{this.content.hidden=hidden;this.controls.hidden=hidden;this.restore.hidden=!hidden;this.el.dataset['folded']=String(hidden);(hidden?this.restore:this.hide).focus({preventScroll:true});};
+  const fold=(hidden:boolean)=>{this.content.hidden=hidden;this.controls.hidden=hidden;this.restore.hidden=!hidden;this.el.dataset['folded']=String(hidden);this.onFold?.();(hidden?this.restore:this.hide).focus({preventScroll:true});};
   this.hide.onclick=()=>fold(true);this.restore.onclick=()=>fold(false);
   this.content.append(h('div',{class:'turn-guidance','aria-live':'polite'},this.heading,this.instruction),this.rows);
   this.el.append(this.controls,this.restore,this.content,this.resume);this.resize(0);
  }
  private resize(delta:number):void {this.size=Math.max(0,Math.min(2,this.size+delta));this.el.style.setProperty('--tracker-scale',String([.8,1,1.2][this.size]));this.el.dataset['size']=['small','normal','large'][this.size]!;this.smaller.disabled=this.size===0;this.larger.disabled=this.size===2;}
- render(state:GameState,context:GuidanceContext){
-  const rows=turnRows(state,context.feedbackSeat),guide=humanGuidance(state,context),signature=JSON.stringify({rows,guide,kind:context.feedbackKind});
+ /** T190: `detail` (a staged attack's odds) stands in for the instruction. */
+ render(state:GameState,context:GuidanceContext,detail:string|null=null){
+  const rows=turnRows(state,context.feedbackSeat),guide=humanGuidance(state,context),signature=JSON.stringify({rows,guide,detail,kind:context.feedbackKind});
   if(signature===this.signature)return guide;this.signature=signature;
   this.resume.hidden=!context.paused||!this.onResume;
-  this.heading.textContent=guide.title;this.instruction.textContent=guide.instruction;
+  this.heading.textContent=guide.title;this.instruction.textContent=detail??guide.instruction;this.instruction.dataset['detail']=String(detail!==null);
   this.el.dataset['activeSeat']=rows.find(r=>r.current)?.id??'';this.el.dataset['guidance']=guide.instruction;
   this.rows.replaceChildren(...rows.map((r,i)=>{
    const look=seatLook(i),mark=s('svg',{class:'turn-colour-mark',viewBox:'-24 -24 48 48','aria-hidden':'true'},s('path',{d:look.badge,fill:look.color}));

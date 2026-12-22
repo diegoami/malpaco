@@ -94,7 +94,8 @@ export interface CombatRules {
   readonly attackerDice: DiceRule;
   readonly defenderDice: DiceRule;
   readonly ties: "defender" | "attacker" | "reroll";
-  readonly failurePenalty: "loseProvince" | "endPhase" | "none";
+  /** `forfeit` (T190) also ends the turn and earns no card; the legacy `loseProvince` only ends the attacks. */
+  readonly failurePenalty: "loseProvince" | "endPhase" | "none" | "forfeit";
   readonly capture: "diceCount" | "all" | "one" | "choice";
 }
 

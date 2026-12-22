@@ -8,7 +8,7 @@ import {CardView, HandDialog} from "./cardView";
 import { GameEventLog } from "./gameEventLog";
 import { dominationThreshold } from "../core/victory";
 import { activePlayer, attackTargets, friendlySources, friendlyTargets, ownerOf, whyNot } from "../core";
-import type { GameMap, GameOptions, GameState } from "../core";
+import type { AttackOutcome, GameMap, GameOptions, GameState } from "../core";
 import { ComputerTurnLoop } from "./computerTurnLoop";
 import { BattleController } from "./battleController";
 import type { BattleSpeed } from "./battleController";
@@ -30,6 +30,8 @@ import {GameHelp} from "./help";
 import {CountryPicker} from "./countryPicker";
 import {ProvinceAction} from "./provinceAction";
 import {seatName} from "./palette";
+import {oddsLine} from './captureOdds';
+import {describeAttack} from './resultDialog';
 import {ScoreboardDialog} from "./scoreboard";
 import type {GameOutcome} from "./scoreboard";
 import {ComputerFeedbackController} from './computerFeedback';
@@ -75,6 +77,9 @@ export class ReferenceBattleGame {
   private noticeKey: string | null = null;
   private noticeAt = -1;
   private refusal: {text: string; key: string} | null = null;
+  /** T190: the player's own forfeit, told once by the announcement for its three seconds. */
+  private forfeit: AttackOutcome | null = null;
+  private forfeitSeen: AttackOutcome | null = null;
   private readonly files: ReferenceMatchFiles;
   private hover: string | null = null;
   /** The Raid choice whose card was last folded for map selection (T83). */
@@ -190,7 +195,7 @@ export class ReferenceBattleGame {
     this.feedback=automatic&&presentation?.player?new ComputerFeedbackController(this.controller,{schedule:(cb,ms)=>window.setTimeout(cb,ms),cancel:id=>window.clearTimeout(id)},()=>{if(this.mounted&&!this.disposed)this.renderMap();}):null;
     this.drawNoticeTimer=presentation?.player?new DrawNoticeTimer({schedule:(cb,ms)=>window.setTimeout(cb,ms),cancel:id=>window.clearTimeout(id)},()=>{const v=this.cards.view;if(v.phase==='reward')this.cards.acknowledge(v.revision);}):null;
     this.worldNoticeTimer=presentation?.player?new DrawNoticeTimer({schedule:(cb,ms)=>window.setTimeout(cb,ms),cancel:id=>window.clearTimeout(id)},()=>{if(this.worldEvents?.dismiss())this.render();}):null;
-    this.turnTracker=presentation?.player?new TurnTracker(()=>this.playbackPause.click()):null;
+    this.turnTracker=presentation?.player?new TurnTracker(()=>this.playbackPause.click(),()=>{if(this.mounted&&!this.disposed)this.render();}):null;
     this.panel = new Panel({
       onAttack: () => { this.controller.singleExchange(); },
       onStartCombat: () => { this.controller.dispatch({ kind: "endReinforcement" }); },
@@ -568,12 +573,15 @@ export class ReferenceBattleGame {
     }
     // T97: the objective line moved from the Information icon into Help.
     const viewer = (humans.length === 1 ? humans[0] : mover) ?? state.players[0]!, owned = state.map.provinces.filter(p => state.ownerOf[p.id] === viewer.id).length, total = state.map.provinces.length;
-    this.help.setCombatRules(state.rules.combat.ties);
+    this.help.setCombatRules(state.rules.combat.ties,state.rules.combat.failurePenalty);
     this.help.setComputerStrength(state.players.filter(p=>p.kind==='computer').map(p=>p.difficulty??'Standard'));
     this.help.setObjective(`${this.options.dominationWin ? `Domination: hold ${dominationThreshold(total)} of ${total} countries · you hold ${owned}` : `Total conquest: hold all ${total} countries · you hold ${owned}`}${this.options.roundLimit ? ` · Round ${state.turnNumber} / ${this.options.roundLimit}` : ` · Round ${state.turnNumber}`}`);
     // A human loss names no winner while computers remain, so its badge is neutral (#132). The pool
     // shows while you place armies; a computer's placement shows only its notice (T97).
     if(this.turnTracker&&!this.refusal)notice=changes&&notice?.action?{title:'Changes since your last turn',action:notice.action,persistent:true}:null;
+    // T190: under the original failed-attack rule a staged pair shows its odds, in the turn widget or, while that is hidden, as a notice.
+    const odds=quiet&&state.phase==='attack'&&mode!=='move'&&from&&to&&whyNot(state,from,to)===''?oddsLine(state,from,to):null;
+    if(odds&&!this.refusal&&this.turnTracker?.folded)notice={title:odds,persistent:true};
     const status = {seat: state.phase === "human-loss" ? null : Math.max(0, state.players.indexOf((result ? winner : undefined) ?? mover!)), notice, pool: state.phase === "reinforce" && !result && !computer && mover?.kind==='human' ? state.reinforcementPool : null, result: !!result};
     // A required choice, or a staged attack pair, brings its card up once.
     const staged = !this.presentation?.player && mode !== "move" && state.phase === "attack" && from !== null && to !== null ? `pair:${from}:${to}` : null;
@@ -600,9 +608,18 @@ export class ReferenceBattleGame {
     this.placeCard();
     if(worldPending||feedbackPending){this.phaseActions.style.display='none';if(this.chrome?.openSurface==='actions')this.chrome.close(false);}
     const guidance={mode:this.controller.view.mode,cardPhase:this.cards.view.phase,paused:gamePaused,worldPending,cardReward:this.controller.cardRewardAcknowledgmentPending,...(this.feedback?.frame?{feedbackSeat:this.feedback.frame.seat,feedbackKind:this.feedback.frame.kind}:{})};
-    const guide=this.turnTracker?.render(state,guidance);
+    const guide=this.turnTracker?.render(state,guidance,odds);
     if(this.announcementTimer){
-      this.announcementTimer.update(phaseMessage(state,guidance),gamePaused||worldPending||this.controller.cardRewardAcknowledgmentPending);
+      const last=this.controller.view.lastOutcome,held=gamePaused||worldPending||this.controller.cardRewardAcknowledgmentPending;
+      if(last?.penalty&&last!==this.forfeitSeen&&state.rules.combat.failurePenalty==='forfeit'&&state.players.find(p=>p.id===last.attacker)?.kind==='human')this.forfeit=this.forfeitSeen=last;
+      if(result)this.forfeit=null;
+      if(this.forfeit){
+        // The result of the player's own forfeit takes the banner before the next seat's.
+        const told=describeAttack(state,this.forfeit,name);
+        this.announcementTimer.update({key:`forfeit/${this.forfeit.turn}/${this.forfeit.from}`,title:told.headline,detail:told.detail,seat:0},held);
+        if(!held&&!this.announcementTimer.view.visible)this.forfeit=null;
+      }
+      if(!this.forfeit)this.announcementTimer.update(phaseMessage(state,guidance),held);
       const {visible,count,message}=this.announcementTimer.view;
       this.announcement.hidden=!visible;
       this.announcement.dataset['kind']=count!==null?'countdown':'phase';

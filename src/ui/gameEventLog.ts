@@ -81,7 +81,9 @@ export class GameEventHistory {
         const outcome = result.outcome;
         notes.push(`${playerName(before, outcome.attacker)} ${regionName(before, outcome.from)}: ${outcome.attackerLosses} combat casualties; ${playerName(before, outcome.defender)} ${regionName(before, outcome.to)}: ${outcome.defenderLosses} combat casualties.`);
         if (outcome.captured) notes.push(`${outcome.moved} capture transfer from ${regionName(before, outcome.from)} to ${regionName(before, outcome.to)}: provisional occupation, separate from casualties.`);
-        if (outcome.penalty) notes.push(`${regionName(before, outcome.from)} changes owner under the failed-attack penalty.`);
+        if (outcome.penalty) notes.push(before.rules.combat.failurePenalty === "forfeit"
+          ? `Failed attack: ${regionName(before, outcome.from)} goes to ${playerName(before, outcome.defender)} with one army. The turn ends and earns no card.`
+          : `${regionName(before, outcome.from)} changes owner under the failed-attack penalty.`);
       }
       if (action.kind === "captureMove") {
         const choice = before.pendingCapture!;
@@ -91,7 +93,7 @@ export class GameEventHistory {
       if (after.currentPlayer !== before.currentPlayer || after.turnNumber !== before.turnNumber) {
         notes.push(`Turn passes to ${mover(after)} · Round ${after.turnNumber}.`);
       }
-      if ((action.kind === "endTurn" || action.kind === "friendlyMove" || action.kind === "watchComputers") && after.reinforcementPool > 0) {
+      if ((action.kind === "endTurn" || action.kind === "friendlyMove" || action.kind === "watchComputers" || result.outcome?.penalty) && after.reinforcementPool > 0) {
         notes.push(`${mover(after)} unplaced reinforcement income: ${after.reinforcementPool}. Not yet added to map armies.`);
       }
       for (const event of after.log.slice(before.log.length)) {

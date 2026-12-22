@@ -132,7 +132,7 @@ export function resolve(state: GameState, fromId: string, toId: string, dice: Di
     // The failure penalty: an attack that leaves the attacker on one army,
     // against a defender still standing, is a commitment, not a free roll.
     endsPhase = true;
-    if (rules.failurePenalty === "loseProvince") {
+    if (rules.failurePenalty === "loseProvince" || rules.failurePenalty === "forfeit") {
       state.ownerOf[fromId] = defenderId;
       state.armies[fromId] = 1;
       penalty = true;

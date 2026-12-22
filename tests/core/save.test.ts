@@ -173,3 +173,29 @@ describe("SaveFormatError: the typed guard (C-SET-07)", () => {
     }
   });
 });
+describe("the failed-attack rule in saved options (T190)", () => {
+  const rule = { ...defaultOptions(), islandRules: 1 as const, failedAttack: "forfeit" as const };
+  const both = { ...rule, combatPreset: "defender-v1" as const };
+
+  it("writes version 3, so a reader that does not know the rule refuses it, and reads it back", () => {
+    for (const options of [rule, both]) {
+      const text = serializeOptions(options);
+      expect(JSON.parse(text).version).toBe(3);
+      expect(deserializeOptions(text)).toEqual(options);
+    }
+  });
+
+  it("refuses the rule under versions 1 and 2, and version 3 without the rule", () => {
+    for (const version of [1, 2]) for (const options of [rule, both]) {
+      expect(() => deserializeOptions(JSON.stringify({ version, options }))).toThrow(SaveFormatError);
+    }
+    expect(() => deserializeOptions(JSON.stringify({ version: 3, options: defaultOptions() }))).toThrow(SaveFormatError);
+  });
+
+  it("leaves options without the rule at their version and shape", () => {
+    const { failedAttack: _rule, ...defender } = both;
+    expect(serializeOptions(defaultOptions())).toBe(JSON.stringify({ version: 1, options: defaultOptions() }));
+    expect(serializeOptions(defender)).toBe(JSON.stringify({ version: 2, options: defender }));
+    expect(Object.hasOwn(deserializeOptions(serializeOptions(defender)), "failedAttack")).toBe(false);
+  });
+});
