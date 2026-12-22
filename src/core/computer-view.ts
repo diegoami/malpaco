@@ -47,6 +47,11 @@ function strategicContext(state:GameState):ComputerStrategyContext {
 export function computerView(state:GameState):ComputerStrategicView {
  const p=activePlayer(state)?.id??null,c=state.cards;let attacksThisTurn=0;
  for(let i=state.history.length-1;i>=0;i--){const kind=state.history[i]!.kind;if(kind==='endTurn'||kind==='friendlyMove'||kind==='watchComputers')break;if(kind==='attack')attacksThisTurn++;}
+ // T190: a forfeit ends the turn with an attack, so under that rule the turn's start is the log's
+ // last turn end; the history alone would count the previous seat's attacks.
+ if(state.rules.combat.failurePenalty==='forfeit'){
+  attacksThisTurn=0;for(let i=state.log.length-1;i>=0&&state.log[i]!.event!=='turn_ended';i--)if(state.log[i]!.event==='attack')attacksThisTurn++;
+ }
  return {strategy:strategicContext(state),playerId:p,phase:state.phase,cardStage:state.rules.cards??null,pendingCapture:state.phase==='capture',pendingDiscard:!!c?.pendingDiscard,pendingRaid:!!c?.pendingRaid,
  ownHand:p?[...(c?.hands[p]??[])]:[],handCounts:Object.fromEntries(state.players.map(player=>[player.id,c?.hands[player.id]?.length??0])),drawCount:c?.drawPile.length??0,discardCount:c?.discardPile.length??0,discardTop:c?.discardPile.at(-1)??null,
  reinforcementPool:state.reinforcementPool,countries:state.map.provinces.map(v=>({id:v.id,owner:state.ownerOf[v.id]??'',armies:state.armies[v.id]??0,neighbours:[...v.borders,...v.seaLanes]})),
