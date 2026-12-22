@@ -140,7 +140,7 @@ export function computerStrengthText(levels:readonly string[]):string {
   if(!levels.length)return 'There are no computer players in this game.';
   const hard=levels.filter(level=>level==='Hard').length;
   if(!hard)return 'The computers play at Standard strength.';
-  const table='Hard seats the computers as different players, by seat: the first defends and strikes back at the biggest threat or the leader, the second plays every attack it can and times its cards, the third plans a whole turn before it moves. It is a different table, not a stronger computer.';
+  const table='In a normal game Hard seats the computers as different players, one after another: the first defends and strikes back at the biggest threat or the leader, the second plays every attack it can and times its cards, the third plans a whole turn before it moves. It is a different table, not a stronger computer.';
   return hard===levels.length?`The computers play at Hard strength. ${table}`:`${hard} of ${levels.length} computers play at Hard strength, the rest at Standard. ${table}`;
 }
 export class GameHelp {

@@ -19,6 +19,12 @@ for(const [width,height] of [[390,844],[1280,800]] as const)test(`${width}x${hei
  await page.getByRole('button',{name:'Help',exact:true}).click();
  await expect(page.locator('#game-help-computer-strength')).toContainText('The computers play at Hard strength.');await expect(page.locator('#game-help-computer-strength')).toContainText('different table, not a stronger computer');
  await page.locator('#close-game-help').click();
+ // A later choice for the next game does not change the running one: the game stays Hard, and so does Help.
+ const running=(await read(page))!;
+ await openSurface(page,'menu');const dialog=page.getByRole('dialog',{name:'Settings',exact:true});await dialog.getByLabel('Computer strength',{exact:true}).selectOption('Standard');
+ expect(await read(page)).toBe(running);await dialog.getByRole('button',{name:'Return to map',exact:true}).click();
+ await page.getByRole('button',{name:'Help',exact:true}).click();await expect(page.locator('#game-help-computer-strength')).toContainText('Hard strength');await page.locator('#close-game-help').click();
+ await openSurface(page,'menu');await dialog.getByLabel('Computer strength',{exact:true}).selectOption('Hard');await dialog.getByRole('button',{name:'Return to map',exact:true}).click();
  // The saved game resumes with Hard, and the next-game choice is still Hard.
  await page.reload();await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
  expect(deserializeVersionedMatch((await read(page))!).options.computerStrengths).toEqual(['Hard','Hard','Hard']);

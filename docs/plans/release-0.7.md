@@ -11,6 +11,9 @@ setting, and a prompt to try other settings.
   the level below: at least 60% of one-on-one games and at least 35% of four-seat games against
   three of that level, each with the 95% lower bound above an even chance (computer.md A9). Then
   the owner plays it and judges it a contest. A level that misses a margin is reported, not shipped.
+  *Amended 2026-12-20 (owner, #504): no candidate met the margins (T194, T195), so Hard ships as a
+  table of three different computers, not as a stronger one; the margins do not apply to it and the
+  owner's own games judge it.*
 
 How the pieces fit:
 
@@ -18,7 +21,7 @@ How the pieces fit:
   later task proves Standard still returns the same decisions under today's rules.
 - **Hard is built as arena-only candidates**, each with a bounded contract: leader check and
   threat response (T185); every attack planned, and card timing (T186); whole-turn lookahead
-  (T187). T188 adopts the strongest candidate that meets the margins. T189 builds Harder above it
+  (T187). T188 adopts Hard (amended 2026-12-20: one each of hard-c1, hard-c2x and hard-c3 as the adversaries, a different table, not a stronger player; the owner's games are the gate). T189 builds Harder above it
   the same way; it ships only if it separates from Hard.
 - **The forfeit rule** (C-CMB-09) becomes a setting beside Combat rules. On, an attacker worn
   down to one army loses that country to the defender, the turn ends and no card is earned.
