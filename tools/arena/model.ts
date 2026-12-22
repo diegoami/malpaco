@@ -35,6 +35,8 @@ export interface ArenaRow {
  readonly actions:number;readonly roundAtStop:number|null;readonly winner:string|null;readonly winnerPolicy:string|null;
  readonly replayVerified:boolean|null;readonly optionsHash:string|null;readonly initialHash:string|null;readonly finalHash:string|null;readonly historyHash:string;
  readonly failedAction:Action|null;readonly reason:string|null;
+ /** T191: attacks of the game that carried the failure penalty (under the forfeit rule, the forfeits; otherwise the lost countries); null without a game. */
+ readonly penalties:number|null;
 }
 export interface ArenaProof {readonly row:ArenaRow;readonly initial:GameState|null;readonly options:GameOptions|null;readonly history:readonly Action[]}
 export const hashArena=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -122,7 +124,8 @@ export function runArenaCase(c:ArenaCase,dependencies:{create?:(c:ArenaCase)=>Ar
  const winnerSeat=state?.players.findIndex(p=>p.id===winner)??-1;
  const row:ArenaRow={case:c,status,error,actions:history.length,roundAtStop:state?.turnNumber??null,winner,
   winnerPolicy:winnerSeat>=0?c.policies[winnerSeat]??null:null,replayVerified,
-  optionsHash:options?hashArena(options):null,initialHash:initial?hashArena(initial):null,finalHash:state?hashArena(state):null,historyHash:hashArena(history),failedAction,reason:state?.result?.reason??null};
+  optionsHash:options?hashArena(options):null,initialHash:initial?hashArena(initial):null,finalHash:state?hashArena(state):null,historyHash:hashArena(history),failedAction,reason:state?.result?.reason??null,
+  penalties:state?state.log.filter(e=>e.event==='attack'&&e.penalty).length:null};
  return {row,initial,options,history};
 }
 

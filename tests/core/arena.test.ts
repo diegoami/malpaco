@@ -181,7 +181,7 @@ test('T184: the pool helper pools two run directories and matches hand-computed 
  const row=(id:number,seed:number,policies:string[],winner:string|null,status:Arena.ArenaRow['status']='finished',replay:boolean|null=true):Arena.ArenaRow=>
   ({case:{id:`case-${id}`,cohort:'strength',seed,regions:46,policies,ties:'reroll',firstOffset:0,actionCap:20000,roundCap:100},
     status,error:null,actions:10,roundAtStop:5,winner:winner??null,winnerPolicy:winner,replayVerified:replay,
-    optionsHash:null,initialHash:null,finalHash:null,historyHash:'',failedAction:null,reason:null});
+    optionsHash:null,initialHash:null,finalHash:null,historyHash:'',failedAction:null,reason:null,penalties:0});
  // run-a: seeds 100,101 with two games each (a wins 2 then 1); run-b: seeds 102,103 with four each (3, 2).
  const runA=[row(1,100,['a','b'],'a'),row(2,100,['a','b'],'a'),row(3,101,['a','b'],'a'),row(4,101,['a','b'],'b'),
   // an unfinished game shares seed 101 but never enters a denominator.

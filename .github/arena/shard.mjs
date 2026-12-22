@@ -54,6 +54,15 @@ if(command==='plan'){
    if(r.status!=='finished'||r.replayVerified!==true)continue;
    const s=seeds[r.case.seed]??={n:0,w:{}};s.n++;if(r.winnerPolicy)s.w[r.winnerPolicy]=(s.w[r.winnerPolicy]??0)+1;
   }
-  console.log(`${shard.name}: ${rows.length} games, ${rows.filter(r=>r.status==='finished').length} finished, wins ${JSON.stringify(wins)}, records ${records}, seeds ${JSON.stringify(seeds)}`);
+  // T191: per cell (rule/regions/ties) games, cutoffs (with their case ids), penalties, median actions and rounds.
+  const med=v=>{const t=[...v].sort((x,y)=>x-y),n=t.length;return n?(n%2?t[(n-1)/2]:(t[n/2-1]+t[n/2])/2):null;};
+  const cells={};
+  for(const r of rows){
+   const x=cells[`${r.case.failedAttack??'off'}/${r.case.regions}/${r.case.ties}`]??={g:0,seats:0,pen:0,cut:[],a:[],r:[]};
+   x.g++;x.seats+=r.case.policies.length;x.pen+=r.penalties??0;x.a.push(r.actions);x.r.push(r.roundAtStop??0);
+   if(r.status!=='finished')x.cut.push(`${r.case.seed}:${r.case.policies.join('+')}@${r.case.firstOffset}:${r.status}:r${r.roundAtStop}`);
+  }
+  const cellText=Object.entries(cells).sort().map(([k,x])=>`${k} g${x.g} seats${x.seats} pen${x.pen} cut${x.cut.length} medA${med(x.a)} medR${med(x.r)} cutIds[${x.cut.join(',')}]`).join(' | ');
+  console.log(`${shard.name}: ${rows.length} games, ${rows.filter(r=>r.status==='finished').length} finished, wins ${JSON.stringify(wins)}, records ${records}, seeds ${JSON.stringify(seeds)} :: ${cellText}`);
  }
 }else throw Error('Usage: node .github/arena/shard.mjs plan | run NAME | digest NAME');
