@@ -3,7 +3,7 @@ import {createGeographicGame} from "../../src/core/geographic-game";
 import {defaultOptions} from "../../src/core/options";
 import {DeterministicRng, resolve} from "../../src/core";
 import type {GameState} from "../../src/core";
-import {captureOdds, oddsLabel} from "../../src/ui/captureOdds";
+import {captureOdds, forfeitOdds, oddsLabel, oddsLine} from "../../src/ui/captureOdds";
 
 const base = (() => {const r = createGeographicGame({...defaultOptions(), seed: 1994}); if (!r.ok) throw Error(r.errors.join(";")); return r.state;})();
 const pair = (() => {const from = base.map.provinces.find(p => p.borders.length)!; return {from: from.id, to: from.borders[0]!};})();
@@ -42,5 +42,44 @@ describe("capture odds if fought to the end (T82, R5)", () => {
     expect(oddsLabel(0.001)).toBe("1%");
     expect(oddsLabel(1)).toBe("100%");
     expect(oddsLabel(0)).toBe("0%");
+  });
+});
+
+describe("the odds line under the original failed-attack rule (T190)", () => {
+  const under = (a: number, d: number, ties: "reroll" | "defender" = "reroll", failurePenalty: "forfeit" | "none" = "forfeit"): GameState => {
+    const s = withStacks(a, d);
+    return {...s, rules: {...s.rules, combat: {...s.rules.combat, ties, failurePenalty}}};
+  };
+  const source = base.map.provinces.find(p => p.id === pair.from)!.name;
+
+  it("shows the capture chance and the chance of losing the source, fought to the end", () => {
+    // Two armies stake the country on one exchange against one defender: even with rerolls, 15 of 36 when ties defend.
+    expect(oddsLine(under(2, 1), pair.from, pair.to)).toBe(`Fought to the end: 50% capture, 50% lose ${source}`);
+    expect(oddsLine(under(2, 1, "defender"), pair.from, pair.to)).toBe(`Fought to the end: 42% capture, 58% lose ${source}`);
+    expect(oddsLine(under(3, 1), pair.from, pair.to)).toBe(`Fought to the end: 75% capture, 25% lose ${source}`);
+  });
+
+  it("agrees with forfeits the engine's own dice produce", () => {
+    for (const ties of ["reroll", "defender"] as const) {
+      const [a, d, runs] = [5, 3, 4000], rng = new DeterministicRng(82);
+      let lost = 0;
+      for (let i = 0; i < runs; i++) {
+        const state = structuredClone(under(a, d, ties));
+        while (state.ownerOf[pair.to] === other && state.ownerOf[pair.from] === mover) resolve(state, pair.from, pair.to, rng);
+        if (state.ownerOf[pair.from] === other) lost++;
+      }
+      expect(Math.abs(lost / runs - forfeitOdds(under(a, d, ties), pair.from, pair.to)!), ties).toBeLessThan(0.025);
+    }
+  });
+
+  it("always adds up to 100%, and says nothing without the rule or a legal attack", () => {
+    for (let a = 2; a <= 12; a++) for (let d = 1; d <= 10; d++) {
+      const [capture, lose] = [...oddsLine(under(a, d), pair.from, pair.to)!.matchAll(/(\d+)%/g)].map(m => Number(m[1]));
+      expect(capture! + lose!, `${a} v ${d}`).toBe(100);
+    }
+    expect(oddsLine(under(5, 3, "reroll", "none"), pair.from, pair.to)).toBeNull();
+    expect(forfeitOdds(under(5, 3, "reroll", "none"), pair.from, pair.to)).toBeNull();
+    expect(forfeitOdds(under(1, 1), pair.from, pair.to)).toBe(0);
+    expect(oddsLine(under(1, 1), pair.from, pair.to)).toBeNull();
   });
 });

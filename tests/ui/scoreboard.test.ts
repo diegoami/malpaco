@@ -1,7 +1,7 @@
 // T100: the scoreboard's records: one row per game id, the 20-row cap, the totals and win rate,
 // and a corrupt record read as an empty scoreboard.
 import {describe,expect,it,test} from 'vitest';
-import {RECENT_GAMES,addGame,emptyScoreboard,parseScoreboard,played,recordGame,rulesKey,totalsLine,winRate} from '../../src/ui/scoreboard';
+import {RECENT_GAMES,addGame,emptyScoreboard,parseScoreboard,played,recordGame,rulesKey,rulesLabel,totalsLine,winRate} from '../../src/ui/scoreboard';
 import type {GameOutcome,ScoreRow,ScoreStore} from '../../src/ui/scoreboard';
 
 const row=(n:number,result:GameOutcome='won'):ScoreRow=>({id:`game-${n}`,date:`2026-10-${String(1+n%28).padStart(2,'0')}T12:00:00.000Z`,result,rounds:10+n,countries:n%46,seed:1000+n});
@@ -117,4 +117,18 @@ describe('known configurable Legacy results',()=>{
   const missing=parseScoreboard(JSON.stringify({...old,totals:{won:0,lost:0,gaveUp:0},byRules:{earlier:{won:0,lost:0,gaveUp:0}},recent:[rows[0]]}));
   expect(missing.byRules['earlier']!.won).toBe(0);expect(missing.totals.won).toBe(0);
  });
+});
+
+test('games under the original failed-attack rule count in their own labelled groups; old records are unchanged (T190)',()=>{
+ const groups=[['island-defender-forfeit','defender-forfeit','Defender wins ties, forfeit'],['island-forfeit','legacy-forfeit','Legacy (reroll ties), forfeit']] as const;
+ let board=recordGame(recordGame(emptyScoreboard(),{...row(1),rules:{id:'island-defender',version:1}}),{...row(2),rules:{id:'island',version:1}});
+ const old=JSON.stringify(board);expect(JSON.stringify(parseScoreboard(old))).toBe(old);
+ groups.forEach(([id,key,label],n)=>{
+  expect(rulesKey({id,version:1})).toBe(key);expect(rulesKey({id,version:2})).toBe('earlier');expect(rulesLabel(key)).toBe(label);
+  board=recordGame(board,{...row(3+n,'lost'),rules:{id,version:1}});expect(board.byRules[key]).toEqual({won:0,lost:1,gaveUp:0});
+ });
+ expect(board.byRules['defender']).toEqual({won:1,lost:0,gaveUp:0});expect(board.byRules['legacy']).toEqual({won:1,lost:0,gaveUp:0});
+ expect(new Set(Object.keys(board.byRules).map(rulesLabel)).size).toBe(5);
+ // A reload keeps the new groups instead of folding every total into Earlier games.
+ expect(parseScoreboard(JSON.stringify(board))).toEqual(board);
 });

@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {defaultNextGameSettings,parseNextGameSettings,readNextGameSettings,saveCombatRulesSettings,saveNextGameSettings,saveStartingArmySettings,saveEventFrequencySettings,saveMapSizeSettings,saveComputerStrengthSettings,nextGameOptions} from '../../src/ui/nextGameSettings';
+import {defaultNextGameSettings,parseNextGameSettings,readNextGameSettings,saveCombatRulesSettings,saveNextGameSettings,saveStartingArmySettings,saveEventFrequencySettings,saveMapSizeSettings,saveComputerStrengthSettings,saveFailedAttackSettings,nextGameOptions} from '../../src/ui/nextGameSettings';
 import type {NextGameStore} from '../../src/ui/nextGameSettings';
 import {validateGameOptions} from '../../src/core/options';
 for(const version of [1,2,3])for(const count of [1,2,3] as const)test(`v${version} migrates ${count} opponents and drops obsolete rate only from future preferences`,()=>{
@@ -65,4 +65,26 @@ test('a new game takes the chosen strength on every computer seat; the default i
  expect(nextGameOptions(1,{...defaultNextGameSettings(),computerOpponents:3}).computerStrengths).toEqual(['Standard','Standard','Standard']);
  const hard=nextGameOptions(1,{...defaultNextGameSettings(),computerOpponents:2,computerStrength:'Hard'});
  expect(hard.computerStrengths).toEqual(['Hard','Hard']);expect(()=>validateGameOptions(hard)).not.toThrow();
+});
+
+// T190: the failed-attack rule is version 7's second value of a field T188 already stored.
+test('the failed-attack choice saves, changes only new games and stays independent of the tie rule',()=>{
+ let text:string|null=null;const store:NextGameStore={get:()=>text,set:v=>{text=v;}},old=nextGameOptions(11,readNextGameSettings(store)),before=JSON.stringify(old);
+ expect(Object.hasOwn(old,'failedAttack')).toBe(false);
+ expect(saveFailedAttackSettings('forfeit',store)).toBe(true);expect(JSON.parse(text!)).toMatchObject({version:7,failedAttack:'forfeit'});
+ for(const [ties,preset] of [['defender','defender-v1'],['legacy',undefined]] as const){
+  expect(saveCombatRulesSettings(ties,store)).toBe(true);const o=nextGameOptions(11,readNextGameSettings(store));
+  expect(o.failedAttack).toBe('forfeit');expect(o.combatPreset).toBe(preset);expect(validateGameOptions(o)).toEqual(o);
+ }
+ expect(JSON.stringify(old)).toBe(before);
+ const kept=text;for(const v of ['lose','',null,1])expect(saveFailedAttackSettings(v,store)).toBe(false);expect(text).toBe(kept);
+ expect(saveFailedAttackSettings('keep',store)).toBe(true);expect(Object.hasOwn(nextGameOptions(11,readNextGameSettings(store)),'failedAttack')).toBe(false);
+});
+test('a version 7 record without the field reads as keep and keeps its other choices',()=>{
+ const {failedAttack:_absent,...record}={...defaultNextGameSettings(),computerStrength:'Hard' as const,mapSize:72 as const};
+ expect(parseNextGameSettings(JSON.stringify(record))).toEqual({...record,failedAttack:'keep'});
+});
+for(const version of [4,5,6])test(`version ${version} cannot carry the original rule in: it takes keep`,()=>{
+ const old={version,mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'legacy',mapType:'pangea',failedAttack:'forfeit'};
+ expect(parseNextGameSettings(JSON.stringify(old))).toMatchObject({version:7,mapSize:72,failedAttack:'keep'});
 });

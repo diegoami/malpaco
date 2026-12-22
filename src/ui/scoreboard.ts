@@ -11,8 +11,10 @@ export const RECENT_GAMES = 20, KEPT_IDS = 200;
 export type GameOutcome = "won" | "lost" | "gave-up";
 export interface ScoreRules {readonly id:string;readonly version:number}
 const configurableLegacy=(rules?:ScoreRules):boolean=>rules?.id==='configurable-cards'&&rules.version===1;
-export const rulesKey=(rules?:ScoreRules):string=>rules?.id==='island-defender'&&rules.version===1?'defender':configurableLegacy(rules)||rules&&((rules.id==='island'||rules.id==='victory'||rules.id==='malpaco')&&rules.version===1||rules.id==='cards'&&[1,2,3].includes(rules.version))?'legacy':'earlier';
-export function rulesLabel(key:string):string{return key==='defender'?'Defender wins ties':key==='legacy'?'Legacy (reroll ties)':'Earlier games';}
+export const rulesKey=(rules?:ScoreRules):string=>rules?.id==='island-defender'&&rules.version===1?'defender':rules?.id==='island-defender-forfeit'&&rules.version===1?'defender-forfeit':rules?.id==='island-forfeit'&&rules.version===1?'legacy-forfeit':configurableLegacy(rules)||rules&&((rules.id==='island'||rules.id==='victory'||rules.id==='malpaco')&&rules.version===1||rules.id==='cards'&&[1,2,3].includes(rules.version))?'legacy':'earlier';
+/** T190: a game under the original failed-attack rule counts in its own group, by tie rule. */
+const RULES_LABELS:Readonly<Record<string,string>>={defender:'Defender wins ties','defender-forfeit':'Defender wins ties, forfeit',legacy:'Legacy (reroll ties)','legacy-forfeit':'Legacy (reroll ties), forfeit',earlier:'Earlier games'};
+export function rulesLabel(key:string):string{return RULES_LABELS[key]??'Earlier games';}
 export interface ScoreRow {readonly id: string; readonly date: string; readonly result: GameOutcome; readonly rounds: number; readonly countries: number; readonly seed: number;readonly rules?:ScoreRules;readonly legacyClassified?:true}
 export interface ScoreTotals {readonly won: number; readonly lost: number; readonly gaveUp: number}
 export interface Scoreboard {readonly version: 2; readonly totals: ScoreTotals;readonly byRules:Readonly<Record<string,ScoreTotals>>; readonly recent: readonly ScoreRow[]; readonly ids: readonly string[]}
@@ -54,7 +56,7 @@ export function parseScoreboard(text: string | null): Scoreboard {
     let byRules:Record<string,ScoreTotals>={earlier:{...totals}};
     const groups=v['byRules'];
     if(v['version']===2&&groups&&typeof groups==='object'&&!Array.isArray(groups)){
-      const entries=Object.entries(groups),valid=entries.every(([key,x])=>['defender','legacy','earlier'].includes(key)&&x&&typeof x==='object'&&count(x.won)&&count(x.lost)&&count(x.gaveUp));
+      const entries=Object.entries(groups),valid=entries.every(([key,x])=>Object.hasOwn(RULES_LABELS,key)&&x&&typeof x==='object'&&count(x.won)&&count(x.lost)&&count(x.gaveUp));
       if(valid&&(['won','lost','gaveUp'] as const).every(k=>entries.reduce((n,[,x])=>n+x[k],0)===totals[k]))byRules=Object.fromEntries(entries.map(([k,x])=>[k,{won:x.won,lost:x.lost,gaveUp:x.gaveUp}]));
     }
     return classifyRetained({version: 2, totals,byRules, recent: (v["recent"] as ScoreRow[]).map(row=>{const {rules,...rest}=row;return {...rest,...(validRules(rules)?{rules:{id:rules.id,version:rules.version}}:{})};}).slice(0, RECENT_GAMES), ids: (v["ids"] as string[]).slice(-KEPT_IDS)});
