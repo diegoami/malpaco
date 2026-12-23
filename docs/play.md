@@ -12,6 +12,8 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 
 *Start game comes first. Portrait windows stack the launcher; landscape and desktop windows arrange it in columns where space allows. The settings fit the window where practical. Very short windows scroll the whole launcher card; taller windows scroll only the settings region if needed.*
 
+**Suggestion line.** While every next-game setting is still at its default, a line under Start game suggests one to try after your 1st, 4th, 7th, ... finished game (won, lost or given up, as the scoreboard counts them). It names Computer strength, Failed attack, Map type, Map size and Combat rules in turn, then starts over. Its **×** hides it until the launcher is next shown, including after a reload. Once any next-game setting differs from its default the line stays away; Button labels and Computer turn speed do not count. It is not shown before your first finished game, during play, on the result screen or beside a kept game until you press **New game** on the launcher.
+
 ## Settings for your next game
 
 | Setting | Choices and effect |
