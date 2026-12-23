@@ -195,7 +195,9 @@ describe("computers under the forfeit rule (T191)", () => {
     const v = ruleOn(board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]));
     const first = (view: ComputerStrategicView) => view.attackPairs[0] ?? { kind: "endTurn" as const };
     expect(from(first(v))).toBe("x");
-    expect(avoidForfeit(v, first)).toEqual({ kind: "attack", from: "z", to: "w" });
+    const offered: string[][] = [];
+    expect(avoidForfeit(v, (view) => { offered.push(view.attackPairs.map((a) => `${a.from}>${a.to}`)); return first(view); })).toEqual({ kind: "attack", from: "z", to: "w" });
+    expect(offered).toEqual([["z>w"]]); // one call, safe pairs only: not asked first with x>y and then again
     expect(avoidForfeit(v, () => ({ kind: "attack", from: "x", to: "y" }))).toEqual({ kind: "endTurn" });
     expect(decideLevelAction("Standard" as never, v, 1)).toEqual({ kind: "attack", from: "z", to: "w" });
   });
