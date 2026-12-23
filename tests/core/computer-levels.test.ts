@@ -185,6 +185,13 @@ describe("computers under the forfeit rule (T191)", () => {
     expect(attacked).toBeGreaterThan(0);
   });
 
+  it("rule on: after rejecting a two-army attack the level is asked again and plays the safe one", () => {
+    // Standard's first choice here is the two-army attack x>y; only the second call can name z>w.
+    const v = () => board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]);
+    expect(from(decideTacticalAction(ruleOn(v())))).toBe("x");
+    expect(decideLevelAction("Standard" as never, ruleOn(v()), 1)).toMatchObject({ kind: "attack", from: "z", to: "w" });
+  });
+
   it("rule on: three armies are not blocked: the level's own decision on the same view, and the rule is read from the view alone", () => {
     for (const [level, seat] of PLAYERS) {
       const on = ruleOn(withThree());
