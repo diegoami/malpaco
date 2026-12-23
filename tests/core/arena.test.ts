@@ -181,7 +181,7 @@ test('T184: the pool helper pools two run directories and matches hand-computed 
  const row=(id:number,seed:number,policies:string[],winner:string|null,status:Arena.ArenaRow['status']='finished',replay:boolean|null=true):Arena.ArenaRow=>
   ({case:{id:`case-${id}`,cohort:'strength',seed,regions:46,policies,ties:'reroll',firstOffset:0,actionCap:20000,roundCap:100},
     status,error:null,actions:10,roundAtStop:5,winner:winner??null,winnerPolicy:winner,replayVerified:replay,
-    optionsHash:null,initialHash:null,finalHash:null,historyHash:'',failedAction:null,reason:null});
+    optionsHash:null,initialHash:null,finalHash:null,historyHash:'',failedAction:null,reason:null,penalties:0});
  // run-a: seeds 100,101 with two games each (a wins 2 then 1); run-b: seeds 102,103 with four each (3, 2).
  const runA=[row(1,100,['a','b'],'a'),row(2,100,['a','b'],'a'),row(3,101,['a','b'],'a'),row(4,101,['a','b'],'b'),
   // an unfinished game shares seed 101 but never enters a denominator.
@@ -209,3 +209,55 @@ test('T184: the pool helper pools two run directories and matches hand-computed 
  // No valid games for a policy is an error, not a zero.
  expect(()=>helper.clusteredWinRate(runA.filter(r=>r.status==='finished').map(r=>({...r,status:'refused' as const})),'a')).toThrow(/no valid games/);
 });
+
+test('T191: the failed-attack axis is recorded in each case id; an absent axis keeps today\'s case ids',()=>{
+ const api=arena(),plain=api.scheduleArena(config);
+ expect(api.scheduleArena({...config,failedAttack:['off']})).toEqual(plain);
+ for(const c of plain)expect(c).not.toHaveProperty('failedAttack');
+ const both=api.scheduleArena({...config,failedAttack:['off','forfeit']});
+ expect(both).toHaveLength(8);expect(new Set(both.map(c=>c.id)).size).toBe(8);
+ expect(both.filter(c=>c.failedAttack===undefined)).toEqual(plain);
+ const on=both.filter(c=>c.failedAttack==='forfeit');expect(on).toHaveLength(4);
+ expect(on.map(c=>c.id)).not.toEqual(expect.arrayContaining(plain.map(c=>c.id)));
+ for(const c of on)expect(plain.some(p=>p.id===c.id)).toBe(false);
+ expect(api.scheduleArena({...config,failedAttack:['forfeit']})).toEqual(on);
+ // The map-type axis composes, and its own absent-axis ids are unchanged.
+ const wide=api.scheduleArena({...config,mapTypes:['archipelago','pangea'],failedAttack:['off','forfeit']});
+ expect(wide).toHaveLength(16);expect(new Set(wide.map(c=>c.id)).size).toBe(16);
+ expect(wide.filter(c=>c.failedAttack===undefined)).toEqual(api.scheduleArena({...config,mapTypes:['archipelago','pangea']}));
+ for(const change of [{failedAttack:[]},{failedAttack:['loseProvince']},{failedAttack:['forfeit','forfeit']}])
+  expect(()=>api.scheduleArena({...config,...change} as unknown as Arena.ArenaConfig),JSON.stringify(change)).toThrow();
+});
+for(const ties of ['reroll','defender'] as const)test(`T191: a forfeit case starts under the original rule (${ties}); an absent axis starts as before; a policy never attacks from two armies`,()=>{
+ const api=arena(),pol=policies(),cases=api.scheduleArena({...config,policies:['standard-v1','hard-c1'],ties:[ties],failedAttack:['off','forfeit']});
+ const on=cases.find(c=>c.failedAttack==='forfeit')!,off=cases.find(c=>c.failedAttack===undefined)!;
+ const a=api.createArenaStart(on),b=api.createArenaStart(off);if(!a.ok||!b.ok)throw Error('start refused');
+ expect(a.state.rules.combat.failurePenalty).toBe('forfeit');expect(a.state.rules.combat.ties).toBe(ties);
+ expect(a.state.rules.id).toBe(`research-arena-island-${ties}-forfeit-v1`);expect(b.state.rules.id).toBe(`research-arena-island-${ties}-v1`);
+ expect(b.state.rules.combat.failurePenalty).not.toBe('forfeit');
+ expect(a.options.failedAttack).toBe('forfeit');expect(b.options).not.toHaveProperty('failedAttack');
+ // The policy boundary is guarded for every registered policy: with the rule on no decision attacks from two armies.
+ let twos=0;
+ for(const id of ['standard-v1','hard-c1','baseline-031','tactical-v1']){
+  let s=a.state;
+  for(let i=0;i<600&&s.phase!=='finished';i++){
+   const view=core.computerView(s),action=pol.decideArenaPolicy(id,view)!;
+   if(action.kind==='attack')expect(view.countries.find(x=>x.id===action.from)!.armies,id).not.toBe(2);else twos++;
+   const r=core.apply(s,action);if(!r.ok)throw Error(r.error);s=r.state;
+  }
+ }
+ expect(twos).toBeGreaterThan(0);
+});
+test('T191: a real forfeit-rule arena game finishes, replays, and no computer forfeits',()=>{
+ const api=arena(),c=api.scheduleArena({...config,policies:['standard-v1','hard-c1'],ties:['defender'],failedAttack:['forfeit']})[0]!;
+ const proof=api.runArenaCase(c);
+ expect(proof.row).toMatchObject({status:'finished',replayVerified:true,error:null});
+ expect(proof.history.length).toBeGreaterThan(50);
+ let s=structuredClone(proof.initial!);for(const a of proof.history){const r=core.apply(s,a);if(!r.ok)throw Error(r.error);s=r.state;}
+ expect(s.log.filter(e=>e.event==='attack').length).toBeGreaterThan(20);
+ expect(s.log.filter(e=>e.event==='attack'&&(e as {penalty?:boolean}).penalty)).toEqual([]);
+ expect(proof.row.penalties).toBe(0);
+ // Without the guard the same matchup forfeits again and again: the row counts them, so the zero above is the guard's.
+ const bare=api.runArenaCase(c,{decide:(id,v)=>id==='standard-v1'?core.decideTacticalAction(v):core.decideHardAction(v,'hard-c1')});
+ expect(bare.row.penalties).toBeGreaterThan(5);
+},120000);

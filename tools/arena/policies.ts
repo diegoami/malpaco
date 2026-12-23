@@ -18,6 +18,7 @@ import type {LookaheadParameters} from '../../src/core/computer-lookahead';
 export const REPLY_WEIGHTS:Readonly<Record<string,SearchParameters>>=Object.freeze({'probe-c4-r25':Object.freeze({replyPercent:25}),'probe-c4-r300':Object.freeze({replyPercent:300})});
 export const HEAVY_LOOKAHEAD:LookaheadParameters=Object.freeze({...LOOKAHEAD_PARAMETERS,shortlist:Object.freeze([8,4,2]),
  maxPositions:256,modelCellBudget:LOOKAHEAD_PARAMETERS.modelCellBudget*8});
+import {avoidForfeit} from '../../src/core/computer-levels';
 import {baseline031} from './frozen-031';
 import {planAllocation,ALLOCATION_PARAMETERS} from '../../src/core/computer-allocation';
 import {planMovement,MOVEMENT_PARAMETERS} from '../../src/core/computer-positioning';
@@ -55,7 +56,13 @@ export const POLICY_DESCRIPTORS:Readonly<Record<string,{
  'movement-v1':{purpose:'Experimental T135 movement plus allocation-v1; frozen attacks/cards, no adoption claim',parameters:Object.fromEntries([...Object.entries(ALLOCATION_PARAMETERS).map(([k,v])=>[`allocation.${k}`,v]),...Object.entries(MOVEMENT_PARAMETERS).map(([k,v])=>[`movement.${k}`,v])])},
  'allocation-v1':{purpose:'Experimental T133 allocation/capture; frozen fallback, no adoption/strength claim',parameters:ALLOCATION_PARAMETERS},
 });
+/** T191: every arena policy, frozen comparators included, is the same player with the forfeit guard around it:
+ * with the rule off the guard passes the decision through; with it on, no seat attacks from two armies. */
 export function decideArenaPolicy(id:string,view:ComputerStrategicView):Action|null {
+ if(!Object.hasOwn(POLICY_DESCRIPTORS,id))throw Error(`Unknown policy ${id}`);
+ return avoidForfeit(view,v=>decideUnguarded(id,v));
+}
+function decideUnguarded(id:string,view:ComputerStrategicView):Action|null {
  if(!Object.hasOwn(POLICY_DESCRIPTORS,id))throw Error(`Unknown policy ${id}`);
  if(id==='standard-v1')return decideTacticalAction(view);
  if(id==='hard-c1')return decideHardAction(view);

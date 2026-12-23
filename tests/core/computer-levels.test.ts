@@ -4,7 +4,9 @@ import { serializeOptions,deserializeOptions } from '../../src/core/save';
 import { createReferenceGame } from '../../src/core/reference-game';
 import { referenceMap } from '../../src/core/reference-map';
 import { deserializeVersionedMatch,serializeVersionedMatch,REFERENCE_MATCH_IDENTITY } from '../../src/core/match-save';
-import { RECORDED } from './recorded-attack-views';
+import { RECORDED, board, c, combat } from './recorded-attack-views';
+import { avoidForfeit } from '../../src/core/computer-levels';
+import { forfeitIslandRules } from '../../src/core/combat-presets';
 import { islandRules } from '../../src/core/state';
 import * as core from '../../src/core';
 import { defaultOptions } from '../../src/core/options';
@@ -141,4 +143,107 @@ describe("computer strength levels (T184)", () => {
       expect(activePlayer(s)).not.toBeUndefined();
     } finally { spy.mockRestore(); }
   }, 60000);
+});
+
+describe("computers under the forfeit rule (T191)", () => {
+  const ruleOn = (v: ComputerStrategicView, on = true): ComputerStrategicView =>
+    ({ ...v, strategy: { ...v.strategy, combat: { ...v.strategy.combat, failurePenalty: on ? "forfeit" : "none" } } });
+  // Every level a seat can hold: Standard, Normal and Harder decide as Standard; Hard is seat-chosen (seats 0..3 cover the table).
+  const PLAYERS: [string, number][] = [["Standard", 1], ["Normal", 1], ["Harder", 1], ["Hard", 0], ["Hard", 1], ["Hard", 2], ["Hard", 3]];
+  const lone = () => board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("p", "other", 4, ["q"]), c("q", "L", 3, ["p"])]);
+  const withSafe = () => board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 6, ["w"]), c("w", "other", 1, ["z"]), c("q", "L", 3, [])]);
+  const withThree = () => board([c("x", "me", 3, ["y"]), c("y", "other", 1, ["x"]), c("q", "L", 3, [])]);
+  const from = (a: unknown) => (a as { kind: string; from?: string }).kind === "attack" ? (a as { from: string }).from : null;
+
+  it("rule off: the plan's attack from two armies is returned untouched, at every level", () => {
+    for (const [level, seat] of PLAYERS) {
+      const v = ruleOn(lone(), false);
+      const plain = level === "Hard" ? decideHardAction(v, hardCandidateOf(seat)) : decideTacticalAction(v);
+      expect(from(plain), `${level}/${seat} plans the two-army attack`).toBe("x");
+      expect(decideLevelAction(level as never, v, seat)).toEqual(plain);
+    }
+  });
+
+  it("rule on: no level attacks from two armies; only that attack is left, so the turn ends", () => {
+    for (const [level, seat] of PLAYERS) {
+      const v = ruleOn(lone());
+      expect(from(decideLevelAction(level as never, v, seat)), `${level}/${seat}`).not.toBe("x");
+      expect(decideLevelAction(level as never, v, seat), `${level}/${seat}`).toEqual({ kind: "endTurn" });
+    }
+  });
+
+  const raw = (level: string, seat: number, v: ComputerStrategicView) => (level === "Hard" ? decideHardAction(v, hardCandidateOf(seat)) : decideTacticalAction(v));
+
+  it("rule on: with another attack available the seat plays a different one, not a stop", () => {
+    let attacked = 0;
+    for (const [level, seat] of PLAYERS) {
+      const v = ruleOn(withSafe()), chosen = decideLevelAction(level as never, v, seat);
+      expect(from(raw(level, seat, ruleOn(withSafe(), false))), `${level}/${seat} would attack from x or z`).not.toBeNull();
+      expect(from(chosen), `${level}/${seat}`).not.toBe("x");
+      if (from(chosen) === "z") attacked++;
+    }
+    expect(attacked).toBeGreaterThan(0);
+  });
+
+  it("rule on: after rejecting a two-army attack the level is asked again and plays the safe one", () => {
+    // Standard's first choice here is the two-army attack x>y; only the second call can name z>w.
+    const v = () => board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]);
+    expect(from(decideTacticalAction(ruleOn(v())))).toBe("x");
+    expect(decideLevelAction("Standard" as never, ruleOn(v()), 1)).toMatchObject({ kind: "attack", from: "z", to: "w" });
+  });
+
+  it("rule on: three armies are not blocked: the level's own decision on the same view, and the rule is read from the view alone", () => {
+    for (const [level, seat] of PLAYERS) {
+      const on = ruleOn(withThree());
+      expect(from(raw(level, seat, ruleOn(withThree(), false)))).toBe("x");
+      expect(decideLevelAction(level as never, on, seat), `${level}/${seat}`).toEqual(raw(level, seat, on));
+      if (level !== "Hard") expect(from(decideLevelAction(level as never, on, seat))).toBe("x");
+    }
+  });
+
+  it("rule on: every recorded view, with each attack source set to two armies, never names a two-army attack", () => {
+    let checked = 0;
+    for (const base of RECORDED) for (const src of new Set(base.attackPairs.map((a) => a.from))) {
+      const countries = base.countries.map((x) => (x.id === src ? { ...x, armies: 2 } : x));
+      const v = ruleOn({ ...base, countries });
+      for (const [level, seat] of PLAYERS) {
+        const a = decideLevelAction(level as never, v, seat);
+        if (from(a)) expect(countries.find((x) => x.id === from(a))!.armies, `${level}/${seat} from ${from(a)}`).not.toBe(2);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(30);
+  });
+
+  it("rule off leaves the decision exactly the plan's, on every recorded view", () => {
+    for (const v of RECORDED) {
+      const off = ruleOn(v, false);
+      expect(avoidForfeit(off, decideTacticalAction)).toEqual(decideTacticalAction(off));
+      expect(decideLevelAction("Hard", off, 1)).toEqual(decideHardAction(off, "hard-c1"));
+    }
+    expect(combat.failurePenalty).not.toBe("forfeit");
+  });
+
+  it("a real all-computer game under the rule never attacks from two armies, finishes and replays", () => {
+    const options = { ...defaultOptions(), seed: 3, islandRules: 1 as const, humanShare: 0, failedAttack: "forfeit" as const,
+      seats: [{ kind: "computer" }, { kind: "computer" }, { kind: "computer" }, { kind: "computer" }] as const,
+      computerStrengths: ["Standard", "Hard", "Standard", "Hard"] as const };
+    const initial = newGameFromOptions(smallSea(), forfeitIslandRules(options), options, 3);
+    expect(initial.rules.combat.failurePenalty).toBe("forfeit");
+    let s = initial, attacks = 0;
+    for (let i = 0; i < 20000 && s.phase !== "finished"; i++) {
+      const view = computerView(s), action = computerAction(s)!;
+      expect(action).not.toBeNull();
+      if (action.kind === "attack") { attacks++; expect(view.countries.find((x) => x.id === action.from)!.armies).not.toBe(2); }
+      const r = apply(s, action);
+      if (!r.ok) throw Error(r.error);
+      s = r.state;
+    }
+    expect(s.phase).toBe("finished");
+    expect(attacks).toBeGreaterThan(0);
+    expect(s.log.some((e) => e.event === "attack" && (e as { penalty?: boolean }).penalty)).toBe(false);
+    let replay = initial;
+    for (const a of s.history) { const r = apply(replay, a); if (!r.ok) throw Error(r.error); replay = r.state; }
+    expect(replay).toEqual(s);
+  }, 120000);
 });
