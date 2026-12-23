@@ -190,13 +190,13 @@ describe("computers under the forfeit rule (T191)", () => {
     expect(attacked).toBeGreaterThan(0);
   });
 
-  it("rule on: after rejecting a two-army attack the chooser is asked again and plays the safe one", () => {
-    // Since T196 Standard's planner no longer names x>y itself, so the chooser here is one that takes the
-    // first pair offered: that is the two-army attack, and only the second call can name z>w.
+  it("rule on: the chooser is offered only attacks from three armies, and one it names anyway ends the turn", () => {
+    // T196: from the first call. A chooser that takes the first pair offered is given z>w, not the two-army x>y.
     const v = ruleOn(board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]));
     const first = (view: ComputerStrategicView) => view.attackPairs[0] ?? { kind: "endTurn" as const };
     expect(from(first(v))).toBe("x");
     expect(avoidForfeit(v, first)).toEqual({ kind: "attack", from: "z", to: "w" });
+    expect(avoidForfeit(v, () => ({ kind: "attack", from: "x", to: "y" }))).toEqual({ kind: "endTurn" });
     expect(decideLevelAction("Standard" as never, v, 1)).toEqual({ kind: "attack", from: "z", to: "w" });
   });
 
@@ -259,13 +259,13 @@ describe("computers under the forfeit rule (T191)", () => {
     expect(decideLevelAction("Hard", ruleOn(v()), 3)).toEqual({ kind: "attack", from: "z", to: "w" });
   });
 
-  it("T196: under the rule two-army pairs do not crowd the planners' shortlist into ending the turn", () => {
+  it("T196: under the rule two-army pairs do not crowd a planner's shortlist into ending the turn", () => {
     // Seven two-armies-on-one pairs sort first: unfiltered they fill the six-pair shortlist with campaigns
-    // that cannot be made, and the planners end the turn with nine armies facing three.
+    // that cannot be made, and a single-battle planner ends the turn with nine armies facing three.
     const cs = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => [c(`x${i}`, "me", 2, [`y${i}`]), c(`y${i}`, "other", 1, [`x${i}`])]);
     const v = ruleOn(board([...cs, c("z", "me", 9, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]));
     for (const plan of [planOffensive, planOffensiveLarge])
-      expect(plan(v).action, plan.name).toEqual({ kind: "attack", from: "z", to: "w" });
+      expect(avoidForfeit(v, (view) => plan(view).action), plan.name).toEqual({ kind: "attack", from: "z", to: "w" });
     for (const [level, seat] of PLAYERS) expect(decideLevelAction(level as never, v, seat), `${level}/${seat}`).toEqual({ kind: "attack", from: "z", to: "w" });
   });
 

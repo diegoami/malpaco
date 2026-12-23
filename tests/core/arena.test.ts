@@ -247,7 +247,7 @@ for(const ties of ['reroll','defender'] as const)test(`T191: a forfeit case star
   }
  }
  expect(twos).toBeGreaterThan(0);
-});
+},120000); // T196: under the rule the planners now plan in full (2,400 decisions), as with it off.
 test('T191: a real forfeit-rule arena game finishes, replays, and no computer forfeits',()=>{
  const api=arena(),c=api.scheduleArena({...config,policies:['standard-v1','hard-c1'],ties:['defender'],failedAttack:['forfeit']})[0]!;
  const proof=api.runArenaCase(c);

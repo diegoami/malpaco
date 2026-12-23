@@ -4,7 +4,7 @@ import {createArmyEvaluator} from './computer-army-evaluation';
 import {planAllocation,ALLOCATION_PARAMETERS} from './computer-allocation';
 import {planMovement} from './computer-positioning';
 import {reserveTransfer} from './computer-movement';
-import {campaignMinimum,estimateAttackCampaign,CAMPAIGN_MAX_CELLS,CAMPAIGN_SCALE} from './computer-campaign';
+import {estimateAttackCampaign,CAMPAIGN_MAX_CELLS,CAMPAIGN_SCALE} from './computer-campaign';
 /** [designed] T137/#358 hypotheses, not tuned strength or game-rule constants. */
 export const OFFENSIVE_PARAMETERS=Object.freeze({maxCountries:96,maxPairs:6,maxPositions:256,modelCellBudget:1_048_576,
  riskTolerance:500_000,incomeHorizon:2,maxEnemySources:8,landValue:1,ownCasualtyValue:1,enemyCasualtyValue:1,firstCardValue:2,eliminationValue:4});
@@ -28,9 +28,7 @@ export function planOffensive(view:ComputerStrategicView):OffensiveDecision {
  if(!me||view.phase!=='attack'||view.pendingRaid||view.pendingDiscard||view.pendingCapture||view.attacksThisTurn>=view.attackBudget)return result('phase');
  if(view.cardStage&&[view.drawCount,view.discardCount].some(n=>!Number.isSafeInteger(n)||n<0))return result('unsupported');
  const player=me,byId=new Map(view.countries.map(c=>[c.id,c]));
- // T196: under the forfeit rule a two-army source has no campaign and must not fill the shortlist.
- const minArmies=campaignMinimum(view.strategy.combat);
- const attacks=view.attackPairs.filter(a=>{const armies=byId.get(a.from)?.armies??0;return armies>=minArmies&&armies>(byId.get(a.to)?.armies??0);})
+ const attacks=view.attackPairs.filter(a=>(byId.get(a.from)?.armies??0)>(byId.get(a.to)?.armies??0))
   .sort((a,b)=>byId.get(a.to)!.armies-byId.get(b.to)!.armies||byId.get(b.from)!.armies-byId.get(a.from)!.armies||cmp(`${a.from}/${a.to}`,`${b.from}/${b.to}`));
  if(!attacks.length)return result('phase');
  const setup=createArmyEvaluator(view,p,{defenseOnly:true});if(setup.kind==='unsupported')return result('unsupported');
