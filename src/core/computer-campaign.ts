@@ -1,4 +1,5 @@
 import type {ComputerStrategicView} from './computer-view';
+import type {CombatRules} from './types';
 import {DIE_SIDES} from './combat';
 /** [designed] T136/#356 precision/work limits, not rule or policy constants. */
 export const CAMPAIGN_SCALE=1_000_000;
@@ -13,6 +14,13 @@ export type AttackCampaign={readonly kind:'bounded';readonly scale:number;readon
  readonly ownLosses:Interval;readonly enemyLosses:Interval;
 }|{readonly kind:'unknown';readonly reason:'path'|'combat'|'counts'|'budget'};
 
+/** T196: the fewest armies a computer attacks from. Under the forfeit rule an attack from two
+ * armies is the only one that can forfeit (one die each: a lost exchange leaves one army), and no
+ * computer makes it (T191's avoidForfeit), so three is the least; otherwise the rule's own. */
+export function campaignMinimum(combat:CombatRules):number {
+ return combat.failurePenalty==='forfeit'?Math.max(3,combat.minArmiesToAttack):combat.minArmiesToAttack;
+}
+
 /** Conditional repeated-pair tactic. Stop on lost strict advantage, minimum or
  * existing remaining resolved-exchange budget. No private input/RNG, hypothetical
  * income, capture allocation, card rewards or counterattacks. Terminal intervals
@@ -23,15 +31,16 @@ export function estimateAttackCampaign(view:ComputerStrategicView,from:string,to
  const sources=view.countries.filter(c=>c.id===from),targets=view.countries.filter(c=>c.id===to),source=sources[0],target=targets[0];
  if(!view.playerId||sources.length!==1||targets.length!==1||!source||!target||from===to||source.owner!==view.playerId||target.owner===view.playerId||!source.neighbours.includes(to))return unknown('path');
  const combat=view.strategy.combat;
- if(combat.attackRule!=='classic'||combat.attackerDice.max!==1||combat.defenderDice.max!==1||combat.defenderDice.minus!==0||combat.failurePenalty!=='none'
+ if(combat.attackRule!=='classic'||combat.attackerDice.max!==1||combat.defenderDice.max!==1||combat.defenderDice.minus!==0||combat.failurePenalty!=='none'&&combat.failurePenalty!=='forfeit'
   ||!['reroll','attacker','defender'].includes(combat.ties)||!Number.isSafeInteger(combat.minArmiesToAttack)||combat.minArmiesToAttack<2
   ||!Number.isSafeInteger(combat.attackerDice.minus)||combat.attackerDice.minus<0||combat.minArmiesToAttack-combat.attackerDice.minus<1)return unknown('combat');
+ const minimum=campaignMinimum(combat);
  const a=source.armies,d=target.armies,budget=view.attackBudget,used=view.attacksThisTurn;
  if(![a,d,budget,used].every(Number.isSafeInteger)||a<1||d<1||budget<0||used<0)return unknown('counts');
  const remaining=Math.max(0,budget-used),scale=CAMPAIGN_SCALE;
- if(!remaining||a<=d||a<combat.minArmiesToAttack)return {kind:'bounded',scale,cells:0,
+ if(!remaining||a<=d||a<minimum)return {kind:'bounded',scale,cells:0,
   terminals:[{ownLosses:0,enemyLosses:0,captured:false,lower:scale,upper:scale}],capture:{lower:0,upper:0},ownLosses:{lower:0,upper:0},enemyLosses:{lower:0,upper:0}};
- const maxWins=Math.min(d,remaining),maxLosses=Math.min(a-combat.minArmiesToAttack+1,remaining),cells=(maxWins+1)*(maxLosses+1);
+ const maxWins=Math.min(d,remaining),maxLosses=Math.min(a-minimum+1,remaining),cells=(maxWins+1)*(maxLosses+1);
  if(!Number.isSafeInteger(cells)||cells>CAMPAIGN_MAX_CELLS)return unknown('budget');
  // Each coordinate counts losses/wins; their sum is the exact exchange count.
  // Forward masses round outward at every branch/merge. Boundaries retain failed
@@ -48,7 +57,7 @@ export function estimateAttackCampaign(view:ComputerStrategicView,from:string,to
   for(let lost=0;lost<=maxLosses;lost++){
    const lo=lower[lost]!,hi=upper[lost]!;if(!hi)continue;
    const captured=won===d;
-   if(captured||won+lost>=remaining||a-lost<=d-won||a-lost<combat.minArmiesToAttack){
+   if(captured||won+lost>=remaining||a-lost<=d-won||a-lost<minimum){
     terminals.push({ownLosses:lost,enemyLosses:won,captured,lower:lo,upper:hi});continue;
    }
    nextLower[lost]=Math.min(scale,nextLower[lost]!+Math.floor(lo*wins/denominator));

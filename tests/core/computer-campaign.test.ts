@@ -62,6 +62,24 @@ test('T134 cutoff witness distinguishes executable capture from a large nominal 
  expect(large.capture.upper).toBeLessThan(10000);expect(weak.capture.lower).toBeGreaterThan(990000);
  expect(large.capture.upper).toBeLessThan(weak.capture.lower);expect(large.cells).toBeLessThanOrEqual(16384);
 });
+const penalised=(v:ComputerStrategicView,failurePenalty:'forfeit'|'loseProvince'|'endPhase',minArmiesToAttack=2):ComputerStrategicView=>
+ ({...v,strategy:{...v.strategy,combat:{...v.strategy.combat,failurePenalty,minArmiesToAttack}}});
+test('T196: under the forfeit rule the estimate stops before an attack from two armies',()=>{
+ for(const ties of ['reroll','attacker','defender'] as const)for(let a=2;a<=7;a++)for(let d=1;d<=4;d++)for(let r=0;r<=6;r++){
+  const plain=view(a,d,r,ties),result=model(penalised(plain,'forfeit'));
+  expect(result.kind).toBe('bounded');if(result.kind!=='bounded')throw Error(result.reason);
+  expect(result).toEqual(model({...plain,strategy:{...plain.strategy,combat:{...plain.strategy.combat,minArmiesToAttack:3}}}));
+  const exact=oracle(a,d,r,ties,3),actual=new Map(result.terminals.map(t=>[JSON.stringify([t.ownLosses,t.enemyLosses,t.captured]),t]));
+  for(const [key,value] of exact){const t=actual.get(key);expect(t,key).toBeDefined();encloses(t!.lower,t!.upper,value,result.scale);}
+  // A third lost army would be an exchange spent from two armies: the attacker keeps at least two.
+  expect(Math.max(...result.terminals.map(t=>t.ownLosses))).toBeLessThanOrEqual(a-2);
+ }
+ // A higher rule minimum stays the minimum.
+ expect(model(penalised(view(6,2,10),'forfeit',4))).toEqual(model({...view(6,2,10),strategy:{...view(6,2,10).strategy,combat:{...view(6,2,10).strategy.combat,minArmiesToAttack:4}}}));
+});
+test('T196: every other failure penalty is still refused',()=>{
+ for(const penalty of ['loseProvince','endPhase'] as const)expect(model(penalised(view(5,2,10),penalty))).toEqual({kind:'unknown',reason:'combat'});
+});
 test('invalid, unsafe, unsupported and over-budget models are explicit unknowns',()=>{
  const v=view(5,2,10);
  expect(model({...v,countries:v.countries.map(c=>({...c,neighbours:[]}))})).toMatchObject({kind:'unknown',reason:'path'});
