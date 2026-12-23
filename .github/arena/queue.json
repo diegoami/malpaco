@@ -1,4 +1,665 @@
 {
- "task": "T191",
- "runs": []
+ "task": "T196",
+ "runs": [
+  {
+   "name": "forfeit-s2000",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2000,
+     2001,
+     2002,
+     2003,
+     2004
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2005",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2005,
+     2006,
+     2007,
+     2008,
+     2009
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2010",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2010,
+     2011,
+     2012,
+     2013,
+     2014
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2015",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2015,
+     2016,
+     2017,
+     2018,
+     2019
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2020",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2020,
+     2021,
+     2022,
+     2023,
+     2024
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2025",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2025,
+     2026,
+     2027,
+     2028,
+     2029
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2030",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2030,
+     2031,
+     2032,
+     2033,
+     2034
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2035",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2035,
+     2036,
+     2037,
+     2038,
+     2039
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2040",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2040,
+     2041,
+     2042,
+     2043,
+     2044
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2045",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2045,
+     2046,
+     2047,
+     2048,
+     2049
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2050",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2050,
+     2051,
+     2052,
+     2053,
+     2054
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2055",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2055,
+     2056,
+     2057,
+     2058,
+     2059
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2060",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2060,
+     2061,
+     2062,
+     2063,
+     2064
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2065",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2065,
+     2066,
+     2067,
+     2068,
+     2069
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2070",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2070,
+     2071,
+     2072,
+     2073,
+     2074
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2075",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2075,
+     2076,
+     2077,
+     2078,
+     2079
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2080",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2080,
+     2081,
+     2082,
+     2083,
+     2084
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2085",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2085,
+     2086,
+     2087,
+     2088,
+     2089
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2090",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2090,
+     2091,
+     2092,
+     2093,
+     2094
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  },
+  {
+   "name": "forfeit-s2095",
+   "runner": "run.mjs",
+   "config": {
+    "cohort": "survey",
+    "seeds": [
+     2095,
+     2096,
+     2097,
+     2098,
+     2099
+    ],
+    "regions": [
+     46,
+     72
+    ],
+    "policies": [
+     "standard-v1",
+     "hard-c1",
+     "hard-c2x",
+     "hard-c3"
+    ],
+    "ties": [
+     "reroll",
+     "defender"
+    ],
+    "failedAttack": [
+     "off",
+     "forfeit"
+    ],
+    "repeat": false
+   }
+  }
+ ]
 }
