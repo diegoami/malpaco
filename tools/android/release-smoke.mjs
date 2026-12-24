@@ -30,12 +30,15 @@ async function find(pattern,what){
   const node=nodes.find(n=>n.visible&&pattern.test(n.label));
   if(node)return node;
   // The first dumps can precede the page. Only then look further down, and back up again.
-  if(attempt>=5){const [from,to]=attempt%6<3?['1500','900']:['900','1500'];adb('shell','input','swipe','500',from,'500',to,'300');}
+  if(attempt>=5&&tree.includes(`package="${APPLICATION_ID}"`)){const [from,to]=attempt%6<3?['1500','900']:['900','1500'];adb('shell','input','swipe','500',from,'500',to,'300');}
   await sleep(2000);
  }
  // Actions artifacts are not readable everywhere; the log carries what was on screen.
  console.error('On screen:',JSON.stringify(nodes.map(n=>n.label).filter(Boolean)));
- console.error(adb('logcat','-d').split('\n').filter(l=>/chromium|Console|Tauri|RustStdoutStderr|AndroidRuntime|malpaco/i.test(l)).slice(-60).join('\n'));
+ const attempt=(...args)=>{try{return adb(...args).trim();}catch{return '(none)';}};
+ console.error('Process:',attempt('shell','pidof',APPLICATION_ID));
+ console.error(attempt('shell','dumpsys','activity','activities').split('\n').filter(l=>/ResumedActivity|malpaco/.test(l)).slice(0,10).join('\n'));
+ console.error(adb('logcat','-d').split('\n').filter(l=>/malpaco|chromium|Tauri|RustStd|F DEBUG|linker|UnsatisfiedLink|ClassNotFound|NoSuchMethod| E AndroidRuntime/i.test(l)).slice(-80).join('\n'));
  throw Error(`Not on screen: ${what}`);
 }
 async function screenshot(name){await writeFile(join(evidence,name),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:64*1024*1024}));}
@@ -43,7 +46,7 @@ const launch=()=>adb('shell','am','start','-W','-n',`${APPLICATION_ID}/.MainActi
 try{
  adb('install','-r',apk);
  adb('logcat','-c');
- launch();
+ console.log(launch());
  const start=await find(/Start game/,'the Start game button');
  await screenshot('launcher.png');
  const pid=adb('shell','pidof',APPLICATION_ID).trim();
