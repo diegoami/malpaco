@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync,spawnSync} from 'node:child_process';
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
 import {mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -63,7 +64,11 @@ test('the assembled pre-release has the published names and sums, and no x86_64 
  assert.deepEqual(files,['INSTALL-0.7.0.txt','README-WINDOWS-0.7.0.txt','malpaco-0.7.0-android-arm64.apk','malpaco-0.7.0-android-arm64.apk.sha256',
   'malpaco-0.7.0-playable.tar.gz','malpaco-0.7.0-playable.tar.gz.sha256','malpaco-0.7.0-windows-x64-portable.exe',
   'malpaco-0.7.0-windows-x64-setup.exe','malpaco-0.7.0-windows-x64.sha256']);
- const checked=execFileSync('sha256sum',['-c',...files.filter(n=>n.endsWith('.sha256'))],{cwd:join(dir,'out'),encoding:'utf8'});
- assert.equal(checked.match(/: OK/g).length,4);
+ let checked=0;
+ for(const sums of files.filter(n=>n.endsWith('.sha256')))for(const line of (await readFile(join(dir,'out',sums),'utf8')).trim().split('\n')){
+  const [hash,name]=line.split('  ');
+  assert.equal(hash,createHash('sha256').update(await readFile(join(dir,'out',name))).digest('hex'),name);checked++;
+ }
+ assert.equal(checked,4);
  assert.match(await readFile(join(dir,'out/INSTALL-0.7.0.txt'),'utf8'),/Saves are NOT yet protected/);
 });
