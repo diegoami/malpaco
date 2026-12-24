@@ -1,8 +1,8 @@
 # Android prototype
 
-T106 (#274), 0.3 parent #271, owner decisions #272. The owner selected Android
+T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282, below). The owner selected Android
 only and approved Tauri 2. This prototype wraps the existing released frontend;
-production durability, signing, update acceptance and store delivery follow it.
+production durability, update acceptance and store delivery follow it.
 
 ## Build
 
@@ -40,6 +40,50 @@ network connection. The debug application ID is `io.github.diegoami.malpaco.debu
 this prototype has no privileged native commands. The island launcher icon is
 original SVG artwork in `src-tauri/icons/source.svg`, rasterized with Tauri's icon
 tool; it is provisional and still subject to the owner's visual judgment.
+
+## Signed release and pre-release (T197)
+
+`.github/workflows/prerelease.yml` builds, on a pushed tag `v<version>-rc.<n>`, a GitHub
+**pre-release** with the signed arm64 APK, the Windows setup and portable executables, the web
+archive, their `.sha256` files, `README-WINDOWS-<version>.txt` and `INSTALL-<version>.txt`.
+The repository is public, so the pre-release is public. Only the owner pushes the tag, and this
+does not authorize publishing a final release (T193).
+
+`<version>` must equal `version` in `package.json` of the tagged commit, and `<n>` is 1-98;
+anything else fails in the first job. From a clean clone, with the commit to publish pushed:
+
+```sh
+git fetch origin
+git checkout origin/release/0.7.0          # or the commit to publish
+node -p "require('./package.json').version" # 0.7.0 is needed for the tag below
+git tag v0.7.0-rc.1
+git push origin v0.7.0-rc.1
+```
+
+The next candidate of the same version is `v0.7.0-rc.2`. The assets appear under
+`https://github.com/diegoami/malpaco/releases/tag/v0.7.0-rc.1` when the `release` job is green.
+On the phone, open that page, download `malpaco-0.7.0-android-arm64.apk` and open it.
+
+**Dry run (publishes nothing).** Change the number in `.github/prerelease/dry-run.json` on a
+`claude/**` or `task/**` branch and push. The same jobs build, sign and start-check the files;
+the `release` job is skipped because the ref is not a tag. The files are the run's
+`prerelease-files` artifact (14 days).
+
+**Signing.** The repository secrets are `ANDROID_KEYSTORE_BASE64` (a PKCS12 keystore, base64)
+and `ANDROID_KEYSTORE_PASSWORD` (store and key password), key alias `malpaco`. The owner keeps
+the keystore and a backup outside Git: without it no later build installs over an earlier one.
+Only the `sign` job sees the secrets, on a fresh runner that installs no dependencies. The APKs
+are built unsigned first, then aligned, signed and verified (`tools/android/sign-release.mjs`).
+There is no pull-request trigger and no fallback key: a missing secret fails the job by name.
+
+**Version.** The version name is the package version. The version code `[designed]` is
+`major*1000000 + minor*10000 + patch*100 + rc` (`tools/android/release.mjs`), with rc 0 for a
+dry run, so it rises with every version and candidate.
+
+**What the start check proves.** The `emulator` job installs the x86_64 APK from the same
+R8-optimized build and key on an Android 14 emulator, starts a game, presses Home and returns to
+the Resume control. The published arm64 APK is not run by CI: its native library has to be
+judged on a real device.
 
 ## Device validation
 
