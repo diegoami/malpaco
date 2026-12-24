@@ -6,6 +6,10 @@ import { referenceMap } from '../../src/core/reference-map';
 import { deserializeVersionedMatch,serializeVersionedMatch,REFERENCE_MATCH_IDENTITY } from '../../src/core/match-save';
 import { RECORDED, board, c, combat } from './recorded-attack-views';
 import { avoidForfeit } from '../../src/core/computer-levels';
+import { planTurn } from '../../src/core/computer-lookahead';
+import { planOffensive } from '../../src/core/computer-offensive';
+import { planOffensiveLarge } from '../../src/core/computer-campaign-large';
+import { createArenaStart, scheduleArena } from '../../tools/arena/model';
 import { forfeitIslandRules } from '../../src/core/combat-presets';
 import { islandRules } from '../../src/core/state';
 import * as core from '../../src/core';
@@ -13,6 +17,7 @@ import { defaultOptions } from '../../src/core/options';
 import corpus from '../../fixtures/arena/standard-060.json';
 import { smallSea } from './helpers';
 import type {ComputerStrategicView} from '../../src/core/computer-view';
+import type { Action } from '../../src/core/types';
 
 const LEVELS = ["Standard", "Hard", "Harder", "Normal"] as const;
 const STANDARD_LEVELS = ["Standard", "Harder", "Normal"] as const;
@@ -185,11 +190,16 @@ describe("computers under the forfeit rule (T191)", () => {
     expect(attacked).toBeGreaterThan(0);
   });
 
-  it("rule on: after rejecting a two-army attack the level is asked again and plays the safe one", () => {
-    // Standard's first choice here is the two-army attack x>y; only the second call can name z>w.
-    const v = () => board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]);
-    expect(from(decideTacticalAction(ruleOn(v())))).toBe("x");
-    expect(decideLevelAction("Standard" as never, ruleOn(v()), 1)).toMatchObject({ kind: "attack", from: "z", to: "w" });
+  it("rule on: the chooser is offered only attacks from three armies, and one it names anyway ends the turn", () => {
+    // T196: from the first call. A chooser that takes the first pair offered is given z>w, not the two-army x>y.
+    const v = ruleOn(board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]));
+    const first = (view: ComputerStrategicView) => view.attackPairs[0] ?? { kind: "endTurn" as const };
+    expect(from(first(v))).toBe("x");
+    const offered: string[][] = [];
+    expect(avoidForfeit(v, (view) => { offered.push(view.attackPairs.map((a) => `${a.from}>${a.to}`)); return first(view); })).toEqual({ kind: "attack", from: "z", to: "w" });
+    expect(offered).toEqual([["z>w"]]); // one call, safe pairs only: not asked first with x>y and then again
+    expect(avoidForfeit(v, () => ({ kind: "attack", from: "x", to: "y" }))).toEqual({ kind: "endTurn" });
+    expect(decideLevelAction("Standard" as never, v, 1)).toEqual({ kind: "attack", from: "z", to: "w" });
   });
 
   it("rule on: three armies are not blocked: the level's own decision on the same view, and the rule is read from the view alone", () => {
@@ -213,6 +223,52 @@ describe("computers under the forfeit rule (T191)", () => {
       }
     }
     expect(checked).toBeGreaterThan(30);
+  });
+
+  // T196 (#529): the position the PR #528 review found. Seed 2000, 46 regions, reroll ties, rule on:
+  // the arena's first survey case after these fifteen commands, the third Hard candidate to move.
+  const RECORDED_529: readonly Action[] = [
+    { kind: "skipCards" }, { kind: "reinforce", province: "province_2", amount: 3 }, { kind: "endReinforcement" },
+    { kind: "attack", from: "province_2", to: "province_23" }, { kind: "attack", from: "province_15", to: "province_43" }, { kind: "captureMove" },
+    { kind: "attack", from: "province_19", to: "province_22" }, { kind: "attack", from: "province_2", to: "province_23" },
+    { kind: "attack", from: "province_39", to: "province_36" }, { kind: "captureMove" }, { kind: "attack", from: "province_13", to: "province_14" },
+    { kind: "endTurn" }, { kind: "skipCards" }, { kind: "reinforce", province: "province_18", amount: 3 }, { kind: "endReinforcement" },
+  ];
+
+  it("T196: on the recorded position hard-c3 attacks under the rule, from three armies or more", () => {
+    const [first] = scheduleArena({ cohort: "survey", seeds: [2000], regions: [46], policies: ["standard-v1", "hard-c1", "hard-c2x", "hard-c3"], ties: ["reroll"], failedAttack: ["forfeit"] });
+    const start = createArenaStart(first!);
+    if (!start.ok) throw Error(start.errors.join());
+    let s = start.state;
+    for (const a of RECORDED_529) { const r = apply(s, a); if (!r.ok) throw Error(r.error); s = r.state; }
+    const view = computerView(s);
+    expect(view.strategy.combat.failurePenalty).toBe("forfeit");
+    expect(hardCandidateOf(s.currentPlayer)).toBe("hard-c3");
+    expect(view.attackPairs).toContainEqual({ kind: "attack", from: "province_18", to: "province_23" });
+    const chosen = decideLevelAction("Hard", view, s.currentPlayer)!;
+    expect(chosen.kind).toBe("attack");
+    expect(view.countries.find((x) => x.id === from(chosen))!.armies).toBeGreaterThanOrEqual(3);
+  });
+
+  it("T196: hard-c3's whole-turn plan never names a two-army attack under the rule, so the seat keeps the safe one", () => {
+    // Without the three-army minimum the plan's first attack is x>y from two armies; the guard then
+    // drops it, asks again, gets it again (the plan reads the board, not the offered pairs) and ends the turn.
+    const v = () => board([c("x", "me", 2, ["y"]), c("y", "other", 1, ["x"]), c("z", "me", 4, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]);
+    const off = planTurn(ruleOn(v(), false)), on = planTurn(ruleOn(v()));
+    expect(off.ranked.map((r) => r.attack.from)).toContain("x");
+    expect(on.ranked.map((r) => r.attack.from)).toEqual(["z"]);
+    expect(on.ranked.flatMap((r) => r.plan).map((a) => a.from)).not.toContain("x");
+    expect(decideLevelAction("Hard", ruleOn(v()), 3)).toEqual({ kind: "attack", from: "z", to: "w" });
+  });
+
+  it("T196: under the rule two-army pairs do not crowd a planner's shortlist into ending the turn", () => {
+    // Seven two-armies-on-one pairs sort first: unfiltered they fill the six-pair shortlist with campaigns
+    // that cannot be made, and a single-battle planner ends the turn with nine armies facing three.
+    const cs = [0, 1, 2, 3, 4, 5, 6].flatMap((i) => [c(`x${i}`, "me", 2, [`y${i}`]), c(`y${i}`, "other", 1, [`x${i}`])]);
+    const v = ruleOn(board([...cs, c("z", "me", 9, ["w"]), c("w", "other", 3, ["z"]), c("q", "L", 3, [])]));
+    for (const plan of [planOffensive, planOffensiveLarge])
+      expect(avoidForfeit(v, (view) => plan(view).action), plan.name).toEqual({ kind: "attack", from: "z", to: "w" });
+    for (const [level, seat] of PLAYERS) expect(decideLevelAction(level as never, v, seat), `${level}/${seat}`).toEqual({ kind: "attack", from: "z", to: "w" });
   });
 
   it("rule off leaves the decision exactly the plan's, on every recorded view", () => {

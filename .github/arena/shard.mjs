@@ -58,11 +58,14 @@ if(command==='plan'){
   const med=v=>{const t=[...v].sort((x,y)=>x-y),n=t.length;return n?(n%2?t[(n-1)/2]:(t[n/2-1]+t[n/2])/2):null;};
   const cells={};
   for(const r of rows){
-   const x=cells[`${r.case.failedAttack??'off'}/${r.case.regions}/${r.case.ties}`]??={g:0,seats:0,pen:0,cut:[],a:[],r:[]};
+   const x=cells[`${r.case.failedAttack??'off'}/${r.case.regions}/${r.case.ties}`]??={g:0,seats:0,pen:0,cut:[],a:[],r:[],w:{}};
    x.g++;x.seats+=r.case.policies.length;x.pen+=r.penalties??0;x.a.push(r.actions);x.r.push(r.roundAtStop??0);
+   if(r.status==='finished'&&r.replayVerified===true&&r.winnerPolicy)x.w[r.winnerPolicy]=(x.w[r.winnerPolicy]??0)+1;
    if(r.status!=='finished')x.cut.push(`${r.case.seed}:${r.case.policies.join('+')}@${r.case.firstOffset}:${r.status}:r${r.roundAtStop}`);
   }
-  const cellText=Object.entries(cells).sort().map(([k,x])=>`${k} g${x.g} seats${x.seats} pen${x.pen} cut${x.cut.length} medA${med(x.a)} medR${med(x.r)} cutIds[${x.cut.join(',')}]`).join(' | ');
-  console.log(`${shard.name}: ${rows.length} games, ${rows.filter(r=>r.status==='finished').length} finished, wins ${JSON.stringify(wins)}, records ${records}, seeds ${JSON.stringify(seeds)} :: ${cellText}`);
+  // T196: the rule-off games' records alone, to compare with an earlier survey's.
+  const offRecords=createHash('sha256').update(rows.filter(r=>!r.case.failedAttack).map(r=>`${r.case.id} ${r.status} ${r.winnerPolicy} ${r.historyHash}`).sort().join('\n')).digest('hex');
+  const cellText=Object.entries(cells).sort().map(([k,x])=>`${k} g${x.g} seats${x.seats} pen${x.pen} cut${x.cut.length} wins${JSON.stringify(x.w)} medA${med(x.a)} medR${med(x.r)} cutIds[${x.cut.join(',')}]`).join(' | ');
+  console.log(`${shard.name}: ${rows.length} games, ${rows.filter(r=>r.status==='finished').length} finished, wins ${JSON.stringify(wins)}, records ${records}, offRecords ${offRecords}, seeds ${JSON.stringify(seeds)} :: ${cellText}`);
  }
 }else throw Error('Usage: node .github/arena/shard.mjs plan | run NAME | digest NAME');

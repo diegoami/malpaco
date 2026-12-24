@@ -3,7 +3,7 @@ import type {ComputerCountry,ComputerStrategicView} from './computer-view';
 import {createArmyEvaluator} from './computer-army-evaluation';
 import {planMovement} from './computer-positioning';
 import {reserveTransfer} from './computer-movement';
-import {estimateAttackCampaign,CAMPAIGN_MAX_CELLS,CAMPAIGN_SCALE} from './computer-campaign';
+import {campaignMinimum,estimateAttackCampaign,CAMPAIGN_MAX_CELLS,CAMPAIGN_SCALE} from './computer-campaign';
 import {OFFENSIVE_PARAMETERS} from './computer-offensive';
 
 /** [designed] T187: a bounded look at the whole turn (computer.md "Difficulty levels": Hard
@@ -87,7 +87,8 @@ export function planTurn(view:ComputerStrategicView,parameters:LookaheadParamete
  const stronger=(pairs:readonly Attack[],byId:Map<string,ComputerCountry>)=>pairs.filter(a=>(byId.get(a.from)?.armies??0)>(byId.get(a.to)?.armies??0));
  const won=(cs:Countries)=>{const count=cs.filter(c=>c.owner===player).length;return count===cs.length||view.strategy.dominationTarget!==null&&count>=view.strategy.dominationTarget;};
  if(won(view.countries))return result('candidate',{kind:'endTurn'});
- const minArmies=view.strategy.combat.minArmiesToAttack;
+ // T196: the plan reads boards, not view.attackPairs, so the forfeit minimum must apply here.
+ const minArmies=campaignMinimum(view.strategy.combat);
  const index=(cs:Countries)=>new Map(cs.map(c=>[c.id,c]));
  const pairsOf=(cs:Countries):Attack[]=>{const m=index(cs);return cs.filter(c=>c.owner===player&&c.armies>=minArmies)
   .flatMap(from=>from.neighbours.flatMap(to=>{const t=m.get(to);return t&&t.owner!==player?[{kind:'attack' as const,from:from.id,to}]:[];}));};
