@@ -1,0 +1,215 @@
+name: prerelease
+
+# A tag v<package version>-rc.<n> builds, signs and publishes a GitHub pre-release.
+# A push to a work branch that changes the marker file is a dry run: everything is built and
+# signed, nothing is released. There is deliberately no pull_request trigger.
+on:
+  push:
+    tags: ['v*-rc.*']
+    branches: ['claude/**', 'task/**']
+    paths: ['.github/prerelease/dry-run.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: prerelease-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      version_code: ${{ steps.version.outputs.version_code }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: version
+        run: node tools/android/release-version.mjs
+
+  # Builds the unsigned APKs and the web archive. No secret is available to this job.
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      JAVA_HOME: ${{ github.workspace }}/artifacts/android-toolchain/jdk/jdk-21.0.13+9
+      ANDROID_HOME: ${{ github.workspace }}/artifacts/android-toolchain/sdk
+      NDK_HOME: ${{ github.workspace }}/artifacts/android-toolchain/sdk/ndk/29.0.14206865
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - name: Install pinned Android toolchain
+        run: python3 tools/android/setup-linux.py
+      - name: Build unsigned release APKs
+        run: npm run android:build:release
+        env:
+          MALPACO_VERSION_CODE: ${{ needs.version.outputs.version_code }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: prerelease-unsigned
+          path: artifacts/android-release/unsigned/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: prerelease-web
+          path: release/malpaco-playable.tar.gz
+          if-no-files-found: error
+          retention-days: 14
+
+  # The only job that sees the signing secrets: a fresh runner, no dependency install, and the
+  # secrets only in the environment of the signing step.
+  sign:
+    needs: [version, build]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prerelease-unsigned
+          path: artifacts/android-release/unsigned
+      - name: Sign and verify
+        run: node tools/android/sign-release.mjs artifacts/android-release/unsigned artifacts/android-release/signed
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          MALPACO_VERSION: ${{ needs.version.outputs.version }}
+          MALPACO_VERSION_CODE: ${{ needs.version.outputs.version_code }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: prerelease-signed
+          path: artifacts/android-release/signed/
+          if-no-files-found: error
+          retention-days: 14
+
+  emulator:
+    needs: sign
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      IMAGE: system-images;android-34;google_apis;x86_64
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prerelease-signed
+          path: artifacts/android-release/signed
+      - name: Boot an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin"
+          yes | "$manager/sdkmanager" --licenses > /dev/null || true
+          "$manager/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+          echo no | "$manager/avdmanager" create avd -n smoke -k "$IMAGE" -d pixel_6
+          nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -feature -Vulkan > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          "$ANDROID_HOME/platform-tools/adb" wait-for-device
+          timeout 600 sh -c 'until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+      - name: Start the signed release APK
+        run: node tools/android/release-smoke.mjs artifacts/android-release/signed/x86_64.apk
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: prerelease-emulator
+          path: artifacts/android-release/smoke/
+          if-no-files-found: warn
+          retention-days: 14
+
+  windows:
+    needs: version
+    runs-on: windows-2022
+    timeout-minutes: 45
+    env:
+      RUSTUP_TOOLCHAIN: 1.90.0
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - run: rustup toolchain install 1.90.0 --profile minimal
+      - run: npm ci
+      - run: npm run windows:build
+      - run: npm run windows:smoke
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: prerelease-windows
+          path: artifacts/windows/
+          if-no-files-found: warn
+          retention-days: 14
+
+  assemble:
+    needs: [version, build, sign, windows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prerelease-signed
+          path: downloads/signed
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prerelease-web
+          path: downloads/web
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prerelease-windows
+          path: downloads/windows
+      - name: Name the files, add sums and install notes
+        run: |
+          windows=$(dirname "$(find downloads/windows -name '*-windows-x64-setup.exe')")
+          node tools/android/assemble.mjs "$VERSION" downloads/signed downloads/web/malpaco-playable.tar.gz "$windows" downloads/release
+          ls -l downloads/release
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: prerelease-files
+          path: downloads/release/
+          if-no-files-found: error
+          retention-days: 14
+
+  # The only job that may write, and only for a pushed rc tag (checked again by `version`).
+  release:
+    needs: [assemble, emulator]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && contains(github.ref_name, '-rc.')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: prerelease-files
+          path: files
+      - name: Publish the pre-release
+        run: |
+          notes=$(ls files/INSTALL-*.txt)
+          gh release create "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --prerelease --latest=false --title "Malpaco $GITHUB_REF_NAME (pre-release)" --notes-file "$notes"
+        env:
+          GH_TOKEN: ${{ github.token }}
