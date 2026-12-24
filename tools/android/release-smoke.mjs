@@ -47,7 +47,7 @@ try{
  adb('install','-r',apk);
  adb('logcat','-c');
  console.log(launch());
- const start=await find(/Start game/,'the Start game button');
+ const start=await find(/start game/i,'the Start game button');
  await screenshot('launcher.png');
  const pid=adb('shell','pidof',APPLICATION_ID).trim();
  tap(start);
@@ -56,7 +56,7 @@ try{
  adb('shell','input','keyevent','KEYCODE_HOME');
  await sleep(3000);
  launch();
- await find(/\bResume( game)?\b/,'the Resume control after Home (MalpacoHost bridge)');
+ await find(/\bresume( game)?\b/i,'the Resume control after Home (MalpacoHost bridge)');
  await screenshot('resumed.png');
  if(adb('shell','pidof',APPLICATION_ID).trim()!==pid)throw Error('The app process restarted during the check');
  console.log('Release APK started, began a game and paused/resumed through MalpacoHost.');
