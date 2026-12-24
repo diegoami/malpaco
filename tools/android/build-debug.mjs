@@ -1,31 +1,16 @@
 #!/usr/bin/env node
 import {spawnSync, execFileSync} from 'node:child_process';
-import {mkdir, readFile, readdir, writeFile, cp, access} from 'node:fs/promises';
+import {mkdir, readFile, readdir, writeFile, cp} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {resolve, join, dirname} from 'node:path';
-import {fileURLToPath} from 'node:url';
-const root=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
-const local=join(root,'artifacts/android-toolchain');
+import {join} from 'node:path';
+import {root, toolchainEnv} from './toolchain.mjs';
 const args=process.argv.slice(2);
 let targets=['aarch64','x86_64'];
 if(args.length){
  if(args.length!==2||args[0]!=='--target'||!['aarch64','x86_64'].includes(args[1]))throw Error('Usage: npm run android:build:debug -- [--target aarch64|x86_64]');
  targets=[args[1]];
 }
-const env={...process.env};
-env.ANDROID_HOME??=join(local,'sdk');
-// Hosted runners may carry a different deprecated SDK root; Gradle rejects that conflict.
-delete env.ANDROID_SDK_ROOT;
-env.NDK_HOME??=join(env.ANDROID_HOME,'ndk/29.0.14206865');
-if(!env.JAVA_HOME){
- const candidates=await readdir(join(local,'jdk'));
- env.JAVA_HOME=join(local,'jdk',candidates[0]);
-}
-for(const path of [join(env.JAVA_HOME,'bin/java'),join(env.NDK_HOME,'source.properties'),join(env.ANDROID_HOME,'platforms/android-36/android.jar')]){
- try{await access(path);}catch{throw Error(`Android toolchain missing: ${path}. See docs/android.md.`);}
-}
-env.PATH=join(env.JAVA_HOME,'bin')+':'+env.PATH;
-env.GRADLE_USER_HOME??=join(local,'gradle');
+const env=await toolchainEnv();
 env.CARGO_TARGET_DIR=join(root,'artifacts/T106-cargo-target');
 const result=spawnSync(join(root,'node_modules/.bin/tauri'),['android','build','--debug','--apk','--target',...targets,'--ci'],{cwd:root,env,stdio:'inherit'});
 if(result.error)throw result.error;
