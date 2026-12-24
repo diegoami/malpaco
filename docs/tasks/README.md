@@ -327,3 +327,5 @@ requires parent preflight before `status:ready`; dependencies alone are insuffic
 - [T194](T194.md): Diagnose the Hard margins (#519), a parallel track for the rescope; after none, `hard-c3`'s row after T187.
 - [T195](T195.md): Hard candidate: search over the whole turn with the engine (#520), after T187, T194.
 - [T196](T196.md): computers attack under the forfeit rule (#529), after T191; before T193.
+- [T197](T197.md): signed Android APK and a tag-triggered pre-release (#282), after T196.
+- [T198](T198.md): durable Android saves (#286), after T197.
