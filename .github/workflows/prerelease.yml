@@ -118,12 +118,23 @@ jobs:
           manager="$ANDROID_HOME/cmdline-tools/latest/bin"
           yes | "$manager/sdkmanager" --licenses > /dev/null || true
           "$manager/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+          # avdmanager and the emulator disagree about the default AVD directory on hosted runners.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           echo no | "$manager/avdmanager" create avd -n smoke -k "$IMAGE" -d pixel_6
           nohup "$ANDROID_HOME/emulator/emulator" -avd smoke -no-window -no-audio -no-boot-anim -no-snapshot \
             -gpu swiftshader_indirect -feature -Vulkan > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator=$!
           echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-          "$ANDROID_HOME/platform-tools/adb" wait-for-device
-          timeout 600 sh -c 'until [ "$("$ANDROID_HOME/platform-tools/adb" shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 5; done'
+          adb="$ANDROID_HOME/platform-tools/adb"
+          for _ in $(seq 120); do
+            if [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then exit 0; fi
+            kill -0 "$emulator" 2>/dev/null || break
+            sleep 5
+          done
+          cat "$RUNNER_TEMP/emulator.log"
+          echo 'The emulator did not boot' >&2
+          exit 1
       - name: Start the signed release APK
         run: node tools/android/release-smoke.mjs artifacts/android-release/signed/x86_64.apk
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
