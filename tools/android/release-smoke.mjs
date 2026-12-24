@@ -24,13 +24,18 @@ function dump(){
 }
 const tap=node=>adb('shell','input','tap',String(Math.round(node.x)),String(Math.round(node.y)));
 async function find(pattern,what){
- const deadline=Date.now()+120000;
- while(Date.now()<deadline){
-  const node=dump().find(n=>n.visible&&pattern.test(n.label));
+ const deadline=Date.now()+180000;let nodes=[];
+ for(let attempt=0;Date.now()<deadline;attempt++){
+  nodes=dump();
+  const node=nodes.find(n=>n.visible&&pattern.test(n.label));
   if(node)return node;
-  adb('shell','input','swipe','500','1500','500','900','300');
+  // The first dumps can precede the page. Only then look further down, and back up again.
+  if(attempt>=5){const [from,to]=attempt%6<3?['1500','900']:['900','1500'];adb('shell','input','swipe','500',from,'500',to,'300');}
   await sleep(2000);
  }
+ // Actions artifacts are not readable everywhere; the log carries what was on screen.
+ console.error('On screen:',JSON.stringify(nodes.map(n=>n.label).filter(Boolean)));
+ console.error(adb('logcat','-d').split('\n').filter(l=>/chromium|Console|Tauri|RustStdoutStderr|AndroidRuntime|malpaco/i.test(l)).slice(-60).join('\n'));
  throw Error(`Not on screen: ${what}`);
 }
 async function screenshot(name){await writeFile(join(evidence,name),execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:64*1024*1024}));}
