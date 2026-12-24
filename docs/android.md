@@ -81,7 +81,7 @@ There is no pull-request trigger and no fallback key: a missing secret fails the
 dry run, so it rises with every version and candidate.
 
 **What the start check proves.** The `emulator` job installs the x86_64 APK from the same
-R8-optimized build and key on an Android 14 emulator, starts a game, presses Home and returns to
+R8-optimized build and key on an Android 14 (AOSP) emulator, starts a game, presses Home and returns to
 the Resume control. The published arm64 APK is not run by CI: its native library has to be
 judged on a real device.
 

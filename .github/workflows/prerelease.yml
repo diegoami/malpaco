@@ -101,7 +101,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      IMAGE: system-images;android-34;google_apis;x86_64
+      # The AOSP image: a fresh google_apis image restarts Google services, which kills apps using them.
+      IMAGE: system-images;android-34;default;x86_64
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
