@@ -25,8 +25,9 @@ Button labels support Text, Icons, or Text 2 turns, then Icons (default), counti
 your personal turns. Choose Slow/Normal/Fast/Very fast computer turns; both display
 preferences apply immediately and persist on this browser. Widget −/+ and Hide/Show
 controls preserve map zoom and keep Resume reachable. Ambiguous taps select the
-region with the most area under the contact and zoom in slightly. Choose 1–3 Normal
-opponents, starting-army range, events and map size for the next game; retained
+region with the most area under the contact and zoom in slightly. Choose 1–3 computer
+opponents and their strength (Standard or Hard), Failed attack, starting-army range, events and map
+size for the next game; retained
 games keep their original rules and replay identity.
 
 Place armies, then use ATTACK beside a selected country. Capture and friendly-move
@@ -37,13 +38,14 @@ unpaused seconds, while input choices still require an explicit decision.
 
 New game asks before giving up; Settings holds the scoreboard, and ? opens Help.
 
-## 0.6.0 candidate
+## 0.7.0 candidate
 
-0.6.0 adds two map types: **Continents** and **Pangea (Atlantis)**. Countries are bonus
-units, marked by heavy borders, and a Seed picks launcher default chooses the type. See the
-[release notes](docs/releases/0.6.0/RELEASE-NOTES.md), the [scope](docs/plans/release-0.6.md)
-and the [acceptance protocol](docs/releases/0.6.0/ACCEPTANCE.md). Preparation on
-`release/0.6.0` does not publish a new version.
+0.7.0 adds **Standard** and **Hard** computer strength (Hard is a table of three different
+computers; decisions only), the **Failed attack** setting with the original forfeit rule, and
+a launcher suggestion line after games 1, 4, 7, … until a next-game setting changes. See the
+[release notes](docs/releases/0.7.0/RELEASE-NOTES.md), the [scope](docs/plans/release-0.7.md)
+and the [acceptance protocol](docs/releases/0.7.0/ACCEPTANCE.md). The Android application is
+planned for 0.7.1. Preparation on `release/0.7.0` does not tag or publish by itself.
 
 ## Release 0.5.5
 

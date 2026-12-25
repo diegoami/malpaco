@@ -30,8 +30,8 @@ How the pieces fit:
 - **The settings prompt** is one dismissible line on the launcher, due after games 1, 4, 7…,
   until the player first changes a next-game setting (T192).
 
-*Added 2026-12-23 (owner):* 0.7.0 also ships an Android application. Its form (signing, saves,
-acceptance) is to be decided with the owner and gets its own task before T193 builds the candidate.
+*Moved 2026-12-25 (owner):* the Android application added to 0.7.0 on 2026-12-23 moves to **0.7.1**
+(the signed APK/pre-release, T197, and durable saves, T198). 0.7.0 stays web and Windows.
 
 Queue: T184 → T185 → T186 → T187 → T188 → T189; then T190 → T191 → T196 (owner, 2026-12-23, #529); T192; T193 after all.
 Next-game settings move to version 7 once, in the first of T188 or T190 to merge, carrying both
@@ -39,8 +39,8 @@ new fields; the other task only adds its control. If the computer work overruns,
 to the next release.
 
 Out of scope: an Easy level or any handicap; a level per opponent; rule changes other than the
-opt-in forfeit; scoreboard filters; new dependencies; Windows packaging changes; the held
-issues (#90, #409, #410, #432, #315).
+opt-in forfeit; scoreboard filters; new dependencies; Windows packaging changes; Android
+packaging (0.7.1); the held issues (#90, #409, #410, #432, #315).
 
 Boundaries: Standard's decisions under today's rules do not change; existing saves, fixtures and
 goldens load unchanged, including the "Normal" they contain. No released version wrote another
