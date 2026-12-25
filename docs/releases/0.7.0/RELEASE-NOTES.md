@@ -1,0 +1,10 @@
+# Malpaco 0.7.0
+
+Stronger computers, the original failed-attack rule as a setting, and a gentle suggestion line.
+
+- **Computer strength**: **Standard** (default, today's computer decision for decision) or **Hard**. Hard is a table of three different computers, not one stronger player: the first defends and strikes back at the biggest threat or the leader, the second plays every attack it can and times its cards, the third plans a whole turn before it moves. With one or two computer opponents the table uses the first one or two. One choice applies to all computers, changes decisions only (never armies, cards or dice), applies to the next game, and a kept game keeps its strength. **Harder** is not in 0.7.0: nothing measured separated above Hard.
+- **Failed attack** beside Combat rules: **Attacker keeps its country** (default) or **Attacker loses it (original)**. Under the original rule, an attack worn down to one army while the defender stands loses that country to the defender, ends the turn at once without a friendly transfer, and earns no card that turn. It holds for every seat, with either tie rule, and each combination has its own rules identity. The turn widget shows the odds; a banner names a forfeit; Help reports the running rule. Computers under the rule never attack from two armies.
+- **Suggestion line** on the launcher: while every next-game setting is still at its default, one dismissible line after your 1st, 4th, 7th, ... finished game suggests trying Computer strength, Failed attack, Map type, Map size or Combat rules in turn. It never blocks play, hides until the launcher is shown again when dismissed, and stays away once you change a next-game setting.
+- Existing saves and replays load unchanged, including "Normal" as Standard; no released version wrote another level. Archipelago, Continents and Pangea maps, rules and identities stay as in 0.6.0.
+
+The Android application (signed APK and durable saves) moved to 0.7.1. Publication requires the milestone review and explicit owner approval; see the [acceptance protocol](ACCEPTANCE.md).
