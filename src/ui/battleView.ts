@@ -48,7 +48,7 @@ export class BattleView {
       iconButton("cancel-battle-button", "Cancel", "Cancel", "close", view.running || !from || !!pending, () => this.onCancel()),
     );
     const last = view.lastOutcome;
-    const resultText = last ? last.captured ? "Target captured" : last.attackerLosses > 0 ? "Defender wins · source loses 1" : "Attacker wins · target loses 1" : "Ready";
+    const resultText = last ? last.captured ? "Target captured" : last.penalty ? "Attack failed · source country lost" : last.attackerLosses > 0 ? "Defender wins · source loses 1" : "Attacker wins · target loses 1" : "Ready";
     const status = this.controller.playbackPaused ? "Game paused. Resume to continue this battle." : view.message || (pending ? "Confirm the army transfer below." : canExchange ? "Fight rolls one exchange." : "Choose your country, then click an enemy to attack. Shift-click or Shift-Enter selects only.");
     const result = h("div", { class: "battle-feedback visually-hidden", "aria-live": "polite", "aria-atomic": "true" },
       h("strong", { class: `battle-result${last?.captured ? " captured" : ""}` }, resultText),

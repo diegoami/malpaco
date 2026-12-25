@@ -21,12 +21,12 @@ async function opened(p:Page,path='/'){await visitGame(p,path);await expect(p.lo
 async function freshSeed(browser:Browser){const context=await browser.newContext();const p=await context.newPage();await opened(p);const seed=await seedShown(p);await context.close();return seed;}
 test.beforeEach(({},info)=>{test.skip(info.project.name!=='1280x800','one size: the flow, not the layout');});
 
-test('Start opens 46 countries, one human and three Normal computers, with no file controls',async({page})=>{
+test('Start opens 46 countries, one human and three Standard computers, with no file controls',async({page})=>{
  const seen=errors(page);await opened(page);
  await expect(page.locator('#geographic-setup, .setup-card form, #geographic-seed')).toHaveCount(0);
  const kept=deserializeVersionedMatch((await record(page))!);
  expect(kept.options.seats.map(s=>s.kind)).toEqual(['human','computer','computer','computer']);
- expect(kept.options.computerStrengths).toEqual(['Normal','Normal','Normal']);
+ expect(kept.options.computerStrengths).toEqual(['Standard','Standard','Standard']);
  // T180: Seed picks is the default; an Archipelago game keeps T94's names by seed, Continents and Pangea are lore-named.
  expect(kept.options.mapType??'archipelago').toBe(resolveMapType('seed',kept.options.seed));
  expect([kept.options.dominationWin,kept.options.roundLimit,kept.options.names]).toEqual([true,null,kept.options.mapType===undefined?'seed':undefined]);

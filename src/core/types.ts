@@ -1,6 +1,7 @@
 import type {EventFrequency} from './options';
 import type {ReinforcementDivisor} from './options';
 import type { CardState } from './cards';
+import type { Difficulty } from './seats';
 // Plain data types for the rules core. Everything here is JSON-serialisable
 // except the map, which is shared and never mutated once loaded.
 
@@ -73,8 +74,9 @@ export interface Player {
   readonly name: string;
   /** "human" or "computer" (C-PLY-02, decision 3). Defaults to "human" when absent. */
   readonly kind?: "human" | "computer";
-  /** A computer seat's difficulty (computer.md A1, A2, A3). Humans ignore it. */
-  readonly difficulty?: "Easy" | "Normal" | "Hard";
+  /** A computer seat's strength level (computer.md A1–A3; T184). Humans ignore it. The union
+   * lives in seats.ts (`Difficulty`) so options and players cannot drift apart (R4). */
+  readonly difficulty?: Difficulty;
   eliminated: boolean;
 }
 
@@ -92,7 +94,8 @@ export interface CombatRules {
   readonly attackerDice: DiceRule;
   readonly defenderDice: DiceRule;
   readonly ties: "defender" | "attacker" | "reroll";
-  readonly failurePenalty: "loseProvince" | "endPhase" | "none";
+  /** `forfeit` (T190) also ends the turn and earns no card; the legacy `loseProvince` only ends the attacks. */
+  readonly failurePenalty: "loseProvince" | "endPhase" | "none" | "forfeit";
   readonly capture: "diceCount" | "all" | "one" | "choice";
 }
 

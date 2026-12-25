@@ -7,7 +7,7 @@ this is a narrow exception to rule 6, not a change to general artifact retention
 ## Sources and outputs
 
 - `docs/play.md`: complete player instructions, captions and screenshot references.
-- `src/ui/help.ts`: short in-game instructions and the current match's objective/tie rule.
+- `src/ui/help.ts`: short in-game instructions and the current match's objective, tie rule and failed-attack rule.
 - `docs/manual-images/`: eight curated PNGs and their capture provenance.
 - `tests/e2e/player-manual.spec.ts`: real UI states and Help/manual navigation checks.
 - `tools/manual/render.mjs`: renders the same Markdown into `/manual/index.html` in development and builds. No separate hand-edited HTML copy.
@@ -29,7 +29,7 @@ The provenance records the capture command, Playwright version, source commit an
 
 | Image | State / interaction |
 | --- | --- |
-| launcher.png | Fresh launcher, Start first with adaptive columns, display mode/computer speed and six next-game settings. |
+| launcher.png | Fresh launcher, Start first with adaptive columns, display mode/computer speed and eight next-game settings (Computer strength and Failed attack included). |
 | map.png | Real human attack turn with widget view controls, before source/target selection. |
 | attack.png | Legal adjacent pair selected without committing an exchange. |
 | phone.png | The same selection at 390×844, compact Text-mode Attack and Move labels. |

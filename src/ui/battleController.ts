@@ -228,17 +228,19 @@ export class BattleController {
     const outcome = result.outcome;
     this.watchExchanges += 1;
     const captured = result.state.pendingCapture !== undefined;
+    // T190: a forfeit has passed the turn on, so the pair is no longer this seat's selection.
+    const forfeited = outcome.penalty && before.rules.combat.failurePenalty === "forfeit";
     const exhausted = armyCount(result.state, from) < result.state.rules.combat.minArmiesToAttack;
     const threshold = armyCount(result.state, from) <= this.current.effectiveThreshold;
     const running = continuous && !captured && !exhausted && !threshold && result.state.phase === "attack";
     // Queue only after this outcome exists. A stop invalidates even a callback
     // already removed from the scheduler's queue (covered by the stale-callback test).
     if (running) this.schedule();
-    this.publish({ state: result.state, lastOutcome: outcome, rolls, running, paused: false,
+    this.publish({ state: result.state, lastOutcome: outcome, rolls, running, paused: false, ...(forfeited ? { from: null, to: null, effectiveThreshold: 1 } : {}),
       ties: this.current.ties + rolls.reduce((n, roll) => n + roll.results.filter(r => r === "tie").length, 0),
       attackerWins: this.current.attackerWins + outcome.defenderLosses,
       defenderWins: this.current.defenderWins + outcome.attackerLosses,
-      message: captured ? "Captured. Choose how many armies move in." : exhausted ? "Stopped: only one army remains at the source." : continuous && threshold ? `Stopped at ${this.current.effectiveThreshold} armies.` : running ? "Fighting on. Stop before the next exchange at any time." : "One exchange complete.",
+      message: forfeited ? "The attack failed. The source country is lost and the turn ends." : captured ? "Captured. Choose how many armies move in." : exhausted ? "Stopped: only one army remains at the source." : continuous && threshold ? `Stopped at ${this.current.effectiveThreshold} armies.` : running ? "Fighting on. Stop before the next exchange at any time." : "One exchange complete.",
     });
   }
 
@@ -302,9 +304,10 @@ export class BattleController {
     if (!result.ok) return false;
     this.cancel(); this.beforeMove = null;
     const rolls = action.kind === "attack" ? exchangeRolls(before, action.from, action.to) : [];
+    const pair = action.kind === "attack" && !(result.outcome?.penalty && before.rules.combat.failurePenalty === "forfeit") ? action : null;
     this.publish({ mode: "battle", state: result.state, running: false, paused: false,
-      from: result.state.pendingCapture?.from ?? (action.kind === "attack" ? action.from : null),
-      to: result.state.pendingCapture?.to ?? (action.kind === "attack" ? action.to : null),
+      from: result.state.pendingCapture?.from ?? pair?.from ?? null,
+      to: result.state.pendingCapture?.to ?? pair?.to ?? null,
       lastOutcome: result.outcome ?? null, rolls, ties: rolls.reduce((n,r)=>n+r.results.filter(v=>v==="tie").length,0),
       attackerWins: result.outcome?.defenderLosses ?? 0, defenderWins: result.outcome?.attackerLosses ?? 0,
       effectiveThreshold: 1, message: action.kind === "attack" ? "Computer exchange complete." : "",

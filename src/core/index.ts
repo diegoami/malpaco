@@ -67,7 +67,20 @@ export {
 export { MATCH_SAVE_VERSION, deserializeMatch, serializeMatch, REFERENCE_MATCH_IDENTITY, GEOGRAPHIC_MATCH_IDENTITY, deserializeVersionedMatch, serializeVersionedMatch } from "./match-save";
 export type { MatchIdentity, LoadedVersionedMatch } from "./match-save";
 
-export { computerAction } from "./computer";
+export { computerAction, decideLevelAction, hardCandidateOf, HARD_TABLE } from "./computer-levels";
+export { decideHardAction, planHardAction, HARD_PARAMETERS, LEADER_ATTACK_ODDS } from "./computer-hard";
+export type { HardDecision, HardLevel } from "./computer-hard";
+export { planCards, raidTargetFor, plannedFirstAttack, raidPlan, surgeNeeded, shieldChance, CARD_PARAMETERS, SURGE_INCOME, SURGE_HAND, RAID_MIN_STACK, ATTACK_THRESHOLD, RAID_MIN_UNSHIELDED } from "./computer-cards-plan";
+export type { CardPlanReason, RaidPlan } from "./computer-cards-plan";
+export { planOffensiveLarge, LARGE_OFFENSIVE_PARAMETERS } from "./computer-campaign-large";
+export type { LargeOffensiveDecision } from "./computer-campaign-large";
+export { planTurn, LOOKAHEAD_PARAMETERS } from "./computer-lookahead";
+export type { TurnLookahead } from "./computer-lookahead";
+export { planSearchTurn, replyCost, SEARCH_PARAMETERS } from "./computer-search";
+export { findLeader, leaderThresholds, LEADER_COUNTRIES, LEADER_ADJUSTED, LEADER_RATIO } from "./computer-leader";
+export { findThreats, THREAT_TOLERANCE, THREAT_ATTACK_ODDS } from "./computer-threat";
+export type { LeaderSeat } from "./computer-leader";
+export type { Threat } from "./computer-threat";
 
 export { createReferenceGame } from "./reference-game";
 
@@ -105,7 +118,7 @@ export {estimateAttackCampaign,CAMPAIGN_SCALE,CAMPAIGN_MAX_CELLS} from './comput
 export type {AttackCampaign,CampaignTerminal} from './computer-campaign';
 export {planOffensive,OFFENSIVE_PARAMETERS} from './computer-offensive';
 export type {OffensiveDecision} from './computer-offensive';
-export {defenderIslandRules,defenderMatchIdentity,GEOGRAPHIC_DEFENDER_MATCH_IDENTITY,GEOGRAPHIC_V3_DEFENDER_MATCH_IDENTITY} from './combat-presets';
+export {forfeitIslandRules,forfeitMatchIdentity,islandRulesFor,defenderIslandRules,defenderMatchIdentity,GEOGRAPHIC_DEFENDER_MATCH_IDENTITY,GEOGRAPHIC_V3_DEFENDER_MATCH_IDENTITY} from './combat-presets';
 export {DEFENDER_OPTIONS_SAVE_VERSION} from './save';
 export {decideTacticalAction} from './computer';
 

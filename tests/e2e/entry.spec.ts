@@ -54,7 +54,7 @@ test("explicit reference entry retains the playable match with one human and thr
   await withSurface(page,'settings',()=>page.getByRole("button", { name: "Save game", exact: true }).click());
   const match = deserializeVersionedMatch(readFileSync((await (await download).path())!, "utf8"));
   expect(match.options.seats.map(seat => seat.kind)).toEqual(["human", "computer", "computer", "computer"]);
-  expect(match.options.computerStrengths).toEqual(["Normal", "Normal", "Normal"]);
+  expect(match.options.computerStrengths).toEqual(["Standard", "Standard", "Standard"]);
   expect(match.state.rules.combat.capture).toBe("choice");
   await expect(page.locator("#generated-game")).toHaveCount(0);
   await expectFits(page);

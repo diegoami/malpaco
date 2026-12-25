@@ -1,6 +1,6 @@
-import {defenderIslandRules,defenderMatchIdentity} from '../core/combat-presets';
+import {defenderMatchIdentity,forfeitMatchIdentity,islandRulesFor} from '../core/combat-presets';
 import {GameLauncher} from './gameLauncher';
-import {islandRules,configurableRaidCardsRules} from '../core/state';
+import {configurableRaidCardsRules} from '../core/state';
 import {createGame,defaultOptions,raidCardsRules} from '../core';
 import type {GameOptions,GameState} from '../core';
 import {createGeographicGame,mapGeneratorFor} from '../core/geographic-game';
@@ -36,8 +36,10 @@ export function geographicSetupIdentity(options:GameOptions,manual=false,generat
  const type=resolveMapType(options.mapType,options.seed);
  if(type!=='archipelago'){
   if(!raid||options.islandRules!==1)throw Error('Continents and Pangea maps need island rules and at most one human seat.');
+  if(options.failedAttack==='forfeit')return forfeitMatchIdentity(type==='pangea'?4:5,options.combatPreset==='defender-v1'?'island-defender-forfeit':'island-forfeit');
   return options.combatPreset==='defender-v1'?(type==='pangea'?PANGEA_DEFENDER_MATCH_IDENTITY:CONTINENTS_DEFENDER_MATCH_IDENTITY):(type==='pangea'?PANGEA_EVENT_MATCH_IDENTITY:CONTINENTS_EVENT_MATCH_IDENTITY);
  }
+ if(generator===2&&raid&&options.failedAttack==='forfeit')return forfeitMatchIdentity(options.regionCount===undefined?2:3,options.combatPreset==='defender-v1'?'island-defender-forfeit':'island-forfeit');
  if(generator===2&&raid&&options.combatPreset==='defender-v1')return defenderMatchIdentity(options.regionCount===undefined?2:3);
  if(generator===2&&raid&&options.islandRules===1)return options.regionCount===undefined?GEOGRAPHIC_EVENT_MATCH_IDENTITY:GEOGRAPHIC_V3_EVENT_MATCH_IDENTITY;
  if(generator===2&&raid&&options.reinforcementDivisor!==undefined)return options.regionCount===undefined?GEOGRAPHIC_V2_CONFIGURABLE_CARD_MATCH_IDENTITY:GEOGRAPHIC_V3_CONFIGURABLE_CARD_MATCH_IDENTITY;
@@ -160,10 +162,10 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    cancel();mount(options,state,{identity,label:'Nine Isles',initialState:loaded.initialState,acceptsVersion1:true,createMap:(map,handlers)=>new ReferenceMapView(map,handlers)},true);
   }else throw Error('Unsupported board identity. Use the legacy generated game route for v1 files.');
  };
- const createMatch=(options:GameOptions)=>(dependencies.create??(o=>createGeographicGame(o,geographicSetupIdentity(o,manual).rules.id==='island-defender'?defenderIslandRules(o):geographicSetupIdentity(o,manual).rules.id==='island'?islandRules(o):geographicSetupIdentity(o,manual).rules.id==='configurable-cards'?configurableRaidCardsRules(o):geographicSetupIdentity(o,manual).rules.id==='cards'?raidCardsRules(o):undefined,{},mapGeneratorFor(resolveMapType(o.mapType,o.seed),o.regionCount===undefined?setupGenerator():3))))(options);
+ const createMatch=(options:GameOptions)=>(dependencies.create??(o=>createGeographicGame(o,geographicSetupIdentity(o,manual).rules.id.startsWith('island')?islandRulesFor(o):geographicSetupIdentity(o,manual).rules.id==='configurable-cards'?configurableRaidCardsRules(o):geographicSetupIdentity(o,manual).rules.id==='cards'?raidCardsRules(o):undefined,{},mapGeneratorFor(resolveMapType(o.mapType,o.seed),o.regionCount===undefined?setupGenerator():3))))(options);
  /**
   * T96: a refresh resumes the player's game, then a new game starts on a random seed with one
-  * human and three Normal computers, Domination on, no round limit, place names by seed.
+  * human and three Standard computers, Domination on, no round limit, place names by seed.
   * `?seed=N` fixes the seed (a hidden route for tests and bug reports); T100 keeps it per seed.
   */
  const instantStart=async(fresh=false)=>{
@@ -173,7 +175,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   const own=epoch,nextSettings=readNextGameSettings();
   for(let attempt=0;attempt<5&&!closed&&epoch===own;attempt++){
    let options=nextGameOptions(!fresh&&attempt===0&&/^\d+$/.test(params.get('seed')??'')?Number(params.get('seed'))>>>0:randomSeed(),nextSettings);
-   if(setupGenerator()===1){const {reinforcementDivisor:_legacy,islandRules:_island,combatPreset:_combat,regionCount:_size,mapType:_type,...old}=options;options=old;}
+   if(setupGenerator()===1){const {reinforcementDivisor:_legacy,islandRules:_island,combatPreset:_combat,failedAttack:_failed,regionCount:_size,mapType:_type,...old}=options;options=old;}
    const result=createMatch(options);if(!result.ok)continue;
    try{
     const prepared=await prepare(result.geography);if(!prepared?.isCurrent())return;const drawing=prepared.drawing;
@@ -248,11 +250,11 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    finally{if(epoch===own+1)status.textContent='';}
   };
   const controller=createGeographicSetupController({create:createMatch,report:result=>{alert.textContent=`This seed could not produce a valid board after ${result.attempts} attempts. Choose another seed and start again.`;},mount:dependencies.mountAccepted??((options,result)=>{void mountAccepted(options,result);})});
-  const form=h('form',{class:'card setup-card victory-setup'},h('h1',{},'New geographic game'),h('p',{},manual?'Manual play on generated islands. Computer seats are driven manually.':'Play on generated islands against three Normal computers, or choose each seat’s controller. The seed fixes geography, deal and dice. Cards are enabled with zero or one human seat. Games with two or more human seats play without cards.'),h('label',{for:input.id},'Seed'),input,h('label',{for:count.id},'Seats'),count,fields,victory,h('label',{for:theme.id},'Place names'),theme,h('button',{type:'submit',class:'primary'},'Start game'),status,alert);
+  const form=h('form',{class:'card setup-card victory-setup'},h('h1',{},'New geographic game'),h('p',{},manual?'Manual play on generated islands. Computer seats are driven manually.':'Play on generated islands against three Standard computers, or choose each seat’s controller. The seed fixes geography, deal and dice. Cards are enabled with zero or one human seat. Games with two or more human seats play without cards.'),h('label',{for:input.id},'Seed'),input,h('label',{for:count.id},'Seats'),count,fields,victory,h('label',{for:theme.id},'Place names'),theme,h('button',{type:'submit',class:'primary'},'Start game'),status,alert);
   form.onsubmit=e=>{e.preventDefault();cancel();setupFiles?.cancelPending();if(closed||!form.reportValidity())return;
    try{seed=input.value;seats=count.value;dominationWin=domination.checked;roundLimit=limit.value==='off'?null:Number(limit.value) as 20|30|40;names=theme.value as NameChoice;
     const kinds=Array.from({length:Number(seats)},(_,i)=>controllers[i]!);
-    controller.start({...defaultOptions(),seed:Number(seed),seats:kinds.map(kind=>({kind})),computerStrengths:kinds.filter(kind=>kind==='computer').map(()=>'Normal' as const),dominationWin,roundLimit,names});
+    controller.start({...defaultOptions(),seed:Number(seed),seats:kinds.map(kind=>({kind})),computerStrengths:kinds.filter(kind=>kind==='computer').map(()=>'Standard' as const),dominationWin,roundLimit,names});
    }catch(error){alert.textContent=error instanceof Error?error.message:String(error);}
   };
   setupFiles=new ReferenceMatchFiles(onLoad,undefined,undefined,REFERENCE_MATCH_IDENTITY,true,cancel,true);form.append(setupFiles.el);root.replaceChildren(form);

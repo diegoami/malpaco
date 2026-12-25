@@ -5,7 +5,7 @@ import type {GameOptions} from '../../src/core/options';
 import {activePlayer,islandRules} from '../../src/core/state';
 import {createGeographicGame} from '../../src/core/geographic-game';
 import {apply} from '../../src/core/rules';
-import {computerAction,decideComputerAction,decideTacticalAction} from '../../src/core/computer';
+import {computerAction,decideComputerAction,decideTacticalAction} from '../../src/core';
 import {computerView} from '../../src/core/computer-view';
 import {deserializeVersionedMatch,serializeVersionedMatch,GEOGRAPHIC_EVENT_MATCH_IDENTITY,GEOGRAPHIC_V3_EVENT_MATCH_IDENTITY} from '../../src/core/match-save';
 

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { readFileSync, mkdirSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
-import { computerAction } from "../../src/core/computer";
+import { computerAction } from "../../src/core";
 import { deserializeMatch, serializeMatch } from "../../src/core";
 import type { GameState } from "../../src/core";
 import { mixedOpening, mixedOptions, passive, step } from "../helpers/computer";

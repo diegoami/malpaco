@@ -19,7 +19,8 @@ import type { NameChoice } from "./flavour-names";
 // decision 9: domination win on by default; switchable off.
 // decision 10: round limit off by default; 20, 30 or 40.
 // variety.md decision V9: event frequency is Off / Rare / Normal / Often.
-// computer.md decision A2: each computer seat defaults to Normal.
+// computer.md decisions A1–A3 / owner decisions #499 (T184): each computer seat defaults to
+// Standard — today's computer, decision for decision; "Normal" is accepted as the legacy name.
 // Animation speed and sound stay in the file (a saved game restores them)
 // but the rules engine never reads them.
 
@@ -94,7 +95,7 @@ export interface GameOptions {
   readonly startingArmiesRange: StartingArmiesRange;
   /** −4..+4, applied per human seat in turn order (C-STA-03, decision 6). Ignored when no human seat is in the list. */
   readonly humanShare: number;
-  /** One entry per computer seat, in seat order (computer.md A2: default Normal). */
+  /** One entry per computer seat, in seat order (computer.md A1–A3; T184: default Standard, the legacy "Normal" still loads). */
   readonly computerStrengths: readonly Difficulty[];
   /** Off / Rare / Normal / Often (variety.md V9). */
   readonly eventFrequency: EventFrequency;
@@ -118,6 +119,8 @@ export interface GameOptions {
   readonly regionCount?:72|96;
   /** T142: explicit defender preset;absence preserves historical rerolled ties. */
   readonly combatPreset?:'defender-v1';
+  /** T190: a failed attack loses its country and ends the turn, with either tie rule; absence keeps today's rule. */
+  readonly failedAttack?:'forfeit';
   /**
    * T180: the map type. Absent means Archipelago, so every earlier save, replay and record keeps
    * its board; `seed` resolves through `resolveMapType`. Saves store the resolved type, and an
@@ -146,7 +149,7 @@ export function defaultOptions(): GameOptions {
     board: "generated",
     startingArmiesRange: "1-3",
     humanShare: 0,
-    computerStrengths: ["Normal", "Normal", "Normal"],
+    computerStrengths: ["Standard", "Standard", "Standard"],
     eventFrequency: "Normal",
     dominationWin: true,
     roundLimit: null,
@@ -203,9 +206,11 @@ function parseComputerStrengths(
   }
   for (let i = 0; i < value.length; i++) {
     const v = value[i];
-    if (v !== "Easy" && v !== "Normal" && v !== "Hard") {
+    // T184: the level names are Standard, Hard and Harder; legacy "Normal" keeps loading (every
+    // released version wrote it) and "Easy" is rejected — no released version ever wrote it.
+    if (v !== "Standard" && v !== "Hard" && v !== "Harder" && v !== "Normal") {
       throw new OptionsError(
-        `computerStrengths[${i}] must be "Easy", "Normal" or "Hard" (got ${JSON.stringify(v)})`,
+        `computerStrengths[${i}] must be "Standard", "Hard", "Harder" or the legacy "Normal" (got ${JSON.stringify(v)})`,
         `computerStrengths[${i}]`,
       );
     }
@@ -302,6 +307,7 @@ export function validateGameOptions(value: unknown): GameOptions {
   }
   const options:GameOptions = {
     ...(Object.hasOwn(obj,'combatPreset')?{combatPreset:parseCombatPreset(obj.combatPreset)}:{}),
+    ...(Object.hasOwn(obj,'failedAttack')?{failedAttack:parseFailedAttack(obj.failedAttack)}:{}),
     ...(Object.hasOwn(obj,"islandRules")?{islandRules:parseIslandRules(obj.islandRules)}:{}),
     ...(Object.hasOwn(obj,"regionCount")?{regionCount:parseRegionCount(obj.regionCount)}:{}),
     ...(Object.hasOwn(obj,"mapType")?{mapType:parseMapType(obj.mapType)}:{}),
@@ -320,9 +326,11 @@ export function validateGameOptions(value: unknown): GameOptions {
     ...(obj.reinforcementDivisor === undefined && !Object.hasOwn(obj,"reinforcementDivisor") ? {} : {reinforcementDivisor: parseReinforcementDivisor(obj.reinforcementDivisor)}),
   };
   if(options.combatPreset!==undefined&&(options.islandRules!==1||options.humanShare!==0||options.reinforcementDivisor!==undefined))throw new OptionsError('Defender combat requires explicit island rules and neutral fixed-income options.','combatPreset');
+  if(options.failedAttack!==undefined&&(options.islandRules!==1||options.humanShare!==0||options.reinforcementDivisor!==undefined))throw new OptionsError('The failed-attack rule requires explicit island rules and neutral fixed-income options.','failedAttack');
   return options;
 }
 
+function parseFailedAttack(value:unknown):'forfeit' {if(value==='forfeit')return value;throw new OptionsError('Unsupported failed-attack rule.','failedAttack');}
 function parseCombatPreset(value:unknown):'defender-v1' {if(value==='defender-v1')return value;throw new OptionsError('Unsupported combat preset.','combatPreset');}
 
 function parseNames(value: unknown): NameChoice {

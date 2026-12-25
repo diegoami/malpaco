@@ -2,7 +2,7 @@ import {visitGame} from './shell';
 // T101 (owner, 2026-10-22): computer turns are quick and quiet. While a computer plays, the only
 // controls on screen are Pause, Fast-forward and the speed choice (a corner control); the menu,
 // Fit, Focus and Countries come back on your turn or with a pause. Each computer's turn shows one
-// notice, and a round of the three Normal computers on the reference seed takes at most 12 s.
+// notice, and a round of the three Standard computers on the reference seed takes at most 12 s.
 import {expect,test} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
@@ -66,13 +66,13 @@ for(const size of SIZES)test.describe(`${size.width}×${size.height}`,()=>{
  });
 });
 
-test('a round of three Normal computers on seed 7 is visibly paced and plays the same actions',async({page})=>{
+test('a round of three Standard computers on seed 7 is visibly paced and plays the same actions',async({page})=>{
  test.setTimeout(120_000);await page.setViewportSize({width:1280,height:800});
  await visitGame(page,'/?seed=7');await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46);
  const start=Date.now();expect(await computerActive(page)).toBe('true');
  await expect(page.locator('.panel')).toHaveAttribute('data-computer-active','false',{timeout:60_000});
  const elapsed=Date.now()-start;
- mkdirSync('artifacts/T101',{recursive:true});test.info().annotations.push({type:'computer round',description:`${elapsed} ms`});console.log(`T101 computer round at Normal on seed 7: ${elapsed} ms`);
+ mkdirSync('artifacts/T101',{recursive:true});test.info().annotations.push({type:'computer round',description:`${elapsed} ms`});console.log(`T101 computer round at Standard on seed 7: ${elapsed} ms`);
  // The kept record holds the round: the engine oracle plays the same computer actions.
  const loaded=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),SEED_KEY))!);
  let state=loaded.initialState!;

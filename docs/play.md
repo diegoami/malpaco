@@ -12,6 +12,8 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 
 *Start game comes first. Portrait windows stack the launcher; landscape and desktop windows arrange it in columns where space allows. The settings fit the window where practical. Very short windows scroll the whole launcher card; taller windows scroll only the settings region if needed.*
 
+**Suggestion line.** While every next-game setting is still at its default, a line under Start game suggests one to try after your 1st, 4th, 7th, ... finished game (won, lost or given up, as the scoreboard counts them). It names Computer strength, Failed attack, Map type, Map size and Combat rules in turn, then starts over. Its **×** hides it until the launcher is next shown, including after a reload. Once any next-game setting differs from its default the line stays away; Button labels and Computer turn speed do not count. It is not shown before your first finished game, during play, on the result screen or beside a kept game until you press **New game** on the launcher.
+
 ## Settings for your next game
 
 | Setting | Choices and effect |
@@ -19,13 +21,15 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 | Button labels | Text, Icons, or Text 2 turns, then Icons (default). Automatic mode keeps text for your first two personal turns and then uses icons; resuming restores the correct phase. Your choice applies immediately and is kept across new games, reloads and screen sizes. |
 | Computer turn speed | Slow, Normal (default), Fast or Very fast. Changes presentation pacing immediately and is kept on this browser; it does not change computer decisions or difficulty. |
 | Computer opponents | 1, 2 or 3; default 3. You control one seat in normal play. |
+| Computer strength | **Standard** (default) or **Hard**, one choice for all computers. Hard is a table of three different computers, not one stronger player. In a normal game (you in the first seat) the first computer defends and strikes back at the biggest threat or the leader, the second plays every attack it can and times its cards, the third plans a whole turn before it moves. With one or two opponents the table uses the first one or two. A level changes decisions only, never armies, cards or dice. Applies to the next game; a kept game keeps its strength. |
 | Starting armies | 1–2, 1–3 or 1–4 armies per country; default 1–3. All seats use the same range, with balanced aggregate budgets apart from unavoidable integer differences. |
 | Disasters and production | Off, Rare, Normal or Often; default Normal. Off removes world events and production-centre stars. |
 | Map type | Seed picks (default), Archipelago, Continents or Pangea (Atlantis). Archipelago is islands joined by sea lanes; Continents is several landmasses of countries joined by ocean routes; Pangea is one landmass, Atlantis. Seed picks lets the game's seed choose one of the three, each equally likely, so the same seed always gives the same type. Continents and Pangea always use place names: real continents, countries and historical regions, or Atlantis's invented realms. Their maps draw heavy borders between countries (realms), and ocean routes as long dashed lines that play like sea lanes; a region you point at or choose shows its country, continent and bonus, for example "Germany (Europe) · +4 when held whole". |
 | Map size | 46, 72 or 96 regions for every map type; default 46. Larger Archipelago maps add islands and use numbered territory names. |
 | Combat rules | Defender wins ties (default), or Legacy (reroll ties). Applies to a new match. |
+| Failed attack | What an attack costs when it leaves your source on one army and the defender still stands. **Attacker keeps its country** (default): only the armies. **Attacker loses it (original)**: the defender takes that country with one army, your turn ends at once and you earn no card that turn. It holds for every seat, with either combat rule. Applies to a new match; a kept game keeps its rule. |
 
-Settings during play pauses the game. **Button labels and computer turn speed take effect immediately** and do not change match rules or actions. The other choices apply only to the next game. Return to the map to continue the current match, or choose New game to use the new setup. Help reports the running game's combat rule even when a different rule is selected for the next game. The ordinary launcher picks a new seed; seed and choices determine the initial map and deal, and the same actions reproduce its dice sequence.
+Settings during play pauses the game. **Button labels and computer turn speed take effect immediately** and do not change match rules or actions. The other choices apply only to the next game. Return to the map to continue the current match, or choose New game to use the new setup. Help reports the running game's combat rule, failed-attack rule and computer strength even when a different choice is selected for the next game. The ordinary launcher picks a new seed; seed and choices determine the initial map and deal, and the same actions reproduce its dice sequence.
 
 ## Read the map and controls
 
@@ -83,7 +87,9 @@ Place the pool where you intend to defend or attack. A country must keep at leas
 
 Select your country, then an adjacent enemy. Selecting that enemy only stages the target. Press **Attack** beside your source to fight one exchange, and press again to continue. Alternatively, press Attack before choosing a target: this arms the source, and the next eligible enemy tap fights one exchange. Human attacks do not continue automatically.
 
-The source needs at least two armies. Each side rolls one six-sided die; the lower roll loses one army. With **Defender wins ties**, equal rolls cost the attacker one army. With **Legacy**, equal rolls reroll until decisive. You may stop, change targets or end the turn. A source reduced to one army stays yours but cannot attack until reinforced.
+The source needs at least two armies. Each side rolls one six-sided die; the lower roll loses one army. With **Defender wins ties**, equal rolls cost the attacker one army. With **Legacy**, equal rolls reroll until decisive. You may stop, change targets or end the turn. A source reduced to one army stays yours but cannot attack until reinforced, unless the game uses the original failed-attack rule.
+
+**Failed attack: Attacker loses it (original).** In a game started with this setting, an attack that leaves your source on one army while the defender stands forfeits that country. The defender takes it with one army, your turn ends at once with no friendly transfer, and you earn no card, even if you captured a country earlier in the turn. Losing your last country this way eliminates you. Attacking from exactly two armies therefore stakes the country on one exchange. When you have chosen a source and target, the turn widget shows the chance of capturing and the chance of losing the source if you fight to the end (a notice shows it while the widget is hidden). After a forfeit, a three-second banner names the country you lost and who took it. The computers are under the same rule.
 
 ![An attack source and adjacent enemy target selected on the map](manual-images/attack.png)
 
@@ -157,7 +163,7 @@ You are eliminated with no countries. The loss screen can offer **Watch computer
 
 **New game** is the large primary action above Standings and Details after a completed game. It opens the launcher; choose Start when ready. It always shows the words **New game**, including in Icons mode. The result card folds to a compact chip and reopens. **Standings** shows countries and armies; **Details** includes the seed and match options. Historical round-limit games rank by countries, then armies, then later position in that round's turn order. The ordinary launcher has no round-limit or total-conquest-only switch.
 
-Open the trophy **Scoreboard** in Settings for games played, wins, losses, give-ups, win rate and the last 20 games, newest first. Each game counts once. Rule filters show the groups with recorded results: Defender, Legacy or Earlier games, plus All rules. Older results may be grouped as Earlier games. Reset asks before clearing. Scores belong to this browser, not an online ranking.
+Open the trophy **Scoreboard** in Settings for games played, wins, losses, give-ups, win rate and the last 20 games, newest first. Each game counts once. Rule filters show the groups with recorded results: Defender wins ties, Legacy (reroll ties), the same two with **forfeit** for games under the original failed-attack rule, or Earlier games, plus All rules. Older results may be grouped as Earlier games. Reset asks before clearing. Scores belong to this browser, not an online ranking.
 
 On a phone, each result is a labelled entry showing its date, result, rules, rounds, countries and seed. Wider screens keep the table. Known older matches with configurable replenishment use Legacy combat. Recent results that record those rules appear under Legacy; older totals that cannot be attributed stay under Earlier games. Your overall totals do not change.
 

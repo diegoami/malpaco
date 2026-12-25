@@ -85,6 +85,14 @@ its head and its task file. The owner runs any model's CLI on a checkout of the 
 round, then what remains becomes follow-up issues unless it is a real defect in what the task
 delivers. Blocking means a real player or developer would hit it through normal use.
 
+The prompt is written for a reviewer who is not on the owner's machine: it names the repository,
+the PR and its head, quotes any text that is not in the repository, and points at no local path.
+The evidence travels with it — a curated upload (report, manifests, outcomes, costs, the probe) or
+the Drive folder, and the arena configs written out, since `artifacts/` is not in Git. A reviewer
+who shares the main session's checkout should work in a separate clone or leave the checkout on
+its branch: a bare `git checkout <sha>` leaves it detached, and the session's next commit lands
+off-branch.
+
 **Per milestone: the big review.** `docs/milestone-review.md`: a milestone issue, then the owner
 calls a model's CLI directly (`opencode run --agent milestone-reviewer …`, `claude -p
 "/review-milestone <n>"`, or any other tool pointed at that file); the reviewer opens issues
@@ -106,12 +114,18 @@ Nothing generated goes into Git: write it under `artifacts/` (ignored). Then:
   GitHub release, `python3 tools/artifacts.py release <tag> <file>...`. CI also keeps its
   screenshots and playable archive as Actions artifacts for 14 days.
 - **Otherwise** (proof runs, measurements, diagnostics): the owner's
-  [Google Drive folder](https://drive.google.com/drive/folders/1aUlXfup_GwQOxF3njvXODbOPyrublgeS)
+  [Google Drive folder](https://drive.google.com/drive/folders/1q-suMy_eiuTSwo1n9m0qNp6v0vk2rEXD)
   (`artifacts.json`), through `tools/artifacts.py`, the same interface as goal2's:
   `push [--to T<nn>] <path>...` uploads, `pull [NAME...]` copies into `artifacts/`, `where`
-  prints the location. Link the subfolder in the PR or issue.
+  prints the location. Link the subfolder in the PR or issue. Run a command that produces
+  evidence at a committed head with a clean tree: the arena's manifests record the commit and
+  any tracked diff, so a run made from uncommitted work cannot show which code ran. `push --to
+  T<nn>` takes files and run directories by their own names (`push --to T186
+  artifacts/T186/report.md artifacts/T186/dev-proof`); pushing the task folder itself nests it
+  (`T186/T186`). On Drive, `rclone move` of single files wraps each in a folder of its own name:
+  copy, and delete the old copy once the new one is checked.
 - **Setup**, once per machine: install rclone, then
-  `rclone config create malpacodrive drive scope=drive root_folder_id=1aUlXfup_GwQOxF3njvXODbOPyrublgeS`
+  `rclone config create malpacodrive drive scope=drive root_folder_id=1q-suMy_eiuTSwo1n9m0qNp6v0vk2rEXD`
   (a browser login; the remote sees only this folder). **Cloud sessions:** the environment's
   secret `MALPACO_RCLONE_TOKEN` holds the remote's token (the JSON after `token =` in
   `rclone config show malpacodrive`); the session-start hook installs rclone and creates the

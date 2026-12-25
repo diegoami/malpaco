@@ -309,3 +309,28 @@ requires parent preflight before `status:ready`; dependencies alone are insuffic
 - [T181](T181.md): land borders and thick macroregion borders on screen (#486), after T180.
 - [T182](T182.md): computer values macroregions; arena check (#487), after T178, T180.
 - [T183](T183.md): 0.6.0 Help, manual and candidate (#488), after T176–T182.
+
+## 0.7.0 (milestone 7, parent #510)
+
+[Scope and contracts](../plans/release-0.7.md); owner decisions #499.
+
+- [T184](T184.md): Standard is today's computer, frozen as the yardstick (#500), first.
+- [T185](T185.md): Hard candidate: leader check and threat response (#501), after T184.
+- [T186](T186.md): Hard candidate: every attack planned, and card timing (#502), after T185.
+- [T187](T187.md): Hard candidate: whole-turn lookahead (#503), after T186.
+- [T188](T188.md): adopt Hard; Computer strength setting (#504), after T187.
+- [T189](T189.md): Harder, if it separates from Hard (#505), after T188.
+- [T190](T190.md): the forfeit rule as a setting (#506), after T188.
+- [T191](T191.md): computers under the forfeit rule (#507), after T188, T190.
+- [T192](T192.md): suggest trying other settings (#508), after T188, T190.
+- [T193](T193.md): 0.7.0 Help, manual and candidate (#509), after T184–T188, T190–T192, T196.
+- [T194](T194.md): Diagnose the Hard margins (#519), a parallel track for the rescope; after none, `hard-c3`'s row after T187.
+- [T195](T195.md): Hard candidate: search over the whole turn with the engine (#520), after T187, T194.
+- [T196](T196.md): computers attack under the forfeit rule (#529), after T191; before T193.
+
+## 0.7.1 (Android)
+
+The Android application moved from 0.7.0 to 0.7.1 (owner, 2026-12-25).
+
+- [T197](T197.md): signed Android APK and a tag-triggered pre-release (#282), after T196.
+- [T198](T198.md): durable Android saves (#286), after T197.

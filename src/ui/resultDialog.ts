@@ -18,11 +18,10 @@ function die(face: number, side: "attacker" | "defender"): HTMLElement {
   return el;
 }
 
-/** The headline, the dice and the tally of one attack. Pure data in, DOM out. */
-export function describeAttack(state: GameState, outcome: AttackOutcome): { headline: string; kind: string; detail: string } {
+/** The headline and the tally of one attack. The player's game names seats by colour through `name`. */
+export function describeAttack(state: GameState, outcome: AttackOutcome, name = (id: string) => state.players.find((p) => p.id === id)?.name ?? id): { headline: string; kind: string; detail: string } {
   const from = province(state.map, outcome.from)?.name ?? outcome.from;
   const to = province(state.map, outcome.to)?.name ?? outcome.to;
-  const name = (id: string) => state.players.find((p) => p.id === id)?.name ?? id;
   const plural = (n: number) => `${n} ${n === 1 ? "army" : "armies"}`;
   if (outcome.captured) {
     return { kind: "captured", headline: `${to} captured!`, detail: `${plural(outcome.moved)} move in from ${from}.` };
@@ -31,7 +30,10 @@ export function describeAttack(state: GameState, outcome: AttackOutcome): { head
     return {
       kind: "lost",
       headline: `${from} is lost!`,
-      detail: `The attack failed. ${name(outcome.defender)} takes ${from} and your attacks end for this turn.`,
+      // T190: the original rule ends the whole turn and its card; the legacy penalty only the attacks.
+      detail: state.rules.combat.failurePenalty === "forfeit"
+        ? `The attack failed. ${name(outcome.defender)} takes ${from}, your turn ends and you earn no card.`
+        : `The attack failed. ${name(outcome.defender)} takes ${from} and your attacks end for this turn.`,
     };
   }
   if (outcome.endsPhase) {
