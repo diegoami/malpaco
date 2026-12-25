@@ -233,6 +233,16 @@ describe('card timing (T186, computer.md "Cards")',()=>{
   expect(planCards(surgeTie)).toMatchObject({action:{kind:'tradeCards',handIndices:[0,1,2]},reason:'trade-surge',value:6});
  });
 
+ it('does not forecast the script\'s two-army attack under the forfeit rule',()=>{
+  // The offensive planner gives up (budget exhausted); Standard's script would attack from two
+  // armies. Under the forfeit rule that attack is not offered, so the fallback plans none.
+  const base=cardsView([c('S','me',2,['T']),c('T','other',1,['S']),...fill(44)],{hand:['Compass']});
+  const forfeit={...base,strategy:{...base.strategy,combat:{...base.strategy.combat,failurePenalty:'forfeit' as const}}};
+  const fallback=()=>({action:null});
+  expect(plannedFirstAttack(base,fallback)).toMatchObject({kind:'attack',from:'S',to:'T'});
+  expect(plannedFirstAttack(forfeit,fallback)).toBeNull();
+ });
+
  it('places the income as Standard\'s allocation planner does, not as the script would',()=>{
   // The script puts the whole income on the strongest frontier country, A (10, facing an equal
   // stack). Standard's allocation planner puts it on B instead, the front where it changes

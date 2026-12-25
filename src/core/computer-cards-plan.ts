@@ -6,6 +6,7 @@ import {planAllocation} from './computer-allocation';
 import {planOffensive} from './computer-offensive';
 import {findLeader} from './computer-leader';
 import {CAPTURE_RISK_SCALE,estimateCapturePath} from './computer-risk';
+import {campaignMinimum} from './computer-campaign';
 
 /**
  * T186 Hard candidate `hard-c2`: card timing (computer.md "Cards", A7 and A10). Arena-only;
@@ -86,7 +87,7 @@ function placedBoard(view:ComputerStrategicView):ComputerStrategicView {
  const byId=new Map(countries.map(c=>[c.id,c]));
  const movePairs=countries.filter(c=>c.owner===me&&c.armies>=2)
   .flatMap(from=>from.neighbours.flatMap(to=>{const target=byId.get(to);return target&&target.owner===me&&to!==from.id?[{kind:'friendlyMove' as const,from:from.id,to}]:[];}));
- return {...view,phase:'attack',reinforcementPool:0,countries,attackPairs:attackPairs(countries,me,view.strategy.combat.minArmiesToAttack),
+ return {...view,phase:'attack',reinforcementPool:0,countries,attackPairs:attackPairs(countries,me,campaignMinimum(view.strategy.combat)),
   movePairs,attacksThisTurn:0,pendingCapture:false,pendingRaid:false,pendingDiscard:false};
 }
 
@@ -161,7 +162,7 @@ function raidFor(view:ComputerStrategicView,plan:TurnPlan):RaidPlan|null {
  }
  let best:{target:ComputerCountry;value:number}|null=null;
  for(const from of plan.board.countries){
-  if(from.owner!==view.playerId||from.armies<view.strategy.combat.minArmiesToAttack)continue;
+  if(from.owner!==view.playerId||from.armies<campaignMinimum(view.strategy.combat))continue;
   for(const id of from.neighbours){
    const target=byId.get(id);
    if(!target||!turnsPoorIntoGood(from,target))continue;
