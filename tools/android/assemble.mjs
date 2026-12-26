@@ -36,8 +36,10 @@ Windows x64
 Any computer with Node 22 or newer
   Unpack malpaco-${version}-playable.tar.gz and follow PLAY.md inside it.
 
-Saves are NOT yet protected on Android: an update, clearing app data or uninstalling may lose the
-current match, scores and settings. Do not rely on this pre-release to keep them.
+Android saves are kept in app-private device storage: earlier WebView data is imported,
+clearing WebView site data and installing a later build signed with the same key keep the
+match, scoreboard and settings, and a failed save keeps the last good record. Clearing app
+data or uninstalling removes them.
 
 Check a download against its .sha256 file.
 `;

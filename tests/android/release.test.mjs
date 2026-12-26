@@ -70,5 +70,8 @@ test('the assembled pre-release has the published names and sums, and no x86_64 
   assert.equal(hash,createHash('sha256').update(await readFile(join(dir,'out',name))).digest('hex'),name);checked++;
  }
  assert.equal(checked,4);
- assert.match(await readFile(join(dir,'out/INSTALL-0.7.0.txt'),'utf8'),/Saves are NOT yet protected/);
+ const notes=await readFile(join(dir,'out/INSTALL-0.7.0.txt'),'utf8');
+ assert.match(notes,/Android saves are kept in app-private device storage/);
+ assert.match(notes,/clearing WebView site data and installing a later build signed with the same key keep/);
+ assert.match(notes,/Clearing app\s+data or uninstalling removes them/);
 });
