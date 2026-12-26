@@ -24,13 +24,13 @@ const sdk=env.ANDROID_HOME,adb=join(sdk,'platform-tools/adb'),serial=values.seri
 const {version}=JSON.parse(await readFile(join(root,'package.json'),'utf8'));
 const codes=[versionCode(version,0),versionCode(version,0)+1];
 
-const log=(result)=>{
+const log=(label,result)=>{
  const output=(result.stdout??'')+(result.stderr??'');
  if(result.error)throw result.error;
  if(result.status!==0)throw Error(`${label} failed (${result.status}): ${output.slice(-2000)}`);
  return output;
 };
-const run=(_label,command,args,options={})=>log(spawnSync(command,args,{cwd:root,env,encoding:'utf8',maxBuffer:64*1024*1024,...options}));
+const run=(label,command,args,options={})=>log(label,spawnSync(command,args,{cwd:root,env,encoding:'utf8',maxBuffer:64*1024*1024,...options}));
 
 async function findDebugApk(){
  const base=join(root,'src-tauri/gen/android/app/build/outputs/apk');
@@ -58,7 +58,14 @@ const cert=apk=>run('apksigner verify',tool('apksigner'),['verify','--print-cert
 const acks=[];
 for(const [index,code] of codes.entries()){
  await rm(join(root,'src-tauri/gen/android/app/build/outputs/apk'),{recursive:true,force:true});
- run(`build-v${index}`,join(root,'node_modules/.bin/tauri'),['android','build','--debug','--apk','--target','x86_64','--config',JSON.stringify({bundle:{android:{versionCode:code}}}),'--ci','--','--locked']);
+ let built=false;
+ for(let attempt=1;attempt<=3&&!built;attempt++){
+  const result=spawnSync(join(root,'node_modules/.bin/tauri'),['android','build','--debug','--apk','--target','x86_64','--config',JSON.stringify({bundle:{android:{versionCode:code}}}),'--ci','--','--locked'],{cwd:root,env,stdio:'inherit'});
+  if(result.error)throw result.error;
+  if(result.status===0){built=true;break;}
+  if(attempt<3){console.error(`Debug APK build v${index} failed (${result.status}); retrying after ${attempt*15}s`);await new Promise(resolve=>setTimeout(resolve,attempt*15000));}
+ }
+ if(!built)throw Error(`Debug APK build v${index} failed after 3 attempts`);
  const apk=await findDebugApk();
  const copied=join(out,index===0?'old.apk':'new.apk');
  await copyFile(apk,copied);

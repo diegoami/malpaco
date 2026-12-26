@@ -48,6 +48,7 @@ jobs:
           retention-days: 14
 
   storage-emulator:
+    needs: debug-apk
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
@@ -70,6 +71,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
           manager="$ANDROID_HOME/cmdline-tools/23.0/cmdline-tools/bin"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
           "$manager/sdkmanager" --sdk_root="$ANDROID_HOME" "$IMAGE" emulator platform-tools > /dev/null
           export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
           mkdir -p "$ANDROID_AVD_HOME"

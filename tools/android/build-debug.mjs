@@ -12,8 +12,13 @@ if(args.length){
 }
 const env=await toolchainEnv();
 env.CARGO_TARGET_DIR=join(root,'artifacts/T106-cargo-target');
-const result=spawnSync(join(root,'node_modules/.bin/tauri'),['android','build','--debug','--apk','--target',...targets,'--ci'],{cwd:root,env,stdio:'inherit'});
-if(result.error)throw result.error;
+let result;
+for(let attempt=1;attempt<=3;attempt++){
+ result=spawnSync(join(root,'node_modules/.bin/tauri'),['android','build','--debug','--apk','--target',...targets,'--ci'],{cwd:root,env,stdio:'inherit'});
+ if(result.error)throw result.error;
+ if(result.status===0)break;
+ if(attempt<3){console.error(`Android debug build failed (${result.status}); retrying after ${attempt*15}s`);await new Promise(resolve=>setTimeout(resolve,attempt*15000));}
+}
 if(result.status!==0)process.exit(result.status??1);
 const sha=execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim();
 const out=join(root,'artifacts/T106-build',sha.slice(0,12)+'-'+Date.now());await mkdir(out,{recursive:true});

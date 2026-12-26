@@ -46,7 +46,11 @@ try{
  const project=join(root,'src-tauri/gen/android');
  // The CLI above built the exact source's JNI payload. Avoid calling its ephemeral
  // Rust build server from this separate instrumentation-APK assembly.
- run('build-instrumentation',join(project,'gradlew'),['-p',project,'--no-daemon','--max-workers=2',':app:assembleUniversalDebugAndroidTest','-PabiList=x86_64','-ParchList=x86_64','-PtargetList=x86_64','-x',':app:rustBuildUniversalDebug','-x',':app:rustBuildX86_64Debug']);
+ let instrumentationBuilt=false;
+ for(let attempt=1;attempt<=3&&!instrumentationBuilt;attempt++){
+  try{run('build-instrumentation',join(project,'gradlew'),['-p',project,'--no-daemon','--max-workers=2',':app:assembleUniversalDebugAndroidTest','-PabiList=x86_64','-ParchList=x86_64','-PtargetList=x86_64','-x',':app:rustBuildUniversalDebug','-x',':app:rustBuildX86_64Debug']);instrumentationBuilt=true;}
+  catch(error){if(attempt===3)throw error;console.error(`Instrumentation build failed; retrying after ${attempt*15}s`);await new Promise(resolve=>setTimeout(resolve,attempt*15000));}
+ }
  const builtTest=apks(join(project,'app/build/outputs/apk/androidTest')).find(p=>p.includes('/universal/debug/'));if(!builtTest)throw Error('The instrumentation APK for the requested flavor is missing.');
  const test=join(out,'instrumentation.apk');copyFileSync(builtTest,test);
  report.instrumentation={path:relative(root,test),sha256:hash(test)};
