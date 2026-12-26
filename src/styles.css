@@ -2390,3 +2390,6 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
 /* Its longest choice is wider than a phone's Settings card: the font's condensed width keeps the size and shows it whole. */
 @media (max-width:479px) { #next-game-failed-attack { font-stretch:75%; } }
 @media (max-width:359px) { .game-settings > .next-game-settings select#next-game-failed-attack { letter-spacing:-.4px; padding-inline:2px 0; } }
+
+/* T198: visible Android storage failure; never blocks play. */
+.native-storage-message { position:fixed; z-index:100; top:calc(env(safe-area-inset-top,0px) + 8px); left:50%; transform:translateX(-50%); margin:0; width:max-content; max-width:min(560px,calc(100vw - 24px)); padding:10px 14px; border:1px solid #a8613c; border-radius:8px; background:#3a2017; color:#ffd9c9; font:14px/1.35 system-ui,sans-serif; box-shadow:0 4px 16px #000a; pointer-events:none; }

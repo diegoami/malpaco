@@ -171,7 +171,9 @@ On a phone, each result is a labelled entry showing its date, result, rules, rou
 
 Committed actions are saved in this browser. Reloading or returning offers Resume saved game, including pending capture/card decisions. A paused match waits for Resume. Settings and Help pause play while open and normally return to play when closed; neither clears an independent interruption pause. You can inspect and navigate the map while notices or decisions are pending.
 
-There is no account, online multiplayer or cross-device synchronization. Other browsers/devices have separate storage; private browsing is temporary. Clearing site data removes local data. The Netlify game, the GitHub Pages mirror and a local server each have separate saves and scores, even when they show the same version. Normal play uses automatic storage, not retired developer Save/Load screens. If the launcher reports a recovery error, use **Download saved data** before clearing anything.
+In the Android app, game records, metadata, the scoreboard, presentation settings and next-game settings are also kept in the app’s private device storage. Existing browser data from an earlier app version is imported, and the saved data is checked and restored before the game starts, including after WebView site data is cleared and across updates installed over the same app. A failed or malformed save keeps the last good record and shows a visible warning; clearing app data or uninstalling removes the saved records.
+
+There is no account, online multiplayer or cross-device synchronization. Other browsers/devices have separate storage; private browsing is temporary. Clearing site data removes local data (except the Android app’s private copy above). The Netlify game, the GitHub Pages mirror and a local server each have separate saves and scores, even when they show the same version. Normal play uses automatic storage, not retired developer Save/Load screens. If the launcher reports a recovery error, use **Download saved data** before clearing anything.
 
 ## If something seems stuck
 

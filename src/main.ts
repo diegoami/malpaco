@@ -7,6 +7,11 @@ import { parseMap } from "./core";
 import { App } from "./ui/app";
 import { mountGeneratedPreview } from "./ui/prototype/preview";
 import {gameVersion} from './ui/gameVersion';
+import {connectNativeStorage} from './ui/storage';
+import {showStorageNotice} from './ui/storageNotice';
+
+// T198: hydrate the Android snapshot before any game state is read or mounted.
+connectNativeStorage(showStorageNotice);
 
 const root = document.getElementById("app");
 if (!root) throw new Error("#app is missing");

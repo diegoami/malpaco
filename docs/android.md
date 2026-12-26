@@ -36,8 +36,8 @@ both architectures. APKs and `BUILD.json` are copied to a fresh directory under
 The Tauri build runs `npm run package:playable` and embeds
 `release/malpaco-playable/`, the same release-mode frontend used by the web
 archive. Installed builds do not depend on Vite, Netlify, a Node launcher or a
-network connection. The debug application ID is `io.github.diegoami.malpaco.debug`;
-this prototype has no privileged native commands. The island launcher icon is
+network connection. The debug application ID is `io.github.diegoami.malpaco.debug`; the only native
+commands are the lifecycle and fixed-scope snapshot bridges (T108, T198). The island launcher icon is
 original SVG artwork in `src-tauri/icons/source.svg`, rasterized with Tauri's icon
 tool; it is provisional and still subject to the owner's visual judgment.
 
@@ -50,9 +50,10 @@ close/relaunch and Back/background. Record API/WebView versions, 46 visible
 countries, page errors, action/state continuity, screenshots and exact APK hash.
 A desktop Chromium pass cannot replace these checks.
 
-Web and app data have separate origins. Native persistence/update and Back/pause
-policies are tracked in #272; do not claim browser data is imported or synchronized.
-Keep the debug identity separate from any eventual signed release identity.
+Web and app data have separate origins and are never synchronized. The app’s own
+records live in private device storage (T198) and survive WebView site-data loss and
+same-identity updates; browser data is not imported. Back/pause policies are tracked
+in #272. Keep the debug identity separate from any eventual signed release identity.
 
 ## Development
 
@@ -141,3 +142,40 @@ This is emulator evidence, not a physical-device or broad WebView compatibility
 claim. Test the real device matrix before signed delivery. Native durable game-data
 snapshots, atomic recovery, storage failure reporting and upgrade guarantees remain
 T109 (#286); T108 uses the existing game store plus its native lifecycle flag.
+
+## Durable saved data (T198)
+
+The activity exposes a fixed-scope `MalpacoStorage` bridge backed by
+`NativeSnapshotStore`: one opaque `{version:1,entries:{...}}` image under the app's
+private files directory (`malpaco-snapshots/current.json`, with `previous.json` and
+`recovery.bin` kept for recovery). Values are stored as strings and never parsed or
+rewritten. The store validates the envelope, serializes all instances, writes
+atomically with sync and read-back verification, recovers an interrupted or
+previous image, preserves malformed originals before repair, and refuses to
+replace an unsupported future envelope.
+
+Before the game mounts, the web adapter reads the native snapshot, checks its
+envelope and restores every `malpaco:*` WebView record (current and per-seed games
+and metadata, scoreboard, next-game settings, presentation settings and card
+positions). If no snapshot exists—or it is empty—existing WebView data from an
+earlier install is imported instead of being cleared. If the native read fails,
+the failure is reported visibly and existing WebView data is left untouched.
+Every later namespaced write commits the whole snapshot atomically before updating
+WebView storage; a failed commit keeps the last good record, shows a visible
+warning and leaves the current match playable in memory. The web build remains on
+plain browser storage. Clearing app data or uninstalling removes the private
+snapshot; normal rotation, process restart, WebView site-data clearing and updates
+signed with the same identity keep it.
+
+Native snapshot instrumentation tests run on an emulator:
+
+```sh
+node tools/android/test-snapshot.mjs --serial emulator-5554
+```
+
+The upgrade smoke (`tools/android/storage-upgrade-smoke.mjs`) installs an older
+debug-signed build, plays, writes settings/scoreboard/match state, clears WebView
+storage, restarts, verifies restoration, then installs a newer build signed with
+the same debug key over it and verifies exact continuation. CI runs both on an
+Android emulator. Emulator evidence is not physical-device acceptance: the owner
+tests on a physical device before 0.7.1 ships.

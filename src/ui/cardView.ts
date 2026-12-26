@@ -3,6 +3,7 @@ import {h,s as svg} from './dom';
 import type {BattleController} from './battleController';
 import type {CardController} from './cardController';
 import {glyph} from './icons';
+import {storage} from './storage';
 /**
  * No game state/hidden data is handed to the view; only the fixed-viewer projection. T97 (owner,
  * #244): only the choice's controls show — a button per legal set (three card symbols; the cards and
@@ -104,7 +105,7 @@ export class HandDialog {
    const move=(e:PointerEvent)=>{if(e.pointerId!==down.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;
     if(!dragging&&Math.hypot(dx,dy)<6)return;dragging=true;e.preventDefault();this.place({x:box.left+dx,y:box.top+dy});};
    const up=(e:PointerEvent)=>{if(e.pointerId!==down.pointerId)return;head.removeEventListener('pointermove',move);head.removeEventListener('pointerup',up);head.removeEventListener('pointercancel',up);
-    if(dragging)try{localStorage.setItem(HAND_POSITION,JSON.stringify(this.at));}catch{/* not kept */}};
+    if(dragging)try{storage.setItem(HAND_POSITION,JSON.stringify(this.at));}catch{/* not kept */}};
    head.addEventListener('pointermove',move);head.addEventListener('pointerup',up);head.addEventListener('pointercancel',up);
   });
   this.dialog.addEventListener('close',()=>{this.button.setAttribute('aria-expanded','false');if(this.button.isConnected&&!this.button.hidden)this.button.focus({preventScroll:true});});
@@ -137,7 +138,7 @@ export class HandDialog {
   Object.assign(this.dialog.style,{left:`${x}px`,top:`${y}px`,translate:'none'});this.dialog.dataset['moved']='true';this.at={x,y};
  }
  private restore():void{
-  try{const kept=JSON.parse(localStorage.getItem(HAND_POSITION)??'null');if(kept&&Number.isFinite(kept.x)&&Number.isFinite(kept.y)){this.place(kept);return;}}catch{/* the default place */}
+  try{const kept=JSON.parse(storage.getItem(HAND_POSITION)??'null');if(kept&&Number.isFinite(kept.x)&&Number.isFinite(kept.y)){this.place(kept);return;}}catch{/* the default place */}
   const opener=this.button.getBoundingClientRect(),box=this.dialog.getBoundingClientRect();
   this.dialog.style.maxHeight=`${Math.max(60,innerHeight-opener.bottom-24)}px`;
   this.place({x:(innerWidth-box.width)/2,y:opener.bottom+8});
