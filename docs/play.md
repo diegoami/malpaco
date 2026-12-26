@@ -194,6 +194,8 @@ For Windows x64, choose the **setup.exe installer** or the **portable.exe** from
 
 The portable executable uses the same Windows user's app data as the installed copy, rather than saving beside the executable. Avoid running both copies at once. Browser and Windows app saves are separate and are not automatically transferred. Clearing app data can erase saves and scores.
 
+For Android, download the signed arm64 APK from Releases on the phone and open it, allowing the one install prompt. Android 7.0 or newer is required. The app is not on Google Play; later builds signed with the same key install over it and keep its saves. Android saves use the app’s private device storage and are separate from browser and Windows saves. Clearing app data or uninstalling removes them.
+
 Download the [latest playable archive](https://github.com/diegoami/malpaco/releases/latest), extract it and run `node serve.mjs` in `malpaco-playable` with Node.js 22 or later. Open `http://127.0.0.1:4175`; no package installation is needed. From source, use `npm ci` and `npm run dev`.
 
 This guide is available through **Full player manual** in Help. Text lives in `docs/play.md`; selected illustrations live in `docs/manual-images/` with the owner's explicit exception to rule 6. Other screenshots, logs and the portable copy stay in ignored `artifacts/`.
