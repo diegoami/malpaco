@@ -2422,7 +2422,7 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
   }
   .battle-reference #turn-tracker #turn-guidance-title { font-size: calc(20px * var(--tracker-scale, 1)); line-height: 1.1; }
   .battle-reference #turn-tracker #turn-instruction { font-size: calc(16px * var(--tracker-scale, 1)); min-height: 0; line-height: 1.2; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 28px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 44px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row {
     display: inline-flex; flex: 0 1 auto; align-items: center; gap: 2px; min-height: 28px; padding: 2px 3px;
     border: 1px solid transparent; border-radius: 6px; font-size: calc(18px * var(--tracker-scale, 1)); line-height: 1;
@@ -2441,7 +2441,7 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
     position: absolute; top: auto; bottom: 6px; right: 8px; left: auto; width: 80px !important; min-width: 80px; margin: 0; padding: 4px 6px !important;
   }
   body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { width: 44px !important; min-width: 44px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 84px; min-height: 44px; align-items: flex-start; }
+  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 84px; }
   body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 48px; }
 }
 @media (orientation: portrait) and (max-width: 359px) {
