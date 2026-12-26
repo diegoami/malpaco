@@ -54,15 +54,19 @@ anything else fails in the first job. From a clean clone, with the commit to pub
 
 ```sh
 git fetch origin
-git checkout origin/release/0.7.0          # or the commit to publish
-node -p "require('./package.json').version" # 0.7.0 is needed for the tag below
-git tag v0.7.0-rc.1
-git push origin v0.7.0-rc.1
+git checkout origin/release/0.7.1          # or the commit to publish
+node -p "require('./package.json').version" # must print 0.7.1, or the tag below is rejected
+git tag v0.7.1-rc.1
+git push origin v0.7.1-rc.1
 ```
 
-The next candidate of the same version is `v0.7.0-rc.2`. The assets appear under
-`https://github.com/diegoami/malpaco/releases/tag/v0.7.0-rc.1` when the `release` job is green.
-On the phone, open that page, download `malpaco-0.7.0-android-arm64.apk` and open it.
+Android ships in 0.7.1. Until that release's version bump reaches `package.json`, the check
+above prints the older version: do not tag then, because `v0.7.0-rc.1` would be accepted and
+would publish a public 0.7.0 pre-release.
+
+The next candidate of the same version is `v0.7.1-rc.2`. The assets appear under
+`https://github.com/diegoami/malpaco/releases/tag/v0.7.1-rc.1` when the `release` job is green.
+On the phone, open that page, download `malpaco-0.7.1-android-arm64.apk` and open it.
 
 **Dry run (publishes nothing).** Change the number in `.github/prerelease/dry-run.json` on a
 `claude/**` or `task/**` branch and push. The same jobs build, sign and start-check the files;
