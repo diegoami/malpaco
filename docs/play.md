@@ -4,7 +4,7 @@ These instructions cover the current game. Its running version is shown at the *
 
 ## Your first game
 
-Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, choose your settings and press **Start game**. Changing a setting does not start play. A three-second countdown gives you time to get ready. You play one seat against one to three computers; the other seats are named Orange, Green and Purple.
+Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, choose your settings and press **Start game**. Changing a setting does not start play. A three-second countdown gives you time to get ready. You play one seat against one to three computers; the seats are Blue (you), Orange, Green and Purple. Their map badges are a square, diamond, hexagon and circle respectively, so shape and colour both identify them.
 
 If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** on the launcher opens settings for a new match. During play, New game asks one simple confirmation: confirming ends the current match and opens the launcher for the next one.
 
@@ -35,7 +35,7 @@ Settings during play pauses the game. **Button labels and computer turn speed ta
 
 Each country has an owner colour and an army count. Land borders and drawn sea links tell you which countries are adjacent; visual closeness across water does not create a route. A star marks a production centre while events are enabled. Country names and geography come from the seed; names have no rule effect.
 
-The turn tracker lists seats, public counts and the current player's arrow. Wait until the arrow reaches your colour and the guidance says it is your turn. The tracker tells you whether to place armies, attack or move. Its − and + controls make the widget smaller or larger without changing map zoom. Hide it with X and use Show turn widget to bring it back. Resume remains available while the widget is hidden. Size and visibility reset for a new game. Computer placements, battles and transfers are shown before play passes on.
+The turn tracker lists seats, public counts and the current player. Wait until the highlight/arrow reaches your seat and the guidance says it is your turn. The tracker tells you whether to place armies, attack or move. On phone portrait screens it is a compact horizontal strip: one line of shape badges with each seat's country count, while the colour names and card counts remain in its accessible label and tooltip. Larger screens show the colour names and a row per seat. Its − and + controls make the widget smaller or larger without changing map zoom. Hide it with X and use Show turn widget to bring it back. Resume appears in the strip while paused and remains available while the widget is hidden. Size and visibility reset for a new game. Computer placements, battles and transfers are shown before play passes on.
 
 ![Desktop map with the turn tracker and country army counts](manual-images/map.png)
 

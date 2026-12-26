@@ -67,7 +67,8 @@ export class TurnTracker {
   this.rows.replaceChildren(...rows.map((r,i)=>{
    const look=seatLook(i),mark=s('svg',{class:'turn-colour-mark',viewBox:'-24 -24 48 48','aria-hidden':'true'},s('path',{d:look.badge,fill:look.color}));
    const phase=r.current&&context.feedbackKind?h('span',{class:'turn-action',title:context.feedbackKind},glyph(context.feedbackKind==='reinforce'?'plus':context.feedbackKind==='attack'?'attack':context.feedbackKind==='raidTarget'?'cards':'move')):h('span',{class:'turn-action'});
-   const row=h('div',{class:'turn-row',role:'listitem','data-turn-player':r.id,'data-current':String(r.current),'data-eliminated':String(r.eliminated),'aria-label':`${r.colour}${r.human?' (you)':''}: ${r.countries} regions${r.hasCards?`, ${r.cards} cards`:''}${r.current?', current':r.next?', next':''}`},h('span',{class:'turn-pointer','aria-hidden':'true'},r.current?'➜':''),mark,h('span',{class:'turn-colour'},r.colour),h('span',{class:'turn-countries',title:'Regions'},String(r.countries)),...(r.hasCards?[h('span',{class:'turn-card-icon',title:'Cards','aria-hidden':'true'},glyph('cards')),h('span',{class:'turn-cards'},String(r.cards))]:[]),phase);
+   const label=`${r.colour}${r.human?' (you)':''}: ${r.countries} regions${r.hasCards?`, ${r.cards} cards`:''}${r.current?', current':r.next?', next':''}`;
+   const row=h('div',{class:'turn-row',role:'listitem','data-turn-player':r.id,'data-current':String(r.current),'data-eliminated':String(r.eliminated),'aria-label':label,title:label},h('span',{class:'turn-pointer','aria-hidden':'true'},r.current?'➜':''),mark,h('span',{class:'turn-colour'},r.colour),h('span',{class:'turn-countries',title:'Regions'},String(r.countries)),...(r.hasCards?[h('span',{class:'turn-card-icon',title:'Cards','aria-hidden':'true'},glyph('cards')),h('span',{class:'turn-cards'},String(r.cards))]:[]),phase);
    row.style.setProperty('--seat',look.color);return row;
   }));return guide;
  }
