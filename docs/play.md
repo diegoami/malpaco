@@ -113,7 +113,7 @@ Cards float above the map. Drag a card by its grip or edge to move it; later car
 
 Hands start empty. Capture at least one country and finish your turn to earn **one card**, not one per capture. Drawing does not immediately add armies. The draw notice shows your hand and marks the new card; it closes after three seconds of unpaused play or immediately with Close/Continue.
 
-At the start of a later turn, play **at most one set of three** or Skip. All three must be the same playable kind, with up to two Any value cards replacing that kind. Three wild cards alone are not a set. A mixed 5/8/15 trio is not a set.
+At the start of a later turn, play **at most one set of three** or Skip. All three must be the same playable kind, with up to two Any value cards replacing that kind. Three wild cards alone are not a set. A mixed 5/8/15 trio is not a set. When you hold no playable set, the cards phase passes automatically to placement without asking you to choose or skip.
 
 | Face / label | Effect |
 | --- | --- |

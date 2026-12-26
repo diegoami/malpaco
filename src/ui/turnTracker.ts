@@ -6,7 +6,7 @@ import {h,s} from './dom';
 import {glyph} from './icons';
 import {seatLook} from './palette';
 const COLOURS=['Blue','Orange','Green','Purple'];
-export interface GuidanceContext {mode:'battle'|'move';cardPhase:string;paused:boolean;worldPending:boolean;cardReward:boolean;feedbackSeat?:string;feedbackKind?:string}
+export interface GuidanceContext {mode:'battle'|'move';cardPhase:string;cardSets?:number;paused:boolean;worldPending:boolean;cardReward:boolean;feedbackSeat?:string;feedbackKind?:string}
 export function humanGuidance(state:GameState,c:GuidanceContext){
  const player=state.players[state.currentPlayer]!;
  if(c.paused)return {title:'Paused',instruction:'Resume when ready',suggested:null};
@@ -18,7 +18,7 @@ export function humanGuidance(state:GameState,c:GuidanceContext){
  if(state.pendingCapture)return {title:'Your turn',instruction:'Confirm capture',suggested:null};
  if(c.cardPhase==='discard')return {title:'Your turn',instruction:'Discard a card',suggested:null};
  if(c.cardPhase==='raid-target')return {title:'Your turn',instruction:'Choose an enemy region',suggested:null};
- if(state.phase==='cards')return {title:'Your turn',instruction:'Choose or skip cards',suggested:null};
+ if(state.phase==='cards')return {title:'Your turn',instruction:(c.cardSets??0)>0?'Choose or skip cards':'Get ready',suggested:null};
  if(state.phase==='reinforce')return {title:'Your turn',instruction:'Place armies',suggested:'place'};
  if(c.mode==='move')return {title:'Your turn',instruction:'Move armies',suggested:'move'};
  const owned=Object.values(state.ownerOf).filter(owner=>owner===player.id).length,threshold=state.rules.victoryOptions?.dominationWin?dominationThreshold(state.map.provinces.length):state.map.provinces.length;

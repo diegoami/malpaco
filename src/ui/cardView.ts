@@ -31,7 +31,8 @@ export class CardView {
     const cards=set.indices.map(i=>v.hand[i]!),key=[...cards].sort().join('+');if(offered.has(key))continue;offered.add(key);
     const play=button('',()=>this.cards.chooseSet(set.indices,v.revision),`${cardLabel(set.kind)}: ${cards.map(cardLabel).join(' + ')} — ${set.effect}`);play.dataset.cardSet=set.kind;showSetCards(play,cards);actions.append(play);
    }
-   actions.append(button('Skip',()=>this.cards.skip(v.revision),'Skip cards'));
+   // A no-set phase is passed automatically and is never a required choice; Skip exists only beside real sets.
+   if(v.sets.length)actions.append(button('Skip',()=>this.cards.skip(v.revision),'Skip cards'));
   }
   if(v.phase==='discard')say('Your hand is full. Discard one card before drawing. The new card is not shown first.');
   if(v.phase==='discard')for(const [i,kind] of v.hand.entries())actions.append(button(cardLabel(kind),()=>this.cards.discard(i,v.revision),`Discard ${cardLabel(kind)} (card ${i+1})`));
