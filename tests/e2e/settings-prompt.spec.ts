@@ -59,8 +59,7 @@ test('not during play, on the result screen or beside a saved game; the next lau
  await page.evaluate(key=>localStorage.removeItem(key),SCORES);await page.reload();
  await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
  await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();
- await expect(page.locator('#give-up-new-game')).toBeVisible();await expect(line(page)).toHaveCount(0);
- await page.locator('#give-up-new-game').click();await expect(page.locator('#game-launcher')).toBeVisible();
+ await expect(page.locator('#give-up-dialog')).toBeHidden();await expect(page.locator('#game-launcher')).toBeVisible();
  await expect(line(page)).toContainText('Computer strength');
 });
 

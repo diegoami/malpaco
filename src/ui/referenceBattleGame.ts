@@ -145,7 +145,7 @@ export class ReferenceBattleGame {
       this.giveUp = new GiveUpDialog({
         open: () => {this.chrome?.close(false); this.giveUpPaused = !this.controller.playbackPaused; if (this.giveUpPaused) this.controller.setPlaybackPaused(true);},
         keep: () => {if (this.giveUpPaused && !this.disposed) this.controller.setPlaybackPaused(false); this.giveUpPaused = false;const cancelled=this.newGameCancelled;this.newGameCancelled=null;cancelled?.();},
-        giveUp: () => {this.givenUp = true; this.record(this.controller.state, "gave-up"); presentation.player!.persist(null); this.giveUp!.showResult(this.controller.state, presentation.player!.totals?.());},
+        giveUp: () => {this.givenUp = true; this.record(this.controller.state, "gave-up"); presentation.player!.persist(null);},
         newGame: () => { if (!this.disposed) this.freshGame(); },
       });
       document.body.append(this.giveUp.dialog);
