@@ -198,8 +198,9 @@ test.describe('computer turns',()=>{
   const text=await log.textContent()??'';for(const name of ['You','Orange','Green','Purple'])expect(text).toContain(` · ${name} · `);expect(text).not.toMatch(/Seat \d/);await page.keyboard.press('Escape');
   expect(await page.locator('[data-country]').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')).filter(l=>/Seat \d/.test(l??'')))).toEqual([]);
   // The result standings: giving up shows the seats as they stand.
-  await page.locator('#open-game-menu').click();await page.getByRole('button',{name:'New game',exact:true}).click();await page.locator('#give-up-confirm').click();
-  await expect(page.locator('#give-up-standings tbody th')).toHaveCount(4);expect((await page.locator('#give-up-standings tbody th').allTextContents()).sort()).toEqual(['Green','Orange','Purple','You']);
+  await page.locator('#open-game-menu').click();await page.getByRole('button',{name:'New game',exact:true}).click();
+  const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();await expect(dialog).toContainText('Are you sure?');
+  await expect(page.locator('#give-up-standings')).toHaveCount(0);await page.locator('#give-up-cancel').click();await expect(dialog).toBeHidden();
  });
 
  test('the result card names the computers by colour',async({page})=>{

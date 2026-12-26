@@ -74,8 +74,7 @@ async function giveUpToNewGame(page:Page){
  await page.locator('#open-game-menu').click();
  await page.locator('#new-game-button').click();
  await page.locator('#give-up-confirm').click();
- await expect(page.locator('#give-up-new-game')).toBeVisible({timeout:15000});
- await page.locator('#give-up-new-game').click();
+ await expect(page.locator('#give-up-dialog')).toBeHidden({timeout:15000});
  await expect(page.locator('#game-launcher')).toBeVisible({timeout:30000});
  await page.locator('#start-game').click();
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});

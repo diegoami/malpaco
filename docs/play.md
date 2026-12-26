@@ -6,7 +6,7 @@ These instructions cover the current game. Its running version is shown at the *
 
 Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, choose your settings and press **Start game**. Changing a setting does not start play. A three-second countdown gives you time to get ready. You play one seat against one to three computers; the other seats are named Orange, Green and Purple.
 
-If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** on the launcher opens settings for a new match. During play, New game first asks whether to give up the current match.
+If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** on the launcher opens settings for a new match. During play, New game asks one simple confirmation: confirming ends the current match and opens the launcher for the next one.
 
 ![The launcher with Start game above the next-game settings](manual-images/launcher.png)
 
@@ -43,7 +43,7 @@ The turn tracker lists seats, public counts and the current player's arrow. Wait
 
 | Control | Use |
 | --- | --- |
-| New game | Ask to give up, show the result, then configure a new match. |
+| New game | Ask “Start a new game?” with one confirmation, then open the launcher to configure a new match. |
 | Settings | Change next-game choices or open the scoreboard; pauses play. |
 | Help / ? | Read the current objective, combat rule, controls and these instructions; pauses play. |
 | Cards | Open your hand when you hold cards; the badge is your card count. |
