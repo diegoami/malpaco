@@ -99,7 +99,7 @@ const ICON_NAMES: readonly (readonly [shape: string, name: string, use: string])
   ["close", "Close", "X dismisses event and card-draw information and continues play. It never confirms a troop amount or releases an Android background pause."],
   ["return", "Return", "Reopens a pending choice."],
   ["standings", "Standings", "Countries and armies at the end of the game."],
-  ["trophy", "Scoreboard", "In Settings: games played, won, lost and given up in this browser, the win rate and the last 20 games."],
+  ["trophy", "Scoreboard", "In Settings: games played, won, lost and given up in this browser or the Android app, the win rate and the last 20 games."],
   ["new-game", "New game", "Gives up this game after confirmation, then opens Settings. Press Start game to begin."],
   ["watch", "Watch computers", "After your last country falls: the computers play on."],
   ["cards", "Your cards", "Shows your own hand and card count; drag the window by its title. After a draw your whole hand is shown, with the new card marked."],

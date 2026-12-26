@@ -44,6 +44,8 @@ async function restartClean(){
 const entries=(page:Page)=>page.evaluate(()=>Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith('malpaco:')).sort().map(k=>[k,localStorage.getItem(k)!])));
 const stateOf=async(page:Page)=>{const raw=await page.evaluate(k=>localStorage.getItem(k),slot);if(!raw)throw Error('No current game stored');return deserializeVersionedMatch(raw).state;};
 async function waitHumanPlacement(page:Page){
+ const countdown=page.locator('#phase-announcement[data-kind="countdown"]');
+ if(await countdown.isVisible().catch(()=>false))await expect(countdown).toBeHidden({timeout:15000});
  for(let n=0;n<240;n++){
   const resume=page.locator('#resume-turn-button');
   if(await resume.isVisible().catch(()=>false))await resume.click().catch(()=>{});
