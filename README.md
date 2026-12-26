@@ -15,10 +15,11 @@ You can also open it from Help while playing.
 The [Netlify mirror](https://malpaco.netlify.app) has its own browser saves, scores
 and preferences. Use the same host when you return to a game.
 
-The release page has an offline web archive (Node 22+) and [Windows x64 installer
-and portable downloads](docs/windows.md). The Windows builds are unsigned, require
-Microsoft Edge WebView2 Runtime and keep saves in per-user app data.
-[Android production delivery](https://github.com/diegoami/malpaco/issues/282) is pending.
+The release page has an offline web archive (Node 22+), [Windows x64 installer
+and portable downloads](docs/windows.md), and the signed Android arm64 APK
+([Android notes](docs/android.md)). The Windows builds are unsigned, require
+Microsoft Edge WebView2 Runtime and keep saves in per-user app data. Android keeps
+saves in private device storage; browser, Windows and Android saves are separate.
 
 The launcher adapts to portrait/landscape windows and offers Start or Resume.
 Button labels support Text, Icons, or Text 2 turns, then Icons (default), counting
@@ -38,14 +39,17 @@ unpaused seconds, while input choices still require an explicit decision.
 
 New game asks before giving up; Settings holds the scoreboard, and ? opens Help.
 
-## 0.7.0 candidate
+## 0.7.1 candidate
 
-0.7.0 adds **Standard** and **Hard** computer strength (Hard is a table of three different
-computers; decisions only), the **Failed attack** setting with the original forfeit rule, and
-a launcher suggestion line after games 1, 4, 7, … until a next-game setting changes. See the
-[release notes](docs/releases/0.7.0/RELEASE-NOTES.md), the [scope](docs/plans/release-0.7.md)
-and the [acceptance protocol](docs/releases/0.7.0/ACCEPTANCE.md). The Android application is
-planned for 0.7.1. Preparation on `release/0.7.0` does not tag or publish by itself.
+0.7.1 adds the **Android application** (signed arm64 APK from GitHub Releases) with durable
+private device saves: existing WebView data is imported, cleared WebView storage is restored
+before play, same-key updates continue the match, and failed saves keep the last good record
+with a visible warning. Web and Windows keep 0.7.0's **Standard** and **Hard** computer
+strength, the **Failed attack** setting and the launcher suggestion line, plus the card-plan
+fix (#533). See the [release notes](docs/releases/0.7.1/RELEASE-NOTES.md), the
+[scope](docs/plans/release-0.7.1.md) and the
+[acceptance protocol](docs/releases/0.7.1/ACCEPTANCE.md). Preparation on `release/0.7.1`
+does not tag or publish by itself.
 
 ## Release 0.5.5
 

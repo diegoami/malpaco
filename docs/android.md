@@ -1,8 +1,6 @@
-# Android prototype
+# Android application
 
-T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282, below). The owner selected Android
-only and approved Tauri 2. This prototype wraps the existing released frontend;
-production durability, update acceptance and store delivery follow it.
+T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282) and durable saves from T198 (#286), released as Malpaco 0.7.1. The owner selected Android only and approved Tauri 2; the app wraps the released frontend and bundles the game, fonts and manual for offline use. Google Play stays deferred.
 
 ## Build
 

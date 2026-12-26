@@ -334,3 +334,4 @@ The Android application moved from 0.7.0 to 0.7.1 (owner, 2026-12-25).
 
 - [T197](T197.md): signed Android APK and a tag-triggered pre-release (#282), after T196.
 - [T198](T198.md): durable Android saves (#286), after T197.
+- [T199](T199.md): 0.7.1 Android release candidate, notes and acceptance (#539), after T197, T198.
