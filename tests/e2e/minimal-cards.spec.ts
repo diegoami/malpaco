@@ -171,7 +171,7 @@ test.describe('computer turns',()=>{
   const mover=page.locator('#turn-tracker .turn-row[data-current="true"] .turn-colour'),seen=new Set<string>();
   /** Presentation controls remain usable; game actions wait for a human turn. */
   const quiet=async()=>{
-   const extra=await page.evaluate(()=>[...document.querySelectorAll<HTMLElement>('button,input,select')].filter(n=>n.getClientRects().length>0&&!n.closest('.visually-hidden, .game-store, #game-status, .game-corner-end, .map-camera-controls, #active-seat-notice, .turn-widget-controls, #show-turn-widget')).map(n=>n.id||n.getAttribute('aria-label')||n.textContent));
+   const extra=await page.evaluate(()=>[...document.querySelectorAll<HTMLElement>('button,input,select')].filter(n=>n.getClientRects().length>0&&!n.closest('.visually-hidden, .game-store, #game-status, .game-corner-end, .map-camera-controls, #active-seat-notice, #turn-widget-options, .turn-widget-controls, #show-turn-widget')).map(n=>n.id||n.getAttribute('aria-label')||n.textContent));
    expect(extra,'game actions stay unavailable during a computer turn').toEqual([]);await expect(page.locator('#game-pause-button,#fast-forward-button,#game-speed').filter({visible:true})).toHaveCount(0);await expect(page.locator('#game-focus-drawer')).toBeHidden();
   };
   /** Your turn: the pool, a card choice, or End turn is up. */

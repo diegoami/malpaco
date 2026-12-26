@@ -86,7 +86,7 @@ for(const [width,height] of [[390,844],[1280,800]] as const)test(`${width}x${hei
  expect((await stored(page)).identity.rules).toEqual({id:'island-defender-forfeit',version:1});
  await expect(page.locator('#turn-instruction')).toHaveText(odds);await expect(notice).toBeHidden();await page.clock.runFor(3500);await shot('odds');
  // With the turn widget hidden the odds move to a notice, and back.
- await page.locator('#hide-turn-widget').click();await expect(notice).toBeVisible();await expect(notice).toContainText(odds);await page.locator('#show-turn-widget').click();await expect(notice).toBeHidden();
+ if(await page.locator('#turn-widget-options').isVisible())await page.locator('#turn-widget-options').click();await page.locator('#hide-turn-widget').click();await expect(notice).toBeVisible();await expect(notice).toContainText(odds);await page.locator('#show-turn-widget').click();await expect(notice).toBeHidden();
  await page.locator('#province-action-button').click();
  // The result text names the lost country and its taker, and the turn has passed without End turn.
  const after=(await stored(page)).state,taker=['You','Orange','Green','Purple'][state.players.findIndex(p=>p.id===state.ownerOf[pair.to])]!;

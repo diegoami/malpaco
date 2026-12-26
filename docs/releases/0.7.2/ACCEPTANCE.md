@@ -34,11 +34,15 @@ marketing plan is #538 and is outside this release.
   controls, shape/count rows, accessible names, Resume, no overlaps and a visibly larger map
   (country extent ≥260/≥242 px tall). Widget resize/hide preserves zoom and match bytes;
   desktop/tablet layouts remain unchanged.
-- **T204 portrait**: at 390×844, 400×667, 360×640 and 320×640 the tracker is a short horizontal
-  strip with one line of four shape/count entries, visually hidden names still in
-  aria-label/title, readable ≥18/20 px type, 44 px controls, Resume in the strip while paused,
-  no overlap, and a map extent ≥540 px tall at 390×844 (≥380/≥340 px on shorter phones).
-  Refreshed curated phone capture shows it; Help/manual explain shape→colour mapping.
+- **T204/T207 portrait**: at 390×844 and 400×667 an unpaused tracker is a single
+  ≤54 px row with guidance, four shape/count entries and one 44 px options button that opens the
+  three 44 px smaller/larger/hide controls; at 360×640 and 320×640 it is at most a 78 px
+  two-row strip. At ≥390 px while paused the four totals step aside so Resume and options keep
+  the same 52 px strip height (no map jump); at ≤389 px the totals stay below. Four shape/count
+  entries keep one line, visually hidden names remain in aria-label/title, type stays ≥18/20 px,
+  all targets are 44 px, no overlap occurs, and the map extent stays ≥540 px tall at 390×844
+  (≥380/≥340 px on shorter phones). Refreshed curated phone capture shows it; Help/manual explain
+  shape→colour mapping and the options button.
 
 ## Android gates (carried from 0.7.1)
 

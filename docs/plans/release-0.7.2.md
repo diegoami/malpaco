@@ -1,6 +1,6 @@
 # 0.7.2 scope and contracts
 
-Milestone 0.7.2 (owner feedback, 2026-12-26). Queue: T201, T202, T203, T204 → T205.
+Milestone 0.7.2 (owner feedback, 2026-12-26). Queue: T201, T202, T203, T204 → T205; post-review/source feedback: T206, T207.
 The 0.7.2 candidate carries the 0.7.1 Android application and durable saves, with the 0.7.0
 game rules and save/replay identities unchanged.
 
@@ -16,6 +16,10 @@ game rules and save/replay identities unchanged.
 - **T204**: phone portrait uses a compact horizontal player strip (one line of map-shape and
   country-count entries, with colour names and card counts in accessible labels/tooltips and
   Resume in the strip while paused) and gives the reclaimed height to the map.
+- **T207**: phone portrait turns the tracker into one slim row at ≥390 px (guidance, four
+  shape/count entries, and a single 44 px options button opening the existing smaller/larger/hide
+  controls), with a tight two-row fallback at ≤389 px; all targets, labels and
+  Resume stay available and the map gains the height.
 - **T205**: version 0.7.2, release notes, acceptance protocol, guide/Help/README updates,
   refreshed curated phone capture, pre-release dry run without tagging, and the milestone
   candidate issue. No tag, pre-release or final release.
