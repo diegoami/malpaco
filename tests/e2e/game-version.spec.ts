@@ -6,7 +6,7 @@ const {version}=JSON.parse(readFileSync('package.json','utf8')) as {version:stri
 
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewport matrix'));
 test('running version stays at top right on launcher and retained play without covering controls',async({page})=>{
- const sizes=[[390,844],[568,320],[844,390],[820,1180],[1280,800]] as const;
+ const sizes=[[320,640],[360,640],[390,844],[568,320],[844,390],[820,1180],[1280,800]] as const;
  await page.goto('/');
  for(const [width,height] of sizes){
   await page.setViewportSize({width,height});

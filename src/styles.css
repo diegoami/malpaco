@@ -2485,6 +2485,20 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row > svg { width: calc(16px * var(--tracker-scale, 1)); height: calc(16px * var(--tracker-scale, 1)); }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action { width: calc(14px * var(--tracker-scale, 1)); height: calc(14px * var(--tracker-scale, 1)); }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action svg { width: calc(14px * var(--tracker-scale, 1)); height: calc(14px * var(--tracker-scale, 1)); }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { position: static; left: auto; top: auto; width: auto !important; min-width: 84px; min-height: 44px; margin: 0; flex-shrink: 0; }
-  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { min-width: 44px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { position: relative; left: auto; top: auto; width: auto !important; min-width: 84px; min-height: 44px; margin: 0; flex-shrink: 0; }
+  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { align-self: flex-start; width: 44px !important; min-width: 44px; height: 44px !important; min-height: 44px !important; }
+}
+
+
+/* T206: review fixes for narrow portrait widths. At 320px Text mode the HUD row stays
+   clear of the version badge without wrapping, and an enlarged paused strip keeps its
+   four seat entries on one line by retaining the default seat-row type/mark sizes. */
+@media (orientation: portrait) and (max-width: 340px) {
+  .battle-reference .game-primary-buttons > .game-text-command { font-size: 15px !important; padding: 4px 5px !important; }
+}
+@media (orientation: portrait) and (max-width: 380px) {
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row { font-size: 18px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row > svg { width: 16px; height: 16px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action { width: 14px; height: 14px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action svg { width: 14px; height: 14px; }
 }
