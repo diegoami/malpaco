@@ -33,6 +33,8 @@ internal class NativeSnapshotStore(
   companion object {
     // All instances in this application process share AtomicFile's required lock.
     private val lock = Any()
+    // [designed] T122/T198: 16 MiB cap on one opaque snapshot image; no upstream finding
+    // sets a byte limit, so this bounds app-private file growth and rejects larger envelopes.
     private const val maxBytes = 16 * 1024 * 1024
   }
   private val directory = File(context.filesDir, "malpaco-snapshots")

@@ -188,8 +188,9 @@ emulator -avd <name> -gpu swiftshader -feature -Vulkan -no-snapshot
 See [Android emulator troubleshooting](https://developer.android.com/studio/run/emulator-troubleshooting).
 This is emulator evidence, not a physical-device or broad WebView compatibility
 claim. Test the real device matrix before signed delivery. Native durable game-data
-snapshots, atomic recovery, storage failure reporting and upgrade guarantees remain
-T109 (#286); T108 uses the existing game store plus its native lifecycle flag.
+snapshots, atomic recovery, storage failure reporting and upgrade guarantees were
+delivered by T198 (#286) below; T108 itself uses the existing game store plus its
+native lifecycle flag.
 
 ## Durable saved data (T198)
 
