@@ -88,3 +88,37 @@ test('portrait Resume sits in the strip while paused and hides after resume with
   await resume.click();await expect(resume).toBeHidden();await expect(page.locator('#turn-guidance-title')).not.toHaveText('Paused');
  }finally{await context.close();}
 });
+
+for(const size of [{width:844,height:390},{width:667,height:375}]){
+ test(`landscape ${size.width}x${size.height}: slim shape/count tracker and map-dominant fit`,async({browser})=>{
+  test.setTimeout(60000);
+  const {context,page,text}=await open(browser,size,'text');
+  try{
+   const tracker=page.locator('#turn-tracker'),rows=page.locator('#turn-tracker .turn-row');
+   await expect(rows).toHaveCount(4);
+   const track=await box(tracker),hud=await box(page.locator('#game-status')),pool=await box(page.locator('#placement-pool')),camera=await box(page.locator('.map-camera-controls'));
+   expect(track.width,'narrow left tracker replaces the 248px card').toBeLessThanOrEqual(200);
+   expect(track.y).toBeGreaterThanOrEqual(hud.y+hud.height-1);
+   expect(track.y+track.height).toBeLessThanOrEqual(camera.y+1);
+   expect(hud.height).toBeLessThanOrEqual(46);
+   expect(overlap(hud,track)).toBe(0);expect(overlap(pool,track)).toBe(0);
+   for(const row of await rows.all()){
+    await expect(row.locator('.turn-colour')).toBeHidden();
+    await expect(row.locator('.turn-colour-mark')).toBeVisible();
+    await expect(row.locator('.turn-countries')).toBeVisible();
+    const label=await row.getAttribute('aria-label');expect(label).toMatch(/Blue|Orange|Green|Purple/);expect(await row.getAttribute('title')).toBe(label);
+    const r=await box(row);expect(r.x+r.width).toBeLessThanOrEqual(track.x+track.width+1);
+   }
+   for(const control of await tracker.locator('button:visible').all()){const r=await box(control);expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.x+r.width).toBeLessThanOrEqual(size.width);expect(r.y+r.height).toBeLessThanOrEqual(size.height);}
+   // The map now fits almost the whole 390px height instead of the old ~258px free strip.
+   const extent=await mapExtent(page);
+   expect(extent.height).toBeGreaterThanOrEqual(size.height>=390?260:242);
+   expect(extent.top).toBeGreaterThanOrEqual(hud.y+hud.height-4);
+   expect(extent.bottom).toBeLessThanOrEqual(camera.y+4);
+   expect(extent.right).toBeLessThanOrEqual(size.width+1);
+   expect(overlap({x:extent.left,y:extent.top,width:extent.width,height:extent.height},track)).toBe(0);
+   expect(await page.locator('#geographic-map').getAttribute('data-camera-zoom')).toBe('1');
+   expect(await page.evaluate(()=>localStorage.getItem('malpaco:current-game'))).toBe(text);
+  }finally{await context.close();}
+ });
+}
