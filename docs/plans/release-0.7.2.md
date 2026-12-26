@@ -1,0 +1,25 @@
+# 0.7.2 scope and contracts
+
+Milestone 0.7.2 (owner feedback, 2026-12-26). Queue: T201, T202, T203, T204 → T205.
+The 0.7.2 candidate carries the 0.7.1 Android application and durable saves, with the 0.7.0
+game rules and save/replay identities unchanged.
+
+- **T201**: New game uses one simple confirmation (“Start a new game?” / “Are you sure?”)
+  instead of the give-up dialog plus result/standings step. Confirm records the give-up once,
+  clears the kept match and goes straight to the launcher configure screen (in-game) or the
+  fresh game (saved-game launcher replacement); Cancel/Escape preserves the match.
+- **T202**: A human cards phase with no playable set passes automatically and never shows
+  “Choose or skip cards” or Skip. Real sets keep the sets prompt and Skip; Skip records one
+  `skipCards` and placement works immediately. Fixes the reported New game choose/skip loop.
+- **T203**: short landscape phones use tighter edges, 44 px controls and a slim left tracker
+  of shape/count rows so the map keeps most of the screen. Desktop/tablet layouts stay intact.
+- **T204**: phone portrait uses a compact horizontal player strip (one line of map-shape and
+  country-count entries, with colour names and card counts in accessible labels/tooltips and
+  Resume in the strip while paused) and gives the reclaimed height to the map.
+- **T205**: version 0.7.2, release notes, acceptance protocol, guide/Help/README updates,
+  refreshed curated phone capture, pre-release dry run without tagging, and the milestone
+  candidate issue. No tag, pre-release or final release.
+
+Out of scope: rule or AI changes, map generators, saves/replays redesign, 0.8 itch.io and
+marketing work (#538), Google Play/iOS/synchronization. Physical-device acceptance, milestone
+review and publication approval remain owner gates; earlier approvals do not carry over.

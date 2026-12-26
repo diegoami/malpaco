@@ -37,19 +37,21 @@ tracker shows turn order and phase guidance while executed computer actions play
 at a readable pace. Cards use army amounts/effects; draw notices close after three
 unpaused seconds, while input choices still require an explicit decision.
 
-New game asks before giving up; Settings holds the scoreboard, and ? opens Help.
+New game asks one simple confirmation; Settings holds the scoreboard, and ? opens Help. A turn with no playable card set passes automatically without asking or showing Skip. Phone portrait shows a compact shape/count player strip and short landscape keeps a slim tracker so the map has more room.
 
-## 0.7.1 candidate
+## 0.7.2 candidate
 
-0.7.1 adds the **Android application** (signed arm64 APK from GitHub Releases) with durable
-private device saves: existing WebView data is imported, cleared WebView storage is restored
-before play, same-key updates continue the match, and failed saves keep the last good record
-with a visible warning. Web and Windows keep 0.7.0's **Standard** and **Hard** computer
-strength, the **Failed attack** setting and the launcher suggestion line, plus the card-plan
-fix (#533). See the [release notes](docs/releases/0.7.1/RELEASE-NOTES.md), the
-[scope](docs/plans/release-0.7.1.md) and the
-[acceptance protocol](docs/releases/0.7.1/ACCEPTANCE.md). Preparation on `release/0.7.1`
-does not tag or publish by itself.
+0.7.2 is the next Android/web/Windows candidate, built on the 0.7.1 Android foundation
+(signed arm64 APK with durable private device saves) and the 0.7.0 game rules.
+It fixes four owner-reported usability issues: New game now asks one simple “Are you sure?”
+confirmation instead of a give-up dialog and result step; a cards phase with no playable set
+passes automatically without showing a “Choose or skip cards” box or Skip in a loop; phone
+portrait uses a compact horizontal shape/count player strip that gives the map more height;
+and short landscape phones use a slim tracker so the map dominates. Rules, determinism,
+saves and replay identities are unchanged. See the [release notes](docs/releases/0.7.2/RELEASE-NOTES.md),
+the [scope](docs/plans/release-0.7.2.md) and the
+[acceptance protocol](docs/releases/0.7.2/ACCEPTANCE.md). Preparation on `release/0.7.2`
+does not tag or publish by itself; the 0.7.1-rc.1 pre-release remains an earlier candidate.
 
 ## Release 0.5.5
 

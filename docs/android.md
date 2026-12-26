@@ -1,6 +1,6 @@
 # Android application
 
-T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282) and durable saves from T198 (#286), released as Malpaco 0.7.1. The owner selected Android only and approved Tauri 2; the app wraps the released frontend and bundles the game, fonts and manual for offline use. Google Play stays deferred.
+T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282) and durable saves from T198 (#286); 0.7.2 is the current candidate (0.7.1-rc.1 is its earlier pre-release candidate). The owner selected Android only and approved Tauri 2; the app wraps the released frontend and bundles the game, fonts and manual for offline use. Google Play stays deferred.
 
 ## Build
 
@@ -52,19 +52,20 @@ anything else fails in the first job. From a clean clone, with the commit to pub
 
 ```sh
 git fetch origin
-git checkout origin/release/0.7.1          # or the commit to publish
-node -p "require('./package.json').version" # must print 0.7.1, or the tag below is rejected
-git tag v0.7.1-rc.1
-git push origin v0.7.1-rc.1
+git checkout origin/release/0.7.2          # or the commit to publish
+node -p "require('./package.json').version" # must print 0.7.2, or the tag below is rejected
+git tag v0.7.2-rc.1
+git push origin v0.7.2-rc.1
 ```
 
-Android ships in 0.7.1. Until that release's version bump reaches `package.json`, the check
-above prints the older version: do not tag then, because `v0.7.0-rc.1` would be accepted and
-would publish a public 0.7.0 pre-release.
+Android ships in 0.7.2. Until that release's version bump reaches `package.json`, the check
+above prints the older version: do not tag then, because a mismatched tag is rejected. The
+0.7.1-rc.1 pre-release remains available at
+`https://github.com/diegoami/malpaco/releases/tag/v0.7.1-rc.1`.
 
-The next candidate of the same version is `v0.7.1-rc.2`. The assets appear under
-`https://github.com/diegoami/malpaco/releases/tag/v0.7.1-rc.1` when the `release` job is green.
-On the phone, open that page, download `malpaco-0.7.1-android-arm64.apk` and open it.
+The next candidate of the same version is `v0.7.2-rc.2`. The 0.7.2 assets appear under
+`https://github.com/diegoami/malpaco/releases/tag/v0.7.2-rc.1` when the `release` job is green.
+On the phone, open that page, download `malpaco-0.7.2-android-arm64.apk` and open it.
 
 **Dry run (publishes nothing).** Change the number in `.github/prerelease/dry-run.json` on a
 `claude/**` or `task/**` branch and push. The same jobs build, sign and start-check the files;
@@ -225,4 +226,4 @@ debug-signed build, plays, writes settings/scoreboard/match state, clears WebVie
 storage, restarts, verifies restoration, then installs a newer build signed with
 the same debug key over it and verifies exact continuation. CI runs both on an
 Android emulator. Emulator evidence is not physical-device acceptance: the owner
-tests on a physical device before 0.7.1 ships.
+tests on a physical device before 0.7.2 ships.

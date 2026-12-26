@@ -336,3 +336,14 @@ The Android application moved from 0.7.0 to 0.7.1 (owner, 2026-12-25).
 - [T198](T198.md): durable Android saves (#286), after T197.
 - [T199](T199.md): 0.7.1 Android release candidate, notes and acceptance (#539), after T197, T198.
 - [T200](T200.md): 0.7.1 pre-release install notes reflect durable Android saves (#544), after T197, T198, T199.
+
+
+## 0.7.2 (usability fixes, milestone 0.7.2)
+
+[Scope and contracts](../plans/release-0.7.2.md).
+
+- [T201](T201.md): one simple confirmation for New game (#547).
+- [T202](T202.md): no-set cards phase never prompts Skip; manual Skip advances (#548).
+- [T203](T203.md): landscape gives more space to the map (#549), after T204 for shared CSS/tests.
+- [T204](T204.md): compact horizontal portrait player report and larger map (#550).
+- [T205](T205.md): 0.7.2 version, notes, acceptance and milestone candidate (#551), after T201–T204.
