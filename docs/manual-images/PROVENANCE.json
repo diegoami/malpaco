@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "0.7.2",
-  "sourceCommit": "99ea70ce4094a9fe78c88d1ec2229a88871c94e0",
-  "capturedAt": "2026-12-26T14:41:57.714Z",
+  "sourceCommit": "139beceeeb58c0497e615169db644da13b30e6d2",
+  "capturedAt": "2026-12-26T15:22:13.709Z",
   "dirty": true,
   "command": "npm run manual:refresh",
   "browser": "Version 1.63.0",
@@ -40,7 +40,7 @@
     "src/ui/provinceAction.ts": "d1bc675259be79b3e15f573046e6c4f6e267791a17e14f73c102694c0dc77184",
     "src/ui/textCommands.ts": "7d5fe555d58cb9028251c4d20455a108ab5f09ece869b8d8216b1a0540f3d5a6",
     "src/ui/referenceBattleGame.ts": "bba722002475d6f5284c6e11cc509179932bd9f1c067a832ee554c6d7966898d",
-    "src/styles.css": "8a9eac0463c6339ecde20557eda6c4943f6cce1b0376df6c76903728b4442f4e",
+    "src/styles.css": "a27d71307a66ffa32b94f4d8e2a1c1455269bf457b20b797db193e02277c58f2",
     "tests/e2e/player-manual.spec.ts": "ce2ec9ea88bb37ff6b4a146990675aa2c657a256bd2e22af14c46c9902de12be",
     "tests/e2e/event-fixture.ts": "88129172716dc8cdfcf998500a1eeb855bafdcc84420bc4547a8fade0a5890b1",
     "vite.config.ts": "ce0e73c91beb373547c6411b5a14bcf91f0bd41a9b0de58d05e06bc6270a440a",
@@ -51,11 +51,11 @@
     "index.html": "aece9ad853494f6e1555a8c6d1f7c5dfa2efe44e2d2a28ff916a121c016fcf98",
     "manual-images/launcher.png": "43cdee90da78ac2c2b5661bd5488360900e1643555cac45a5a0a9041af2c142b",
     "manual-images/map.png": "001f87ae52fb258f93b7e02936030996f2b7fe13ea6d1081ebd29f963fd15807",
-    "manual-images/phone.png": "eeb9ced01d80b1553260510274e3ad254e55e877d5bc07698e9520f2cb518f51",
+    "manual-images/phone.png": "046e1b7f6eac8f76080e3253e9654aeaf8b8338c6a6b61c266455b756983e804",
     "manual-images/attack.png": "f81e4120faae577e457d079583e09da37ab2cf567376901c2c6db5e772a9c182",
-    "manual-images/capture.png": "7a8e97f955d4076003ee86ded1e954069fa502229e1930f66600e0e5b05d9f11",
+    "manual-images/capture.png": "b07fe4b0f9f42ff9d39efb7296975b203797d96942d1a709d4c6c644433b73e3",
     "manual-images/cards.png": "dea0ca50fd47772747c90f8b8ae084ea948ae76af551d33f811bb4f9a7c50370",
-    "manual-images/event.png": "330334d35e72b59b6b82678412bbaf73f5bf2fb419595dd4669e496b8e0614d2",
+    "manual-images/event.png": "e33b175dbe1039aaad31bdddfc424668ec52fd67ca17550e4af1c574cc1efed8",
     "manual-images/results.png": "681ffd0cf381821a63981d875f3560bf9c13b9b8707f7e5a5150570f93794409"
   }
 }
