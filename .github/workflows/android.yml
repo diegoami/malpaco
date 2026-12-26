@@ -46,3 +46,67 @@ jobs:
           path: artifacts/T106-build/
           if-no-files-found: error
           retention-days: 14
+
+  storage-emulator:
+    needs: debug-apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      JAVA_HOME: ${{ github.workspace }}/artifacts/android-toolchain/jdk/jdk-21.0.13+9
+      ANDROID_HOME: ${{ github.workspace }}/artifacts/android-toolchain/sdk
+      NDK_HOME: ${{ github.workspace }}/artifacts/android-toolchain/sdk/ndk/29.0.14206865
+      IMAGE: system-images;android-34;default;x86_64
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install pinned Android toolchain
+        run: python3 tools/android/setup-linux.py
+      - name: Boot an emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          boot_sdk=/usr/local/lib/android/sdk
+          export ANDROID_HOME="$boot_sdk"
+          export ANDROID_SDK_ROOT="$boot_sdk"
+          manager="$boot_sdk/cmdline-tools/latest/bin"
+          yes | "$manager/sdkmanager" --licenses > /dev/null || true
+          "$manager/sdkmanager" "$IMAGE" emulator platform-tools > /dev/null
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          echo no | "$manager/avdmanager" create avd -n storage -k "$IMAGE" -d pixel_6
+          nohup "$boot_sdk/emulator/emulator" -avd storage -no-window -no-audio -no-boot-anim -no-snapshot \
+            -gpu swiftshader_indirect -feature -Vulkan > "$RUNNER_TEMP/emulator.log" 2>&1 &
+          emulator=$!
+          echo "$boot_sdk/platform-tools" >> "$GITHUB_PATH"
+          adb="$boot_sdk/platform-tools/adb"
+          for _ in $(seq 120); do
+            if [ "$("$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; then
+              serial=$("$adb" devices | awk '/^emulator-/{print $1; exit}')
+              echo "ANDROID_SERIAL=$serial" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            kill -0 "$emulator" 2>/dev/null || break
+            sleep 5
+          done
+          cat "$RUNNER_TEMP/emulator.log"
+          echo 'The emulator did not boot' >&2
+          exit 1
+      - name: Native snapshot instrumentation tests
+        run: node tools/android/test-snapshot.mjs --serial "$ANDROID_SERIAL"
+      - name: Durable-save clear/restart/update smoke
+        run: node tools/android/storage-upgrade-smoke.mjs --serial "$ANDROID_SERIAL"
+      - name: Upload emulator storage evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: malpaco-android-storage-emulator
+          path: |
+            artifacts/T122-native-*/
+            artifacts/T198-storage-*/
+          if-no-files-found: warn
+          retention-days: 14

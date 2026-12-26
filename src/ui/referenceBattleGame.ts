@@ -40,6 +40,7 @@ import {TurnTracker} from './turnTracker';
 import {WorldEventController} from './eventController';
 import {WorldEventView} from './eventView';
 import {connectNativeGame} from "./nativeGameHost";
+import {storage} from './storage';
 import type {NativeGameBinding} from "./nativeGameHost";
 import {NextGameSettingsDialog} from "./nextGameSettings";
 
@@ -233,7 +234,7 @@ export class ReferenceBattleGame {
   /** The player's game has no file controls; tests and development keep them (`?files`, or the stored flag). */
   private get showsFiles(): boolean {
     if (!this.presentation?.player) return true;
-    try {return new URLSearchParams(location.search).has("files") || localStorage.getItem("malpaco:files") === "1";} catch {return false;}
+    try {return new URLSearchParams(location.search).has("files") || storage.getItem("malpaco:files") === "1";} catch {return false;}
   }
 
   /** New game: in the player's game, an unfinished game is given up first (T96). */

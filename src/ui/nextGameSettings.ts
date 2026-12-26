@@ -3,6 +3,7 @@ import {defaultOptions,MAP_TYPE_CHOICES,resolveMapType} from '../core/options';
 import type {GameOptions,StartingArmiesRange,EventFrequency,MapTypeChoice} from '../core/options';
 import {h} from './dom';
 import {readButtonLabels,saveButtonLabels} from './buttonLabels';
+import {storage} from './storage';
 export const NEXT_GAME_SETTINGS_KEY='malpaco:next-game-settings';
 export type ComputerOpponents=1|2|3;
 const RANGES:readonly StartingArmiesRange[]=['1-2','1-3','1-4'];
@@ -45,7 +46,7 @@ export function parseNextGameSettings(text:string|null):NextGameSettings {
  }catch{/* Invalid preferences cannot invalidate a kept match. */}
  return defaultNextGameSettings();
 }
-export const browserNextGames:NextGameStore={get:()=>localStorage.getItem(NEXT_GAME_SETTINGS_KEY),set:text=>localStorage.setItem(NEXT_GAME_SETTINGS_KEY,text)};
+export const browserNextGames:NextGameStore={get:()=>storage.getItem(NEXT_GAME_SETTINGS_KEY),set:text=>storage.setItem(NEXT_GAME_SETTINGS_KEY,text)};
 export function readNextGameSettings(store:NextGameStore=browserNextGames):NextGameSettings {try{return parseNextGameSettings(store.get());}catch{return defaultNextGameSettings();}}
 function save(change:Partial<NextGameSettings>,store:NextGameStore):boolean {try{store.set(JSON.stringify({...readNextGameSettings(store),...change}));return true;}catch{return false;}}
 export function saveNextGameSettings(value:unknown,store:NextGameStore=browserNextGames):boolean {return opponents(value)&&save({computerOpponents:value},store);}

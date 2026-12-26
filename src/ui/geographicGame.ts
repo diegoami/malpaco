@@ -25,6 +25,7 @@ import {h} from './dom';
 import {addGame,browserScores,parseScoreboard,totalsLine} from './scoreboard';
 import type {BattleSpeed} from './battleController';
 import {nextGameOptions,readNextGameSettings} from './nextGameSettings';
+import {storage} from './storage';
 
 /** Stage selection is shared by creation and its save/presentation identity.
  * Card hands currently support a spectator or one human. Shared human hands
@@ -69,8 +70,8 @@ const STORED_GAME='malpaco:current-game';
 interface Slot {readonly game:string;readonly meta:string}
 interface GameMeta {id:string;paused:boolean;eventAck?:number;eventMarksCleared?:number}
 const local={
- get:(key:string):string|null=>{try{return localStorage.getItem(key);}catch{return null;}},
- set:(key:string,text:string|null)=>{try{if(text===null)localStorage.removeItem(key);else localStorage.setItem(key,text);}catch{/* not kept */}},
+ get:(key:string):string|null=>{try{return storage.getItem(key);}catch{return null;}},
+ set:(key:string,text:string|null)=>{try{if(text===null)storage.removeItem(key);else storage.setItem(key,text);}catch{/* not kept */}},
 };
 const readMeta=(slot:Slot):GameMeta|null=>{try{const v=JSON.parse(local.get(slot.meta)??'null');return v&&typeof v.id==='string'&&v.id?{id:v.id,paused:v.paused===true,...(Number.isSafeInteger(v.eventAck)&&v.eventAck>=0?{eventAck:v.eventAck}:{}),...(Number.isSafeInteger(v.eventMarksCleared)&&v.eventMarksCleared>=0?{eventMarksCleared:v.eventMarksCleared}:{})}:null;}catch{return null;}};
 /** T180: the presentation label of a generated map type. */
@@ -211,7 +212,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    if(raw!==null&&previousSlot){
     let loaded:LoadedVersionedMatch;
     try{loaded=decodeSaved(raw);}catch{
-     try{localStorage.setItem(previousSlot.game+'-recovery:'+newGameId(),JSON.stringify({format:'malpaco-recovery',version:1,game:raw,meta:metaRaw}));}
+     try{storage.setItem(previousSlot.game+'-recovery:'+newGameId(),JSON.stringify({format:'malpaco-recovery',version:1,game:raw,meta:metaRaw}));}
      catch{display?.error('The saved data could not be preserved. Download it before replacing this game, or free storage and try again.');return;}
      approvedStart=false;resuming=null;await instantStart(fresh);return;
     }

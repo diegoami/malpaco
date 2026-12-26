@@ -1,5 +1,6 @@
 import {h} from "./dom";
 import {glyph} from "./icons";
+import {storage} from "./storage";
 
 /**
  * T100: the scoreboard, kept in this browser only (owner, 2026-10-22: the same browser is enough;
@@ -82,8 +83,8 @@ export const totalsLine = (t: ScoreTotals): string => `Won ${t.won} · Lost ${t.
 export interface ScoreStore {get(): string | null; set(text: string | null): void}
 /** This browser's scoreboard; private modes simply keep nothing. */
 export const browserScores: ScoreStore = {
-  get: () => {try {return localStorage.getItem(SCOREBOARD_KEY);} catch {return null;}},
-  set: text => {try {if (text === null) localStorage.removeItem(SCOREBOARD_KEY); else localStorage.setItem(SCOREBOARD_KEY, text);} catch {/* not kept */}},
+  get: () => {try {return storage.getItem(SCOREBOARD_KEY);} catch {return null;}},
+  set: text => {try {if (text === null) storage.removeItem(SCOREBOARD_KEY); else storage.setItem(SCOREBOARD_KEY, text);} catch {/* not kept */}},
 };
 export function addGame(store: ScoreStore, row: ScoreRow): Scoreboard {
   const board = parseScoreboard(store.get()), next = recordGame(board, row);

@@ -1,6 +1,7 @@
 import {h,s} from "./dom";
 import {glyph} from "./icons";
 import {seatLook} from "./palette";
+import {storage} from "./storage";
 
 export type Surface = "actions" | "menu" | "countries";
 /**
@@ -44,12 +45,12 @@ export const CARD_POSITION_KEY = "malpaco:card-position";
 interface CardPosition {x: number; y: number}
 function keptPosition(): CardPosition | null {
   try {
-    const value = JSON.parse(localStorage.getItem(CARD_POSITION_KEY) ?? "null");
+    const value = JSON.parse(storage.getItem(CARD_POSITION_KEY) ?? "null");
     return value && Number.isFinite(value.x) && Number.isFinite(value.y) ? {x: value.x, y: value.y} : null;
   } catch {return null;}
 }
 function keepPosition(position: CardPosition | null): void {
-  try {if (position) localStorage.setItem(CARD_POSITION_KEY, JSON.stringify(position)); else localStorage.removeItem(CARD_POSITION_KEY);} catch {/* not kept */}
+  try {if (position) storage.setItem(CARD_POSITION_KEY, JSON.stringify(position)); else storage.removeItem(CARD_POSITION_KEY);} catch {/* not kept */}
 }
 /** A new game puts cards back in their corners (T101). */
 export function forgetCardPosition(): void {keepPosition(null);}
