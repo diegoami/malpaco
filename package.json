@@ -13,9 +13,10 @@
     "build": "tsc --noEmit -p src/core && tsc --noEmit && vite build",
     "package:playable": "node tools/release/package-playable.mjs",
     "preview": "vite preview --port 4173 --strictPort",
-    "test": "node --test tests/dev-watch/*.test.mjs && vitest run",
+    "test": "node --test tests/dev-watch/*.test.mjs tests/android/*.test.mjs && vitest run",
     "e2e": "playwright test",
     "android:build:debug": "node tools/android/build-debug.mjs",
+    "android:build:release": "node tools/android/build-release.mjs",
     "android:dev": "tauri android dev",
     "windows:build": "node tools/windows/build.mjs",
     "windows:smoke": "node tools/windows/smoke.mjs"
