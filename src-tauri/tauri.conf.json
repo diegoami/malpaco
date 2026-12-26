@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Malpaco",
-  "version": "0.3.0-alpha.1",
+  "version": "../package.json",
   "identifier": "io.github.diegoami.malpaco",
   "build": {
     "frontendDist": "../release/malpaco-playable",
