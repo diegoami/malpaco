@@ -73,6 +73,8 @@ for(const size of [{width:390,height:844},{width:400,height:667},{width:360,heig
    await page.getByRole('button',{name:'Make turn widget smaller',exact:true}).click();expect((await box(tracker)).width).toBeLessThan(normal);
    await page.getByRole('button',{name:'Make turn widget larger',exact:true}).click();await page.getByRole('button',{name:'Make turn widget larger',exact:true}).click();
    if(size.width>320)expect((await box(tracker)).width).toBeGreaterThan(normal);else{expect((await box(tracker)).width).toBe(normal);expect(await titleFont()).toBeGreaterThan(normalFont);}
+   const enlargedRows=await rows.evaluateAll(ns=>ns.map(n=>{const r=n.getBoundingClientRect();return r.y+r.height/2;}));
+   expect(Math.max(...enlargedRows)-Math.min(...enlargedRows),'enlarged paused seat entries keep one line').toBeLessThanOrEqual(4);
    expect(await page.evaluate(()=>localStorage.getItem('malpaco:current-game'))).toBe(text);
   }finally{await context.close();}
  });
@@ -119,6 +121,27 @@ for(const size of [{width:844,height:390},{width:667,height:375}]){
    expect(overlap({x:extent.left,y:extent.top,width:extent.width,height:extent.height},track)).toBe(0);
    expect(await page.locator('#geographic-map').getAttribute('data-camera-zoom')).toBe('1');
    expect(await page.evaluate(()=>localStorage.getItem('malpaco:current-game'))).toBe(text);
+  }finally{await context.close();}
+ });
+}
+
+
+for(const size of [{width:844,height:390},{width:667,height:375}]){
+ test(`landscape icons ${size.width}x${size.height}: Resume is a 44px button with its glyph inside`,async({browser})=>{
+  test.setTimeout(60000);
+  const {context,page}=await open(browser,size,'icons');
+  try{
+   const resume=page.locator('#resume-turn-button');await expect(resume).toBeVisible();
+   await expect(resume).toHaveClass(/game-mobile-command/);
+   const rb=await box(resume);
+   expect(rb.width).toBeGreaterThanOrEqual(44);expect(rb.width).toBeLessThanOrEqual(48);
+   expect(rb.height).toBeGreaterThanOrEqual(44);expect(rb.height).toBeLessThanOrEqual(48);
+   const glyph=resume.locator('svg.mobile-command-symbol');await expect(glyph).toBeVisible();
+   const gb=await box(glyph);
+   expect(gb.x).toBeGreaterThanOrEqual(rb.x-1);expect(gb.y).toBeGreaterThanOrEqual(rb.y-1);
+   expect(gb.x+gb.width).toBeLessThanOrEqual(rb.x+rb.width+1);expect(gb.y+gb.height).toBeLessThanOrEqual(rb.y+rb.height+1);
+   expect(await resume.evaluate(n=>{const r=n.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return !!hit&&n.contains(hit);})).toBe(true);
+   await expect(resume).toHaveAccessibleName('Resume game');
   }finally{await context.close();}
  });
 }

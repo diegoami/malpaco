@@ -197,7 +197,7 @@ test.describe('computer turns',()=>{
   await page.locator('#open-game-menu').click();await page.locator('#game-log-button').click();const log=page.locator('dialog.game-event-log');
   const text=await log.textContent()??'';for(const name of ['You','Orange','Green','Purple'])expect(text).toContain(` · ${name} · `);expect(text).not.toMatch(/Seat \d/);await page.keyboard.press('Escape');
   expect(await page.locator('[data-country]').evaluateAll(ns=>ns.map(n=>n.getAttribute('aria-label')).filter(l=>/Seat \d/.test(l??'')))).toEqual([]);
-  // The result standings: giving up shows the seats as they stand.
+  // The single New game confirmation cancels without changing the game.
   await page.locator('#open-game-menu').click();await page.getByRole('button',{name:'New game',exact:true}).click();
   const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();await expect(dialog).toContainText('Are you sure?');
   await expect(page.locator('#give-up-standings')).toHaveCount(0);await page.locator('#give-up-cancel').click();await expect(dialog).toBeHidden();

@@ -24,7 +24,7 @@ export class CardView {
   // The instructions stay for assistive technology; the screen shows only the buttons.
   const say=(text:string)=>actions.append(h('p',{class:'visually-hidden'},text));
   if(v.phase==='sets'){
-   say(v.sets.length?'Choose at most one set, or skip.':'No set available. Skip to placement.');
+   say(v.sets.length?'Choose at most one set, or skip.':'No set available. The cards phase passes automatically.');
    // Two sets of the same cards are one choice to the player: one button each, named by its Wilds.
    const offered=new Set<string>();
    for(const set of v.sets){

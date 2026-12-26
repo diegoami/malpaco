@@ -101,6 +101,19 @@ test('New game asks one simple confirmation, cancels safely, then opens the laun
  expect(deserializeVersionedMatch((await record(page))!).options.seed).toBe(await seedShown(page));
 });
 
+test('New game confirmation uses clear icon-mode New game and Cancel buttons',async({page})=>{
+ await page.addInitScript(()=>localStorage.setItem('malpaco:button-labels','icons'));
+ await opened(page);
+ await openSurface(page,'settings');await page.locator('#new-game-button').click();
+ const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
+ const yes=page.locator('#give-up-confirm'),no=page.locator('#give-up-cancel');
+ await expect(yes.locator('svg.mobile-command-symbol')).toHaveAttribute('data-command-shape','new-game');await expect(no.locator('svg.mobile-command-symbol')).toHaveAttribute('data-command-shape','close');
+ await expect(yes).toHaveAccessibleName('New game');await expect(no).toHaveAccessibleName('Cancel');
+ for(const b of [yes,no]){const r=(await b.boundingBox())!,g=(await b.locator('svg.mobile-command-symbol').boundingBox())!;
+  expect(g.x).toBeGreaterThanOrEqual(r.x-1);expect(g.y).toBeGreaterThanOrEqual(r.y-1);expect(g.x+g.width).toBeLessThanOrEqual(r.x+r.width+1);expect(g.y+g.height).toBeLessThanOrEqual(r.y+r.height+1);}
+ await page.locator('#give-up-cancel').click();await expect(dialog).toBeHidden();
+});
+
 test('unreadable records wait for a deliberate replacement and retain a recovery copy',async({page})=>{
  const seen=errors(page);
  for(const text of ['{not json','{"format":"malpaco-match","version":2,"actions":"nope"}']){

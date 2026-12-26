@@ -44,6 +44,9 @@ test('fresh human-first no-set start never shows Choose or skip cards, passes on
  await page.getByRole('button',{name:'Start game',exact:true}).click();
  await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
  await expect(page.locator('#phase-announcement')).toContainText('Game begins in 3');
+ const assistive=await page.locator('section.card-interactions[aria-label="Cards"]').textContent();
+ expect(assistive).toContain('No set available. The cards phase passes automatically.');
+ expect(assistive).not.toContain('Skip to placement');
  // While the countdown holds the fresh game, the no-set phase must not open a choice or offer Skip.
  for(const elapsed of [0,1000,1000]){
   if(elapsed)await page.clock.runFor(elapsed);
