@@ -543,7 +543,9 @@ export class ReferenceBattleGame {
       for (const el of [this.action, this.cardControls.el, this.phaseActions].flatMap(node => [...node.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button,input")])) el.disabled = true;
       this.action.querySelector(".hint")?.replaceChildren(document.createTextNode(this.controller.playbackPaused ? "Game paused. Resume when ready; New game remains available." : "Computer turn. Start a new game at any time."));
     }
-    const required = worldPending||feedbackPending?null:this.controller.cardAcknowledgmentPending ? "Card draw notice" : this.cards.view.phase === "discard" ? "Discard a card to continue" : this.cards.view.phase === "raid-target" ? (this.cards.view.selectedTarget ? "Confirm army reduction" : "Army reduction · choose an enemy country") : this.cards.view.phase === "sets" ? "Choose or skip cards" : state.pendingCapture ? "Confirm capture move-in" : mode === "move" && (!this.presentation?.player || from && to) ? "Choose a friendly move" : state.phase === "human-loss" ? "Choose Watch computers or Stop game" : state.result ? "View game result" : null;
+    // T202: a no-set cards phase passes automatically; it never becomes a required choice or shows Skip.
+    const cardChoice = this.cards.view.phase === "sets" && this.cards.view.sets.length > 0;
+    const required = worldPending||feedbackPending?null:this.controller.cardAcknowledgmentPending ? "Card draw notice" : this.cards.view.phase === "discard" ? "Discard a card to continue" : this.cards.view.phase === "raid-target" ? (this.cards.view.selectedTarget ? "Confirm army reduction" : "Army reduction · choose an enemy country") : cardChoice ? "Choose or skip cards" : state.pendingCapture ? "Confirm capture move-in" : mode === "move" && (!this.presentation?.player || from && to) ? "Choose a friendly move" : state.phase === "human-loss" ? "Choose Watch computers or Stop game" : state.result ? "View game result" : null;
     const mover = activePlayer(state), result = state.result, winner = state.players.find(p => p.id === state.winner);
     const gamePaused = this.controller.playbackPaused;
     const phase = result ? state.phase === "human-loss" ? "Human seats eliminated" : "Game over" : this.panel.el.querySelector("#turn-phase")?.textContent ?? state.phase;
@@ -608,7 +610,7 @@ export class ReferenceBattleGame {
     if (restore) this.playbackPause.focus({preventScroll: true});
     this.placeCard();
     if(worldPending||feedbackPending){this.phaseActions.style.display='none';if(this.chrome?.openSurface==='actions')this.chrome.close(false);}
-    const guidance={mode:this.controller.view.mode,cardPhase:this.cards.view.phase,paused:gamePaused,worldPending,cardReward:this.controller.cardRewardAcknowledgmentPending,...(this.feedback?.frame?{feedbackSeat:this.feedback.frame.seat,feedbackKind:this.feedback.frame.kind}:{})};
+    const guidance={mode:this.controller.view.mode,cardPhase:this.cards.view.phase,cardSets:this.cards.view.sets.length,paused:gamePaused,worldPending,cardReward:this.controller.cardRewardAcknowledgmentPending,...(this.feedback?.frame?{feedbackSeat:this.feedback.frame.seat,feedbackKind:this.feedback.frame.kind}:{})};
     const guide=this.turnTracker?.render(state,guidance,odds);
     if(this.announcementTimer){
       const last=this.controller.view.lastOutcome,held=gamePaused||worldPending||this.controller.cardRewardAcknowledgmentPending;
