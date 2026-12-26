@@ -2,7 +2,6 @@ import type { GameState } from "../core";
 import { h } from "./dom";
 import { iconButton } from "./icons";
 import type { BattleController } from "./battleController";
-import { finalStandings } from "../core/victory";
 import { seatName } from "./palette";
 
 /**
@@ -88,43 +87,27 @@ export function decidedBy(standings: readonly { readonly countries: number; read
 }
 
 /**
- * T96: New game in the player's game asks first, then shows the given-up result (the standings
- * as they stand) before a fresh game starts. While it is open, computer play waits.
+ * T201: New game in the player's game asks one simple question first. Confirming ends and records
+ * the current match once and goes straight to the next game (no intermediate result card).
  */
 export class GiveUpDialog {
   readonly dialog = h("dialog", { id: "give-up-dialog", class: "game-help give-up", "aria-labelledby": "give-up-title" });
-  private result = false;
+  private done = false;
   constructor(private readonly hooks: { open: () => void; keep: () => void; giveUp: () => void; newGame: () => void }) {
-    // The result card has no way back: Escape there starts nothing, it simply stays.
-    this.dialog.addEventListener("cancel", event => { if (this.result) event.preventDefault(); });
-    this.dialog.addEventListener("close", () => { if (!this.result) this.hooks.keep(); });
+    this.dialog.addEventListener("cancel", event => { event.preventDefault(); this.dialog.close(); });
+    this.dialog.addEventListener("close", () => { if (!this.done) this.hooks.keep(); });
   }
   ask(): void {
-    this.result = false;
-    const yes = h("button", { type: "button", id: "give-up-confirm", class: "primary" }, "Give up");
-    const no = h("button", { type: "button", id: "give-up-cancel" }, "Keep playing");
-    yes.onclick = () => { this.result = true; this.hooks.giveUp(); };
+    this.done = false;
+    const yes = h("button", { type: "button", id: "give-up-confirm", class: "primary" }, "New game");
+    const no = h("button", { type: "button", id: "give-up-cancel" }, "Cancel");
+    yes.onclick = () => { this.done = true; this.dialog.close(); this.hooks.giveUp(); this.hooks.newGame(); };
     no.onclick = () => this.dialog.close();
-    this.dialog.replaceChildren(h("h2", { id: "give-up-title" }, "Give up this game?"),
-      h("p", {}, "The game ends here and a new one starts on another seed."), h("div", { class: "help-actions" }, yes, no));
+    this.dialog.replaceChildren(h("h2", { id: "give-up-title" }, "Start a new game?"),
+      h("p", {}, "Are you sure? Your current game will end and be replaced."), h("div", { class: "help-actions" }, yes, no));
     this.hooks.open();
     if (!this.dialog.open) this.dialog.showModal();
     no.focus();
   }
-  /** The result card: the seats as they stood when the game was given up. */
-  showResult(state: GameState, totals?: string): void {
-    const again = h("button", { type: "button", id: "give-up-new-game", class: "primary" }, "New game");
-    again.onclick = () => { this.dialog.close(); this.hooks.newGame(); };
-    this.dialog.replaceChildren(h("h2", { id: "give-up-title" }, "You gave up"),
-      h("p", { id: "give-up-reason", class: "card-note" }, `Game given up in round ${state.turnNumber}`),
-      ...(totals ? [h("p", { id: "give-up-totals", class: "card-note result-totals" }, totals)] : []),
-      h("table", { id: "give-up-standings" }, h("caption", {}, "Countries and armies"),
-        h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Seat"), h("th", { scope: "col" }, "Countries"), h("th", { scope: "col" }, "Armies"))),
-        h("tbody", {}, ...finalStandings(state).map(row => h("tr", { "data-result-player": row.player },
-          h("th", { scope: "row" }, seatName(state.players, row.player)),
-          h("td", {}, String(row.countries)), h("td", {}, String(row.armies)))))),
-      h("div", { class: "help-actions" }, again));
-    again.focus();
-  }
-  dispose(): void { this.result = true; if (this.dialog.open) this.dialog.close(); this.dialog.remove(); }
+  dispose(): void { this.done = true; if (this.dialog.open) this.dialog.close(); this.dialog.remove(); }
 }

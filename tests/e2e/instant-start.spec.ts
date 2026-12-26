@@ -81,18 +81,20 @@ test('a refresh resumes the identical match: the same record, history, RNG and b
  expect(seen).toEqual([]);
 });
 
-test('New game asks first, shows the given-up result, then starts a different seed',async({page})=>{
+test('New game asks one simple confirmation, cancels safely, then opens the launcher for a different seed',async({page})=>{
  await opened(page);const first=await seedShown(page);
  await openSurface(page,'settings');await page.locator('#new-game-button').click();
- const dialog=page.getByRole('dialog',{name:'Give up this game?'});await expect(dialog).toBeVisible();
- // Keep playing changes nothing.
+ const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
+ await expect(dialog).toContainText('Are you sure?');
+ // Cancel changes nothing.
  await page.locator('#give-up-cancel').click();await expect(dialog).toBeHidden();expect(await seedShown(page)).toBe(first);
  await openSurface(page,'settings');await page.locator('#new-game-button').click();
  await page.locator('#give-up-confirm').click();
- const result=page.getByRole('dialog',{name:'You gave up'});await expect(result).toBeVisible();
- await expect(result.locator('#give-up-standings tbody tr')).toHaveCount(4);
+ await expect(dialog).toBeHidden();
+ await expect(page.locator('#game-launcher')).toBeVisible();
  expect(await record(page)).toBeNull();
- await page.keyboard.press('Escape');await expect(result).toBeVisible();
+ await expect(page.getByRole('dialog',{name:'You gave up'})).toHaveCount(0);
+ await page.keyboard.press('Escape');await expect(page.locator('#game-launcher')).toBeVisible();
  await startFromResult(page);
  await expect.poll(()=>seedShown(page).catch(()=>first)).not.toBe(first);
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46);

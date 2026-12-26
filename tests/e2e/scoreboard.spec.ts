@@ -54,8 +54,10 @@ async function board(p:Page){
  });
 }
 async function giveUp(p:Page){
- await openSurface(p,'menu');await p.locator('#new-game-button').click();await p.locator('#give-up-confirm').click();
- const result=p.getByRole('dialog',{name:'You gave up'});await expect(result).toBeVisible();return result;
+ await openSurface(p,'menu');await p.locator('#new-game-button').click();
+ const dialog=p.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
+ await p.locator('#give-up-confirm').click();await expect(dialog).toBeHidden();
+ await expect(p.locator('#game-launcher')).toBeVisible({timeout:30000});
 }
 /** A winning command may draw a card; acknowledge that notice before checking the result. */
 async function winningNotice(p:Page){
@@ -71,9 +73,8 @@ test.beforeEach(({},info)=>{test.skip(info.project.name!=='1280x800','one size: 
 test('a give-up adds exactly one Gave up row and the totals change by one; a reload adds no other',async({page})=>{
  const seen=errors(page);await visitGame(page,'/');await map(page);const seed=await seedShown(page);
  expect(await board(page)).toEqual({totals:['0','0','0','0','–'],rows:[]});
- const result=await giveUp(page);
- await expect(result.locator('#give-up-totals')).toHaveText('Won 0 · Lost 0 · Gave up 1');
- // A reload on the result card: the game was recorded, never again.
+ await giveUp(page);
+ // The launcher is open and the game was recorded; a reload and new game record it never again.
  await reloadGame(page);await map(page);
  const after=await board(page);expect(after.totals).toEqual(['1','0','0','1','0%']);
  expect(after.rows).toHaveLength(1);expect(after.rows[0]!.slice(1)).toEqual(['Gave up','Defender wins ties','1',expect.stringMatching(/^\d+$/),String(seed)]);
@@ -148,7 +149,7 @@ test('Reset asks first; clearing empties the totals and the list',async({page})=
 test('a corrupt scoreboard starts empty without a page error, and the next game is its first row',async({page})=>{
  const seen=errors(page);await keepOnce(page,{[SCORES]:'{"version":1,"totals":'});await visitGame(page,'/');await map(page);
  expect(await board(page)).toEqual({totals:['0','0','0','0','–'],rows:[]});
- await expect((await giveUp(page)).locator('#give-up-totals')).toHaveText('Won 0 · Lost 0 · Gave up 1');
+ await giveUp(page);
  expect(JSON.parse((await read(page,SCORES))!).totals).toEqual({won:0,lost:0,gaveUp:1});
  expect(seen).toEqual([]);
 });
@@ -172,28 +173,21 @@ test('the result card shows the totals line at phone size',async({page})=>{
  const box=(await page.locator('#victory-totals').boundingBox())!;expect(box.x+box.width).toBeLessThanOrEqual(390);
 });
 
-test('the give-up dialog is padded like the result card in both stages, with its totals line beside the standings (play-test finding)',async({page})=>{
+test('the single New game confirmation is padded, asks Are you sure, and continues straight to the launcher',async({page})=>{
  await page.setViewportSize({width:390,height:844});await visitGame(page,'/');await map(page);
  const dialog=page.locator('#give-up-dialog');
- /** Every part sits at least 12 px inside the dialog's edges; buttons are 44 px tall. */
- const inset=async()=>{
-  // Measured once the dialog's opening animation has settled.
-  await dialog.evaluate(d=>Promise.all(d.getAnimations({subtree:true}).map(a=>a.finished)));
-  const box=(await dialog.boundingBox())!;
-  for(const part of await dialog.locator(':scope > *, .help-actions button').all()){const r=(await part.boundingBox())!;
-   expect(r.x-box.x,'left inset').toBeGreaterThanOrEqual(12);expect(box.x+box.width-(r.x+r.width),'right inset').toBeGreaterThanOrEqual(12);}
-  for(const button of await dialog.locator('button').all())expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
- };
  await openSurface(page,'menu');await page.locator('#new-game-button').click();await expect(dialog).toBeVisible();
- await inset();
+ await dialog.evaluate(d=>Promise.all(d.getAnimations({subtree:true}).map(a=>a.finished)));
+ const box=(await dialog.boundingBox())!;
+ for(const part of await dialog.locator(':scope > *, .help-actions button').all()){const r=(await part.boundingBox())!;
+  expect(r.x-box.x,'left inset').toBeGreaterThanOrEqual(12);expect(box.x+box.width-(r.x+r.width),'right inset').toBeGreaterThanOrEqual(12);}
+ for(const button of await dialog.locator('button').all())expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+ await expect(dialog.getByRole('heading',{name:'Start a new game?'})).toBeVisible();
+ await expect(dialog).toContainText('Are you sure?');await expect(dialog.getByRole('button',{name:'New game',exact:true})).toBeVisible();await expect(dialog.getByRole('button',{name:'Cancel',exact:true})).toBeVisible();
  const [yes,no]=[(await page.locator('#give-up-confirm').boundingBox())!,(await page.locator('#give-up-cancel').boundingBox())!];
  expect(no.x-(yes.x+yes.width),'a gap between the buttons').toBeGreaterThanOrEqual(8);
- await page.locator('#give-up-confirm').click();await expect(dialog.getByRole('heading',{name:'You gave up'})).toBeVisible();
- await inset();
- // The standings read as a table: Seat left, the numbers right, and the totals line just above it.
- const align=(sel:string)=>dialog.locator(sel).first().evaluate(n=>getComputedStyle(n).textAlign);
- expect([await align('thead th:first-child'),await align('tbody th'),await align('tbody td')]).toEqual(['left','left','right']);
- const totals=(await dialog.locator('#give-up-totals').boundingBox())!,table=(await dialog.locator('#give-up-standings').boundingBox())!;
- expect(table.y-(totals.y+totals.height)).toBeLessThanOrEqual(24);
- await page.waitForTimeout(300);await shots('give-up-result',page);
+ await page.waitForTimeout(200);await shots('give-up-confirm',page);
+ await page.locator('#give-up-confirm').click();
+ await expect(dialog).toBeHidden();await expect(page.locator('#game-launcher')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'You gave up'})).toHaveCount(0);await expect(page.locator('#give-up-standings')).toHaveCount(0);
 });

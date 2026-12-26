@@ -22,7 +22,7 @@ test('launcher offers a persistent Icons/Text preference without starting a game
  await choice.selectOption('icons');await expect(page.locator('#start-game svg')).toBeVisible();await expect(page.locator('[data-country]')).toHaveCount(0);
  await page.reload();await expect(choice).toHaveValue('icons');await choice.selectOption('text');await expect(page.locator('#start-game')).toHaveText(/Start game/i);
  await choice.selectOption('icons');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await page.clock.runFor(3000);
- await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await page.locator('#give-up-new-game').click();await expect(choice).toHaveValue('icons');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#new-game-button svg')).toBeVisible();
+ await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await expect(page.locator('#game-launcher')).toBeVisible();await expect(choice).toHaveValue('icons');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#new-game-button svg')).toBeVisible();
 });
 test('dual map actions honor Text through updates, resizes and reload; Icons switch immediately without changing the match',async({page})=>{
  const f=await battle(page);await activate(page.locator(`[data-country="${f.from}"]`));

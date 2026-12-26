@@ -129,10 +129,16 @@ export async function visitGame(page: Page, url: string): Promise<void> {
 export async function reloadGame(page: Page): Promise<void> {
  await page.reload();await startGameIfNeeded(page);
 }
-/** Result → Settings → Start is an explicit new-game action. */
+/** After confirming New game, either the launcher opens (in-game) or a fresh game starts directly (launcher replacement). */
 export async function startFromResult(page: Page): Promise<void> {
- await page.locator('#give-up-new-game').click();
- await expect(page.locator('#game-launcher')).toBeVisible();await startGameIfNeeded(page);
+ await page.waitForFunction(()=>!!document.querySelector('#game-launcher')||!!document.querySelector('#geographic-map [data-country]'),undefined,{timeout:60000});
+ if (await page.locator('#game-launcher').isVisible()) { await startGameIfNeeded(page); return; }
+ await expect(page.locator('#geographic-map [data-country]').first()).toBeVisible({timeout:60000});
+ const countdown=page.locator('#phase-announcement[data-kind="countdown"]');
+ if(await countdown.isVisible()){
+  await page.clock.runFor(3000);
+  await expect(countdown).toBeHidden({timeout:10000});
+ }
 }
 
 /** Player notices use X; diagnostic adapters retain their Continue button. */
