@@ -43,10 +43,12 @@ for(const [label,sizes] of [['matrix',MATRIX],['seams',SEAMS],['browser zoom 200
   test.setTimeout(120_000);
   await pendingCapture(page);const before=await savedText(page);
   await openSurface(page,'actions');const draft=await page.locator('#capture-amount').getAttribute('min');await page.locator('#capture-amount').fill(draft!);
+  // T208: a resize or a turned phone keeps the very same Confirm button, so a tap in progress is never lost.
+  const confirm=page.locator('#confirm-capture-button');await confirm.evaluate(n=>Reflect.set(n,'kept',true));
   for(const size of sizes){
    await page.setViewportSize(size);await settle(page);
    const a=await audit(page);expect(a,`${size.width}×${size.height}`).toEqual({sideways:false,outside:[],overlaps:[],dupes:[]});
-   await openSurface(page,'actions');await reachableInCard(page.locator('#confirm-capture-button'));
+   await openSurface(page,'actions');await reachableInCard(confirm);expect(await confirm.evaluate(n=>Reflect.get(n,'kept')),`${size.width}×${size.height}: Confirm was rebuilt`).toBe(true);
    await expect(page.locator('#capture-amount')).toHaveValue(draft!);
    await expect(page.locator('#game-pause-button')).toBeInViewport({ratio:1});
    if(size.width<=390||size.height<=400)await page.screenshot({path:info.outputPath(`${label.split(' ')[0]}-${size.width}x${size.height}.png`)});

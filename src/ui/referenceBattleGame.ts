@@ -286,7 +286,7 @@ export class ReferenceBattleGame {
     if(this.presentation?.player){window.addEventListener(COMPUTER_SPEED_CHANGED,this.onComputerSpeed);window.addEventListener("storage",this.onComputerSpeedStorage);}
     window.addEventListener("resize", this.onResize);
     // Only a staged attack's odds move between the turn widget and a notice; anything else keeps its nodes and focus.
-    this.stopLayout = onPhoneLayoutChange(() => {const {from, to} = this.controller.view; if (this.mounted && !this.disposed && from && to) this.render();});
+    this.stopLayout = onPhoneLayoutChange(() => {if (this.mounted && !this.disposed && this.oddsShown) this.render();});
     this.mounted = true;
     this.render();
   }
@@ -318,6 +318,7 @@ export class ReferenceBattleGame {
   private readonly onComputerSpeed=()=>{if(!this.disposed)this.controller.setSpeed(readComputerSpeed());};
   private readonly onComputerSpeedStorage=(event:StorageEvent)=>{if(event.key===COMPUTER_SPEED_KEY||event.key===null)this.onComputerSpeed();};
   private newGameButton: HTMLButtonElement | null = null;
+  private oddsShown = false;
   private stopLayout: (() => void) | null = null;
   private readonly onResize = () => { if (this.mounted && !this.disposed) this.placeCard(); };
 
@@ -591,6 +592,7 @@ export class ReferenceBattleGame {
     if(this.turnTracker&&!this.refusal)notice=changes&&notice?.action?{title:'Changes since your last turn',action:notice.action,persistent:true}:null;
     // T190: under the original failed-attack rule a staged pair shows its odds, in the turn widget or, while that is hidden, as a notice.
     const odds=quiet&&state.phase==='attack'&&mode!=='move'&&from&&to&&whyNot(state,from,to)===''?oddsLine(state,from,to):null;
+    this.oddsShown=odds!==null;
     if(odds&&!this.refusal&&(this.turnTracker?.folded||phoneLayout()))notice={title:odds,persistent:true};
     const status = {seat: state.phase === "human-loss" ? null : Math.max(0, state.players.indexOf((result ? winner : undefined) ?? mover!)), notice, pool: state.phase === "reinforce" && !result && !computer && mover?.kind==='human' ? state.reinforcementPool : null, result: !!result};
     // A required choice, or a staged attack pair, brings its card up once.
