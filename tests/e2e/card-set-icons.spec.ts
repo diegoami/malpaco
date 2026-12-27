@@ -1,3 +1,4 @@
+import {resumeSaved} from './shell';
 import {test,expect} from '@playwright/test';
 import {activePlayer,apply,classifyCardSet,deserializeVersionedMatch} from '../../src/core';
 import type {Page} from '@playwright/test';
@@ -19,7 +20,7 @@ function example(){
 async function start(page:Page,mode:string,paused=false){
  const f=example();await page.clock.install();await page.clock.pauseAt(new Date());
  await page.addInitScript(({text,mode,paused})=>{localStorage.setItem('malpaco:current-game',text);localStorage.setItem('malpaco:current-game-meta',JSON.stringify({id:'set-icons',paused}));localStorage.setItem('malpaco:button-labels',mode);},{text:f.text,mode,paused});
- await page.goto('/');await page.locator('#resume-game').click();await expect(page.locator('[data-country]').first()).toBeVisible();await page.evaluate(()=>document.fonts.ready);await page.clock.runFor(3000);return f;
+ await page.goto('/');await expect(page.locator('#resume-game')).toBeVisible();await resumeSaved(page);await expect(page.locator('[data-country]').first()).toBeVisible();await page.evaluate(()=>document.fonts.ready);await page.clock.runFor(3000);return f;
 }
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewport matrix'));
 for(const size of sizes)for(const mode of ['text','icons','auto'])test(`${size.width} ${mode}: three-card icon alternatives match hand choices and commit exactly one set`,async({page})=>{

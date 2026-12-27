@@ -3,7 +3,7 @@ import type {Browser,Page} from '@playwright/test';
 import {humanHandFixture} from './event-fixture';
 import {deserializeVersionedMatch,serializeVersionedMatch} from '../../src/core';
 import {apply} from '../../src/core/rules';
-import {visitGame} from './shell';
+import {resumeSaved} from './shell';
 
 /** A real retained player game in placement, paused so the map is still while we measure. */
 function placementFixture(){
@@ -15,7 +15,7 @@ async function open(browser:Browser,size:{width:number;height:number},mode='text
  const context=await browser.newContext({viewport:size});const page=await context.newPage();
  const text=placementFixture();
  await page.addInitScript(({text,mode,paused})=>{localStorage.setItem('malpaco:current-game',text);localStorage.setItem('malpaco:current-game-meta',JSON.stringify({id:'map-space',paused}));localStorage.setItem('malpaco:button-labels',mode);},{text,mode,paused});
- await page.goto('/');await page.getByRole('button',{name:'Resume saved game',exact:true}).click();
+ await page.goto('/');await expect(page.getByRole('button',{name:'Resume saved game',exact:true})).toBeVisible();await resumeSaved(page);
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
  await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(150);
  return {context,page,text};

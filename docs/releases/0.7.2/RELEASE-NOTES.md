@@ -9,8 +9,8 @@ Usability fixes on the 0.7.1 Android application (durable saves) and the 0.7.0 g
   once with your next-game settings: no launcher, no Start step and no Resume. Cancel/Escape
   keeps the current match. The start screen shows Resume saved game and New game together.
 - **No Resume in a new game**: on Android, an earlier interruption (a locked screen, another app)
-  made every new game open paused. A new game now always plays; a kept game still waits for
-  Resume after an interruption.
+  made every new game open paused. A new game now always plays, and one tap on Resume saved
+  game plays on, with no second Resume. Resume still appears when you return to a running game.
 - **No-set cards phase never loops**: a turn with no playable card set passes automatically to
   placement and never shows a “Choose or skip cards” box or Skip. This fixes the fresh-game
   prompt with a disabled Skip during the start countdown. When a real set exists, the sets

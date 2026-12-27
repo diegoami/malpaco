@@ -25,7 +25,8 @@ marketing plan is #538 and is outside this release.
   opened from the launcher). Confirm records one give-up, and starts the next
   game directly with the kept next-game settings, in-game, from a result and from the start
   screen (T208): no launcher, no “You gave up” result and no Resume, also after an Android
-  interruption. A kept game still waits for Resume.
+  interruption. Resume saved game plays at once, with no second Resume; a running
+  game that is interrupted still waits for Resume.
 - **T202 cards phase**: in a fresh human-first game with no playable set, no Choose/Skip drawer,
   Skip button or choose/skip instruction appears during the countdown; after the countdown one
   `skipCards` is recorded automatically and placement works. With a real set, Skip is visible,

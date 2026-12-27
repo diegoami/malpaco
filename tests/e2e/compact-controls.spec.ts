@@ -6,7 +6,7 @@ import {apply} from '../../src/core/rules';
 import {decideComputerAction} from '../../src/core/computer';
 import {computerView} from '../../src/core/computer-view';
 import {deserializeVersionedMatch,serializeVersionedMatch,GEOGRAPHIC_EVENT_MATCH_IDENTITY} from '../../src/core/match-save';
-import {visitGame,openLauncherSettings} from './shell';
+import {visitGame,openLauncherSettings,resumeSaved} from './shell';
 import {humanHandFixture} from './event-fixture';
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewports'));
 const KEY='malpaco:current-game';
@@ -24,13 +24,15 @@ test('default has three modes and preserves the chosen mode on reload',async({pa
  await page.goto('/');const choice=page.getByLabel('Button labels',{exact:true});await expect(choice.locator('option')).toHaveText(['Text','Icons','Text 2 turns, then Icons']);await expect(choice).toHaveValue('auto');await openLauncherSettings(page);
  await choice.selectOption('text');await page.reload();await expect(choice).toHaveValue('text');await openLauncherSettings(page);await choice.selectOption('icons');await page.reload();await expect(choice).toHaveValue('icons');
 });
-test('automatic faces count two personal turns and resume without changing match bytes',async({page})=>{
+test('automatic faces count two personal turns and resume without changing the match',async({page})=>{
  await page.clock.install();await page.clock.pauseAt(new Date());
  for(const [ended,text] of personalTurns()){
-  await page.goto('/');await page.evaluate(({key,text})=>{localStorage.setItem(key,text);localStorage.setItem(key+'-meta',JSON.stringify({id:'personal-turns',paused:true}));localStorage.removeItem('malpaco:button-labels');},{key:KEY,text});await page.reload();await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);
+  await page.goto('/');await page.evaluate(({key,text})=>{localStorage.setItem(key,text);localStorage.setItem(key+'-meta',JSON.stringify({id:'personal-turns',paused:true}));localStorage.removeItem('malpaco:button-labels');},{key:KEY,text});await page.reload();await resumeSaved(page);await expect(page.locator('[data-country]')).toHaveCount(46);
   await expect(page.locator('body')).toHaveAttribute('data-button-labels',ended<2?'text':'icons');
   if(ended<2)await expect(page.locator('#new-game-button')).toHaveText(/New game/i);else await expect(page.locator('#new-game-button svg')).toBeVisible();
-  expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(text);
+  // T208: play starts with the tap, so an empty cards phase may pass by itself (T202); nothing else changes.
+  const before=deserializeVersionedMatch(text),after=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),KEY))!),n=before.state.history.length;
+  expect(after.options).toEqual(before.options);expect(after.state.history.slice(0,n)).toEqual(before.state.history);expect([[],[{kind:'skipCards'}]]).toContainEqual(after.state.history.slice(n));
  }
 });
 test('zoom stays icons, redundant controls are removed and the army pool follows Cards',async({page})=>{

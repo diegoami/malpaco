@@ -91,6 +91,8 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  let slot:Slot|null=!instant?null:seedParam===null?{game:STORED_GAME,meta:`${STORED_GAME}-meta`}:fixedSeed!==null?seedSlot(fixedSeed):null;
  /** The kept meta of the game being resumed, consumed by the next mount. */
  let resuming:GameMeta|null=null;
+ /** T208: the next mount follows a tap on Resume saved game, so it plays without a second Resume. */
+ let resumeTapped=false;
  let launcher:GameLauncher|null=null;
  let seats=manual?'2':'4';
  let controllers:('human'|'computer')[]=manual?['human','human','human','human']:['human','computer','computer','computer'];
@@ -133,7 +135,8 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    if(keep)local.set(keep.meta,JSON.stringify(meta));
    // The scoreboard counts geographic player games with one human; Nine Isles never.
    const counted=given.identity.boardGenerator.id==='geographic'&&options.seats.filter(s=>s.kind==='human').length===1;
-   presentation={...given,player:{freshStart:!loadedMatch,persist:keep?text=>local.set(keep.game,text):()=>{},paused:meta.paused,eventAck:meta.eventAck??0,eventMarksCleared:meta.eventMarksCleared??0,
+   const startedByPlayer=!loadedMatch||resumeTapped;resumeTapped=false;
+   presentation={...given,player:{freshStart:!loadedMatch,startedByPlayer,persist:keep?text=>local.set(keep.game,text):()=>{},paused:meta.paused,eventAck:meta.eventAck??0,eventMarksCleared:meta.eventMarksCleared??0,
     remember:change=>{
      if(keep&&(change.eventAck!==undefined||change.eventMarksCleared!==undefined)){if(change.eventAck!==undefined)meta.eventAck=change.eventAck;if(change.eventMarksCleared!==undefined)meta.eventMarksCleared=change.eventMarksCleared;local.set(keep.meta,JSON.stringify(meta));}
      if(change.paused!==undefined&&keep){meta.paused=change.paused;local.set(keep.meta,JSON.stringify(meta));}
@@ -197,17 +200,17 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  };
  const decodeSaved=(raw:string)=>{const loaded=deserializeVersionedMatch(raw);if(loaded.state.cards&&loaded.options.seats.filter(s=>s.kind==='human').length>1)throw Error('Private handover is not available.');return loaded;};
  const loadSaved=async(loaded:LoadedVersionedMatch,paused=false)=>{
-  const meta=slot?readMeta(slot):null;resuming=meta??{id:newGameId(),paused:false};if(paused)resuming={...resuming,paused:true};
+  const meta=slot?readMeta(slot):null;resuming=meta??{id:newGameId(),paused:false};if(paused)resuming={...resuming,paused:true};else if(resumeTapped)resuming={...resuming,paused:false};
   await onLoad(loaded.options,loaded.state,loaded);return current;
  };
  const showEntry=(fresh=false,message='')=>{
-  cancel();dispose();resuming=null;delete document.body.dataset['ready'];root.id='geographic-setup';root.className='reference-setup geographic-setup game-entry';
+  cancel();dispose();resuming=null;resumeTapped=false;delete document.body.dataset['ready'];root.id='geographic-setup';root.className='reference-setup geographic-setup game-entry';
   const saved=slot?local.get(slot.game):null;
   const resume=async()=>{
    const raw=slot?local.get(slot.game):null;if(raw===null){showEntry(true);return;}
    const display=launcher;display?.busy(true);
-   try{const loaded=decodeSaved(raw);await loadSaved(loaded);}
-   catch{resuming=null;if(!launcher)showEntry(false,'This saved game cannot be opened by this version.');else launcher.error('This saved game cannot be opened by this version.');}
+   try{const loaded=decodeSaved(raw);resumeTapped=true;await loadSaved(loaded);}
+   catch{resuming=null;resumeTapped=false;if(!launcher)showEntry(false,'This saved game cannot be opened by this version.');else launcher.error('This saved game cannot be opened by this version.');}
   };
   const start=async()=>{
    const display=launcher;display?.busy(true);const previousSlot=slot,raw=previousSlot?local.get(previousSlot.game):null,metaRaw=previousSlot?local.get(previousSlot.meta):null;

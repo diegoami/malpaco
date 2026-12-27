@@ -12,9 +12,9 @@ function nativeLifecycle():NativeLifecycle|null {
  return value&&typeof value.isActive==='function'&&typeof value.requiresResume==='function'&&typeof value.acknowledgeResume==='function'?value as NativeLifecycle:null;
 }
 export interface NativeGameBinding {acknowledgeResume():boolean;dispose():void}
-/** T208: starting a new game is itself the player's explicit act, so a `freshStart` settles an older
- * interruption instead of opening paused; an interruption after that still waits for Resume. */
-export function connectNativeGame(background:()=>void,back:()=>boolean,freshStart=false):NativeGameBinding|null {
+/** T208: a tap on Start, New game or Resume saved game is the player's explicit act, so `startedByPlayer`
+ * settles an older interruption instead of opening paused; one after that still waits for Resume. */
+export function connectNativeGame(background:()=>void,back:()=>boolean,startedByPlayer=false):NativeGameBinding|null {
  const host=nativeLifecycle();if(!host)return null;
  let disposed=false;
  const pause=()=>{if(!disposed)background();};
@@ -32,7 +32,7 @@ export function connectNativeGame(background:()=>void,back:()=>boolean,freshStar
  window.addEventListener('malpaco:native-background',pause);
  window.addEventListener('malpaco:native-foreground',foreground);
  window.addEventListener('malpaco:native-back',goBack);
- if(freshStart&&host.isActive()&&host.requiresResume())host.acknowledgeResume();
+ if(startedByPlayer&&host.isActive()&&host.requiresResume())host.acknowledgeResume();
  if(!host.isActive()||host.requiresResume())background();
  return {
   acknowledgeResume:()=>!disposed&&host.isActive()&&host.acknowledgeResume(),

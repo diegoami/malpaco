@@ -224,7 +224,7 @@ export class ReferenceBattleGame {
       this.controller.pauseUntilExplicitResume();
       presentation.player!.remember?.({paused:true});
       this.persist(this.controller.state, true);
-    }, () => {if(this.chrome?.escape())return true;if(this.worldEvents?.dismiss()){this.render();return true;}return false;}, Boolean(presentation.player.freshStart)) : null;
+    }, () => {if(this.chrome?.escape())return true;if(this.worldEvents?.dismiss()){this.render();return true;}return false;}, Boolean(presentation.player.startedByPlayer)) : null;
   }
 
   focusMenu(): void {this.chrome?.focusMenuOpener();}

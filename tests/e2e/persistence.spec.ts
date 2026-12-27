@@ -82,12 +82,11 @@ test('#260: New game on a ?seed page moves the page to the new seed, keeps that 
  expect(seen).toEqual([]);
 });
 
-test('a Settings-paused game opens paused after reload and resumes only from its turn widget',async({page})=>{
+test('a game reloaded with Settings open plays on after one tap on Resume saved game',async({page})=>{
  test.setTimeout(120_000);const seen=errors(page);await opened(page);
  await page.locator('#open-game-menu').click();const kept=(await read(page,ROOT))!;
- await reloadGame(page);await expect(page.locator('#resume-turn-button')).toBeVisible();await expect(page.locator('#turn-guidance-title')).toHaveText('Paused');
- await page.waitForTimeout(3000);expect(await read(page,ROOT)).toBe(kept);
- await page.locator('#resume-turn-button').click();await expect(page.locator('#resume-turn-button')).toBeHidden();
+ await page.reload();await expect(page.locator('#resume-game')).toBeVisible();await page.waitForTimeout(3000);expect(await read(page,ROOT)).toBe(kept);
+ await page.locator('#resume-game').click();await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#resume-turn-button')).toBeHidden();
  await reloadGame(page);await expect(page.locator('#resume-turn-button')).toBeHidden();
  const before=deserializeVersionedMatch(kept),after=deserializeVersionedMatch((await read(page,ROOT))!);expect(after.options).toEqual(before.options);expect(after.state.history.slice(0,before.state.history.length)).toEqual(before.state.history);
  expect(seen).toEqual([]);

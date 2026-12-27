@@ -49,7 +49,7 @@ The turn tracker lists seats, public counts and the current player. Wait until t
 | Cards | Open your hand when you hold cards; the badge is your card count. |
 | Zoom In / Zoom Out (+ / −) | Change map zoom using the bottom-left icons. |
 | Fit | Restore a view of the whole map. |
-| Resume | Continue after an interruption, such as leaving the app. On a phone it takes the place of End turn. A new game never needs it. |
+| Resume | Continue after an interruption, such as leaving the app. On a phone it takes the place of End turn. A new game never needs it, and neither does a game you just opened with **Resume saved game**. |
 | End turn | Finish the turn without a friendly transfer; shown as a green tick in Icons mode. |
 
 Help scrolls within the window. Its **× Close help** button stays at the top while you read, including in fullscreen. Click it or press Escape to close Help and return focus to **?**.
@@ -169,7 +169,7 @@ On a phone, each result is a labelled entry showing its date, result, rules, rou
 
 ## Keep and resume your game
 
-Committed actions are saved in this browser. Reloading or returning offers Resume saved game, including pending capture/card decisions. A paused match waits for Resume. Settings and Help pause play while open and normally return to play when closed; neither clears an independent interruption pause. You can inspect and navigate the map while notices or decisions are pending.
+Committed actions are saved in this browser. Reloading or returning offers Resume saved game, including pending capture/card decisions. Nothing happens to it on the start screen; one tap on Resume saved game plays on. Settings and Help pause play while open and normally return to play when closed; neither clears an independent interruption pause. You can inspect and navigate the map while notices or decisions are pending.
 
 In the Android app, game records, metadata, the scoreboard, presentation settings and next-game settings are also kept in the app’s private device storage. Existing browser data from an earlier app version is imported, and the saved data is checked and restored before the game starts, including after WebView site data is cleared and across updates installed over the same app. A failed or malformed save keeps the last good record and shows a visible warning; clearing app data or uninstalling removes the saved records.
 

@@ -67,15 +67,18 @@ for(const [button,name] of [['#game-help-button','Help'],['#open-game-menu','Set
  await page.locator('#resume-turn-button').click();await expect(page.locator('#game-pause-button')).toHaveAttribute('aria-label','Pause game');
  expect(await read(page,KEY)).toBe(saved);
 });
-test('an old interruption never pauses a new game; the kept game still waits for Resume after one',async({page})=>{
+test('an old interruption pauses neither a new game nor a kept one after its Resume saved game tap',async({page})=>{
  await host(page,true);await page.clock.install();await page.clock.pauseAt(new Date());
  await visitGame(page,'/?seed=7');await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
  const key='malpaco:seed-game:7';
  await expect(page.locator('#resume-turn-button')).toBeHidden();await expect(page.locator('#game-pause-button')).toHaveAttribute('aria-label','Pause game');
  await page.clock.runFor(20000);expect(deserializeVersionedMatch((await read(page,key))!).state.history.length).toBeGreaterThan(0);
- // The host asks again on this load: a kept game does not run unseen.
- await page.reload();await page.locator('#resume-game').click();await expect(page.locator('#resume-turn-button')).toBeVisible({timeout:60000});
- const saved=(await read(page,key))!;await page.clock.runFor(20000);expect(await read(page,key)).toBe(saved);
+ // The host asks again on this load. Nothing runs unseen on the start screen; the tap there is the only one.
+ await page.reload();const saved=(await read(page,key))!;await page.clock.runFor(20000);expect(await read(page,key)).toBe(saved);
+ await page.locator('#resume-game').click();await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#resume-turn-button')).toBeHidden();
+ expect(await page.evaluate(()=>Reflect.get(window,'nativeRequired'))).toBe(false);
+ // An interruption after that still waits for Resume.
+ await background(page);await foreground(page);await expect(page.locator('#resume-turn-button')).toBeVisible();
 });
 test('interrupted in the middle of a game, New game starts playing with no Resume',async({page})=>{
  await host(page);await visitGame(page,'/');await background(page);await foreground(page);
