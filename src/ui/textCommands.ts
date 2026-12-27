@@ -24,8 +24,9 @@ const labels:Readonly<Record<string,string>>={
  'province-move-button':'Move',
 };
 const iconTools=new Set(['swap-friendly-move-button','cancel-friendly-selection-button','turn-widget-options','turn-widget-smaller','turn-widget-larger','hide-turn-widget','show-turn-widget','map-zoom-in','map-zoom-out','map-fit','map-focus','open-countries','scoreboard-button','game-log-button','open-required-action','capture-min-button','capture-max-button','capture-less-button','capture-more-button','confirm-capture-button','friendly-move-min-button','friendly-move-max-button','friendly-move-less-button','friendly-move-more-button','confirm-friendly-move-button','cancel-friendly-move-button']);
-/** T208: the phone layouts keep these as icons in every label mode, so the map gets their room. */
-const phoneIcons=new Set(['new-game-button','open-game-menu','open-hand']);
+/** T208: the phone and tablet layouts keep these as icons in every label mode, so the map gets their room.
+ * T211 (owner, 2026-12-28): Attack, Move and End turn too. */
+const phoneIcons=new Set(['new-game-button','open-game-menu','open-hand','province-action-button','province-move-button','start-friendly-move-button','start-combat-button','end-turn-button']);
 const closeTools=new Set(['fold-card','fold-world-event','close-game-drawer','close-hand','close-game-help','close-next-game-settings','close-scoreboard','close-result-card','dismiss-settings-prompt']);
 export function textCommands(root:HTMLElement):()=>void {
  const currentMode=()=>effectiveButtonLabels(readButtonLabels(),Number(document.body.dataset['personalTurnsCompleted']??0));

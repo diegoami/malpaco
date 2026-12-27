@@ -25,6 +25,8 @@ marketing plan is #538 and is outside this release.
   also after an Android interruption. An unfinished game is recorded once as given up. Resume saved
   game plays at once, with no second Resume; a running game that is interrupted still waits for
   Resume.
+- **T211 icons**: on a phone and a tablet, upright and sideways, Attack, Move and End turn show only
+  their icon in every Button labels mode, and keep their spoken names. A computer window follows the setting.
 - **T202 cards phase**: in a fresh human-first game with no playable set, no Choose/Skip drawer,
   Skip button or choose/skip instruction appears during the countdown; after the countdown one
   `skipCards` is recorded automatically and placement works. With a real set, Skip is visible,

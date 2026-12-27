@@ -23,7 +23,8 @@ saves in private device storage; browser, Windows and Android saves are separate
 
 The launcher adapts to portrait/landscape windows and offers Start or Resume.
 Button labels support Text, Icons, or Text 2 turns, then Icons (default), counting
-your personal turns. Choose Slow/Normal/Fast/Very fast computer turns; both display
+your personal turns; on phones and tablets Attack, Move and End turn are always icons.
+Choose Slow/Normal/Fast/Very fast computer turns; both display
 preferences apply immediately and persist on this browser. Widget −/+ and Hide/Show
 controls preserve map zoom and keep Resume reachable. Ambiguous taps select the
 region with the most area under the contact and zoom in slightly. Choose 1–3 computer
