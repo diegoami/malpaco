@@ -2294,6 +2294,7 @@ body[data-button-labels="icons"] #placement-pool .placement-pool-unit { display:
 }
 #turn-widget-content { min-height:0; overflow-y:auto; overscroll-behavior:contain; }
 #turn-tracker .turn-widget-controls { display:flex; gap:4px; flex-shrink:0; }
+#turn-tracker #turn-widget-options { display:none; }
 #turn-tracker .turn-widget-control { display:grid; place-items:center; flex:none; width:44px; min-width:44px; height:44px; min-height:44px; padding:0; background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:6px; }
 #turn-tracker .turn-widget-control > svg { width:22px; height:22px; }
 #turn-tracker [hidden] { display:none !important; }
@@ -2393,9 +2394,10 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
 /* T198: visible Android storage failure; never blocks play. */
 .native-storage-message { position:fixed; z-index:100; top:calc(env(safe-area-inset-top,0px) + 8px); left:50%; transform:translateX(-50%); margin:0; width:max-content; max-width:min(560px,calc(100vw - 24px)); padding:10px 14px; border:1px solid #a8613c; border-radius:8px; background:#3a2017; color:#ffd9c9; font:14px/1.35 system-ui,sans-serif; box-shadow:0 4px 16px #000a; pointer-events:none; }
 
-/* T204: phone portrait turns the player report into a short horizontal strip and gives the
-   reclaimed height to the map. Names stay in each row's aria-label/title; the dense strip
-   shows the same shapes as the map badges and country counts; names and card counts stay in the row labels. */
+/* T204/T207: phone portrait turns the player report into a compact strip and gives the
+   reclaimed height to the map. At 360px and wider (and while unpaused) it is one slim row:
+   guidance, the four seat shape/count entries, and one options button that opens the existing
+   smaller/larger/hide controls. Names and card counts stay in each row's aria-label/title. */
 @media (orientation: portrait) and (max-width: 600px) {
   :is(#reference-game, #geographic-game).battle-reference { --edge: 8px; --gap: 6px; --target: 44px; }
   .battle-reference .game-overlay[data-primary-commands="true"] { --primary-height: 44px !important; }
@@ -2410,20 +2412,25 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) {
     left: var(--edge); right: auto; top: calc(var(--edge) + var(--primary-height) + var(--gap));
     width: min(calc(100% - 2 * var(--edge)), calc(340px * var(--tracker-scale, 1)));
-    max-width: none; max-height: none; padding: 6px 8px; display: block; border-radius: 10px;
+    max-width: none; max-height: none; padding: 3px 6px; display: block; border-radius: 10px;
   }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-widget-controls { position: absolute; top: 6px; right: 8px; gap: 4px; }
+  .battle-reference #turn-tracker #turn-widget-options { display: grid; position: absolute; top: 3px; right: 6px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-widget-controls {
+    display: none; position: absolute; top: calc(100% + 2px); right: 6px; gap: 4px; padding: 4px;
+    background: #102634; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px #0008; z-index: 4;
+  }
+  .battle-reference #turn-tracker:not([data-folded="true"])[data-controls-open="true"] .turn-widget-controls { display: flex; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-widget-control { width: 44px; height: 44px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-widget-content { overflow: visible; display: flex; flex-direction: column; gap: 4px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-widget-content { overflow: visible; display: flex; flex-direction: column; gap: 2px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-guidance {
-    min-height: 44px; margin: 0; padding-right: calc(3 * 44px + 2 * 4px + 6px);
+    min-height: 44px; margin: 0; padding-right: 46px;
     display: flex; flex-direction: column; justify-content: center;
   }
   .battle-reference #turn-tracker #turn-guidance-title { font-size: calc(20px * var(--tracker-scale, 1)); line-height: 1.1; }
-  .battle-reference #turn-tracker #turn-instruction { font-size: calc(16px * var(--tracker-scale, 1)); min-height: 0; line-height: 1.2; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 44px; }
+  .battle-reference #turn-tracker #turn-instruction { font-size: calc(15px * var(--tracker-scale, 1)); min-height: 0; line-height: 1.1; letter-spacing: .1px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px; min-height: 0; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row {
-    display: inline-flex; flex: 0 1 auto; align-items: center; gap: 2px; min-height: 28px; padding: 2px 3px;
+    display: inline-flex; flex: 0 1 auto; align-items: center; gap: 2px; min-height: 22px; padding: 1px 2px;
     border: 1px solid transparent; border-radius: 6px; font-size: calc(18px * var(--tracker-scale, 1)); line-height: 1;
   }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-colour { display: none; }
@@ -2436,15 +2443,51 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) :is(.turn-card-icon, .turn-cards) { display: none; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action { width: calc(14px * var(--tracker-scale, 1)); height: calc(14px * var(--tracker-scale, 1)); }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action svg { width: calc(14px * var(--tracker-scale, 1)); height: calc(14px * var(--tracker-scale, 1)); }
+  /* T207: Resume shares the top line with the options button; rows span the full strip width. */
+  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { padding-right: 132px; }
+  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { padding-right: 96px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button {
-    position: absolute; top: auto; bottom: 6px; right: 8px; left: auto; width: 80px !important; min-width: 80px; margin: 0; padding: 4px 6px !important;
+    position: absolute; top: 3px; right: 54px; bottom: auto; left: auto; width: 80px !important; min-width: 80px; height: 44px; min-height: 44px; margin: 0; padding: 4px 6px !important;
   }
   body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { width: 44px !important; min-width: 44px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 84px; }
-  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 48px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 0 !important; }
 }
 @media (orientation: portrait) and (max-width: 359px) {
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-pointer { display: none; }
+}
+
+/* T207: one slim 52px row at normal phone widths: guidance left, four seat totals right, and the
+   options button at the top-right. The player list no longer sits in its own second row. */
+@media (orientation: portrait) and (min-width: 390px) and (max-width: 600px) {
+  .battle-reference #turn-tracker:not([data-folded="true"]) {
+    width: min(calc(100% - 2 * var(--edge)), 400px);
+  }
+  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-widget-content {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 44px; align-items: center; gap: 4px; padding-right: 46px;
+  }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-guidance {
+    min-height: 0; padding-right: 0; display: flex; flex-direction: column; justify-content: center;
+  }
+  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-guidance-title { line-height: 1.05; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-instruction { font-size: calc(14px * var(--tracker-scale, 1)); line-height: 1.1; letter-spacing: 0; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { flex-wrap: nowrap; justify-content: flex-end; gap: 1px; min-height: 0; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row {
+    min-height: 20px; padding: 1px 0; gap: 1px; border: 0; border-radius: 4px;
+  }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row[data-current="true"] { box-shadow: inset 0 0 0 1px var(--seat); }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-countries { min-width: 0; }
+  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-pointer:not(:empty) {
+    width: 0; height: 0; font-size: 0; line-height: 0; color: var(--accent);
+    border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
+  }
+  /* While paused on the single-row phone strip, Resume and options share the top line and the
+     four totals step aside so the tracker keeps the same 52px height (the map never jumps). */
+  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) #turn-widget-content {
+    display: flex; flex-direction: column; gap: 0; padding-right: 0;
+  }
+  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { min-height: 44px; padding-right: 132px; }
+  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { padding-right: 96px; }
+  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { display: none; }
 }
 
 /* T203: short landscape phones keep the map dominant. The tracker becomes a slim left panel
@@ -2490,13 +2533,13 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
 }
 
 
-/* T206: review fixes for narrow portrait widths. At 320px Text mode the HUD row stays
-   clear of the version badge without wrapping, and an enlarged paused strip keeps its
-   four seat entries on one line by retaining the default seat-row type/mark sizes. */
+/* T206/T207: review fixes for narrow portrait widths. At 320px Text mode the HUD row stays
+   clear of the version badge without wrapping, and an enlarged strip keeps its four seat
+   entries on one line by retaining the default seat-row type/mark sizes there. */
 @media (orientation: portrait) and (max-width: 340px) {
   .battle-reference .game-primary-buttons > .game-text-command { font-size: 15px !important; padding: 4px 5px !important; }
 }
-@media (orientation: portrait) and (max-width: 380px) {
+@media (orientation: portrait) and (max-width: 359px) {
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row { font-size: 18px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row > svg { width: 16px; height: 16px; }
   .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action { width: 14px; height: 14px; }

@@ -43,18 +43,30 @@ export class TurnTracker {
  private readonly larger=h('button',{id:'turn-widget-larger',class:'turn-widget-control',type:'button','aria-label':'Make turn widget larger',title:'Make turn widget larger'},glyph('plus'));
  private readonly hide=h('button',{id:'hide-turn-widget',class:'turn-widget-control',type:'button','aria-label':'Hide turn widget',title:'Hide turn widget'},glyph('close'));
  private readonly restore=h('button',{id:'show-turn-widget',class:'turn-widget-control',type:'button','aria-label':'Show turn widget',title:'Show turn widget',hidden:true},glyph('standings'));
- private readonly controls=h('div',{class:'turn-widget-controls',role:'group','aria-label':'Turn widget view'},this.smaller,this.larger,this.hide);
+ private readonly controls=h('div',{id:'turn-widget-controls',class:'turn-widget-controls',role:'group','aria-label':'Turn widget view'},this.smaller,this.larger,this.hide);
+ private readonly optionsButton=h('button',{id:'turn-widget-options',class:'turn-widget-control',type:'button','aria-label':'Turn widget options','aria-haspopup':'true','aria-expanded':'false','aria-controls':'turn-widget-controls',title:'Turn widget options'},glyph('menu'));
  private size=1;
+ private optionsOpen=false;
  private signature='';
  /** Hidden by the player: whatever it would say needs another place. */
  get folded():boolean {return Boolean(this.content.hidden);}
  constructor(private readonly onResume?:()=>void,private readonly onFold?:()=>void){
   this.resume.onclick=()=>this.onResume?.();
   this.smaller.onclick=()=>this.resize(-1);this.larger.onclick=()=>this.resize(1);
-  const fold=(hidden:boolean)=>{this.content.hidden=hidden;this.controls.hidden=hidden;this.restore.hidden=!hidden;this.el.dataset['folded']=String(hidden);this.onFold?.();(hidden?this.restore:this.hide).focus({preventScroll:true});};
+  this.optionsButton.onclick=()=>this.setOptionsOpen(!this.optionsOpen);
+  const fold=(hidden:boolean)=>{this.setOptionsOpen(false);this.content.hidden=hidden;this.controls.hidden=hidden;this.optionsButton.hidden=hidden;this.restore.hidden=!hidden;this.el.dataset['folded']=String(hidden);this.onFold?.();(hidden?this.restore:this.hide).focus({preventScroll:true});};
   this.hide.onclick=()=>fold(true);this.restore.onclick=()=>fold(false);
+  this.el.addEventListener('keydown',event=>{if(event.key==='Escape'&&this.optionsOpen){event.preventDefault();event.stopPropagation();this.setOptionsOpen(false,true);}});
+  const outside=(event:PointerEvent)=>{if(!this.el.isConnected){document.removeEventListener('pointerdown',outside);return;}if(this.optionsOpen&&!(event.target instanceof Node&&this.el.contains(event.target)))this.setOptionsOpen(false);};
+  document.addEventListener('pointerdown',outside);
+  const resized=()=>{if(!this.el.isConnected){window.removeEventListener('resize',resized);return;}this.setOptionsOpen(false);};
+  window.addEventListener('resize',resized);
   this.content.append(h('div',{class:'turn-guidance','aria-live':'polite'},this.heading,this.instruction),this.rows);
-  this.el.append(this.controls,this.restore,this.content,this.resume);this.resize(0);
+  this.el.append(this.optionsButton,this.controls,this.restore,this.content,this.resume);this.resize(0);
+ }
+ private setOptionsOpen(open:boolean,focus=false):void {
+  this.optionsOpen=open;this.el.dataset['controlsOpen']=String(open);this.optionsButton.setAttribute('aria-expanded',String(open));
+  if(!open&&focus)this.optionsButton.focus({preventScroll:true});
  }
  private resize(delta:number):void {this.size=Math.max(0,Math.min(2,this.size+delta));this.el.style.setProperty('--tracker-scale',String([.8,1,1.2][this.size]));this.el.dataset['size']=['small','normal','large'][this.size]!;this.smaller.disabled=this.size===0;this.larger.disabled=this.size===2;}
  /** T190: `detail` (a staged attack's odds) stands in for the instruction. */

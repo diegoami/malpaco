@@ -11,11 +11,13 @@ Usability fixes on the 0.7.1 Android application (durable saves) and the 0.7.0 g
   placement and never shows a “Choose or skip cards” box or Skip. This fixes the fresh-game
   prompt with a disabled Skip during the start countdown. When a real set exists, the sets
   choice and Skip remain; Skip records one `skipCards` and placement accepts taps immediately.
-- **More map in phone portrait**: the turn tracker is a compact horizontal strip under the
-  command row. Seats appear on one line as map shapes and country counts (square Blue,
-  diamond Orange, hexagon Green, circle Purple); colour names and card counts stay in each
-  seat’s accessible label and tooltip. Resume sits in the strip while paused. The map receives
-  the reclaimed height.
+- **More map in phone portrait**: the turn tracker is a slim strip under the command row. On
+  phones 390 px wide or more, the guidance and four seat totals share one 52 px row (square
+  Blue, diamond Orange, hexagon Green, circle Purple, with country counts); colour names and
+  card counts stay in each seat’s accessible label and tooltip. Narrower screens use two tight
+  rows. A widget options button (☰) opens the existing smaller/larger/hide controls; while
+  paused on wider phones Resume takes the seat-total slot (they return on resume, and narrower
+  screens keep them below). The map receives the reclaimed height.
 - **More map in short landscape**: the tracker becomes a slim left panel of shape/count rows,
   controls and edges tighten to 44 px targets, and the map camera fits the larger area. Desktop
   and tablet layouts are unchanged.
