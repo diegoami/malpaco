@@ -1,9 +1,17 @@
 import {test,expect} from '@playwright/test';
 import {humanHandFixture} from './event-fixture';
 import {visitGame} from './shell';
+import {deserializeVersionedMatch,serializeVersionedMatch} from '../../src/core';
+import {apply} from '../../src/core/rules';
+/** Past its cards phase, which passes by itself when empty: the kept game then changes only by the player. */
+function placementFixture(){
+ const f=humanHandFixture(),loaded=deserializeVersionedMatch(f.text);let state=f.state;
+ if(state.phase==='cards'){const next=apply(state,{kind:'skipCards'});if(!next.ok)throw Error(next.error);state=next.state;}
+ return serializeVersionedMatch(loaded.options,state.history,loaded.identity);
+}
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewport matrix'));
 for(const size of [{width:820,height:1180},{width:640,height:270},{width:1280,height:800}])test(`${size.width}: widget sizes and hide preserve map zoom, match and Resume`,async({page})=>{
- const text=humanHandFixture().text;await page.setViewportSize(size);await page.clock.install();await page.clock.pauseAt(new Date());await page.addInitScript(text=>{localStorage.setItem('malpaco:current-game',text);localStorage.setItem('malpaco:current-game-meta',JSON.stringify({id:'widget',paused:true}));localStorage.setItem('malpaco:button-labels','text');},text);await visitGame(page,'/');
+ const text=placementFixture();await page.setViewportSize(size);await page.clock.install();await page.clock.pauseAt(new Date());await page.addInitScript(text=>{localStorage.setItem('malpaco:current-game',text);localStorage.setItem('malpaco:current-game-meta',JSON.stringify({id:'widget',paused:true}));localStorage.setItem('malpaco:button-labels','text');},text);await visitGame(page,'/');
  const widget=page.locator('#turn-tracker'),smaller=page.getByRole('button',{name:'Make turn widget smaller',exact:true}),larger=page.getByRole('button',{name:'Make turn widget larger',exact:true});
  // T208: the phone layouts have no widget to size or hide (map-space.spec.ts).
  await expect(smaller).toBeVisible();

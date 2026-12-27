@@ -285,7 +285,8 @@ export class ReferenceBattleGame {
     window.addEventListener("keydown", this.onKeyDown);
     if(this.presentation?.player){window.addEventListener(COMPUTER_SPEED_CHANGED,this.onComputerSpeed);window.addEventListener("storage",this.onComputerSpeedStorage);}
     window.addEventListener("resize", this.onResize);
-    this.stopLayout = onPhoneLayoutChange(() => {if (this.mounted && !this.disposed) this.render();});
+    // Only a staged attack's odds move between the turn widget and a notice; anything else keeps its nodes and focus.
+    this.stopLayout = onPhoneLayoutChange(() => {const {from, to} = this.controller.view; if (this.mounted && !this.disposed && from && to) this.render();});
     this.mounted = true;
     this.render();
   }
