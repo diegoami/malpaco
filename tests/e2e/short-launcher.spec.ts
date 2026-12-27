@@ -24,7 +24,7 @@ for(const size of [{width:568,height:320},{width:640,height:360},{width:740,heig
  mkdirSync('artifacts/T153',{recursive:true});await page.screenshot({path:`artifacts/T153/initial-${size.width}-${mode}.png`});
  await settingsByKeyboard(page);await page.screenshot({path:`artifacts/T153/focused-${size.width}-${mode}.png`});await page.locator('#start-game').focus();await visibleInLauncher(page,'#start-game');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);
  const saved=await page.evaluate(k=>localStorage.getItem(k),KEY);await page.reload();await visibleInLauncher(page,'#resume-game');expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);
- await page.locator('#configure-new-game').click();await settingsByKeyboard(page);await expect(page.getByLabel('Button labels',{exact:true})).toHaveValue(mode);
+ await settingsByKeyboard(page);await expect(page.getByLabel('Button labels',{exact:true})).toHaveValue(mode);
  await page.setViewportSize({width:390,height:844});await page.locator('#start-game').focus();await visibleInLauncher(page,'#start-game');await page.setViewportSize(size);await settingsByKeyboard(page);
  for(const primary of ['#start-game','#resume-game']){await page.locator(primary).focus();await visibleInLauncher(page,primary);}
  expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);

@@ -67,12 +67,24 @@ for(const [button,name] of [['#game-help-button','Help'],['#open-game-menu','Set
  await page.locator('#resume-turn-button').click();await expect(page.locator('#game-pause-button')).toHaveAttribute('aria-label','Pause game');
  expect(await read(page,KEY)).toBe(saved);
 });
-test('native saved resume requirement pauses a new host before its first computer action',async({page})=>{
+test('an old interruption never pauses a new game; the kept game still waits for Resume after one',async({page})=>{
  await host(page,true);await page.clock.install();await page.clock.pauseAt(new Date());
  await visitGame(page,'/?seed=7');await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
- await expect(page.locator('#game-pause-button')).toHaveAttribute('aria-label','Resume game');
- const key='malpaco:seed-game:7',saved=(await read(page,key))!;await page.clock.runFor(20000);expect(await read(page,key)).toBe(saved);
- expect(deserializeVersionedMatch(saved).state.history).toEqual([]);
+ const key='malpaco:seed-game:7';
+ await expect(page.locator('#resume-turn-button')).toBeHidden();await expect(page.locator('#game-pause-button')).toHaveAttribute('aria-label','Pause game');
+ await page.clock.runFor(20000);expect(deserializeVersionedMatch((await read(page,key))!).state.history.length).toBeGreaterThan(0);
+ // The host asks again on this load: a kept game does not run unseen.
+ await page.reload();await page.locator('#resume-game').click();await expect(page.locator('#resume-turn-button')).toBeVisible({timeout:60000});
+ const saved=(await read(page,key))!;await page.clock.runFor(20000);expect(await read(page,key)).toBe(saved);
+});
+test('interrupted in the middle of a game, New game starts playing with no Resume',async({page})=>{
+ await host(page);await visitGame(page,'/');await background(page);await foreground(page);
+ await expect(page.locator('#resume-turn-button')).toBeVisible();const old=(await read(page,KEY))!;
+ await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();
+ await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});
+ await expect(page.locator('#resume-turn-button')).toBeHidden();expect(await read(page,KEY)).not.toBe(old);
+ await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeHidden({timeout:10000});await expect(page.locator('#resume-turn-button')).toBeHidden();
+ expect(JSON.parse((await read(page,META))!).paused).toBe(false);
 });
 
 test('replacing the player host retires its native listener and never writes the old game metadata',async({page})=>{

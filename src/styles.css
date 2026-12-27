@@ -2394,106 +2394,10 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
 /* T198: visible Android storage failure; never blocks play. */
 .native-storage-message { position:fixed; z-index:100; top:calc(env(safe-area-inset-top,0px) + 8px); left:50%; transform:translateX(-50%); margin:0; width:max-content; max-width:min(560px,calc(100vw - 24px)); padding:10px 14px; border:1px solid #a8613c; border-radius:8px; background:#3a2017; color:#ffd9c9; font:14px/1.35 system-ui,sans-serif; box-shadow:0 4px 16px #000a; pointer-events:none; }
 
-/* T204/T207: phone portrait turns the player report into a compact strip and gives the
-   reclaimed height to the map. At 360px and wider (and while unpaused) it is one slim row:
-   guidance, the four seat shape/count entries, and one options button that opens the existing
-   smaller/larger/hide controls. Names and card counts stay in each row's aria-label/title. */
-@media (orientation: portrait) and (max-width: 600px) {
-  :is(#reference-game, #geographic-game).battle-reference { --edge: 8px; --gap: 6px; --target: 44px; }
-  .battle-reference .game-overlay[data-primary-commands="true"] { --primary-height: 44px !important; }
-  body[data-button-labels="text"] .battle-reference .game-overlay[data-primary-commands="true"]:has(#placement-pool:not([hidden])),
-  body[data-button-labels="text"] .battle-reference .game-overlay[data-primary-commands="true"]:has(#open-hand:not([hidden])) { --primary-height: 92px !important; }
-  body .battle-reference .game-primary-buttons { display: flex !important; flex-wrap: wrap; align-items: center; row-gap: 4px !important; column-gap: 4px !important; width: auto; max-width: min(330px, calc(100vw - var(--safe-left) - var(--safe-right) - 2 * var(--edge))) !important; }
-  .battle-reference .game-primary-buttons > .primary-command { height: 44px; min-height: 44px; }
-  .battle-reference .game-primary-buttons > .game-text-command { font-size: 16px !important; min-height: 44px !important; padding: 4px 7px !important; }
-  .battle-reference .game-primary-buttons > .hand-button { height: 44px !important; min-height: 44px !important; }
-  body[data-button-labels="icons"] .battle-reference .game-primary-buttons > .game-mobile-command { width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; }
-  .battle-reference .game-primary-buttons #placement-pool { min-height: 44px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) {
-    left: var(--edge); right: auto; top: calc(var(--edge) + var(--primary-height) + var(--gap));
-    width: min(calc(100% - 2 * var(--edge)), calc(340px * var(--tracker-scale, 1)));
-    max-width: none; max-height: none; padding: 3px 6px; display: block; border-radius: 10px;
-  }
-  .battle-reference #turn-tracker #turn-widget-options { display: grid; position: absolute; top: 3px; right: 6px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-widget-controls {
-    display: none; position: absolute; top: calc(100% + 2px); right: 6px; gap: 4px; padding: 4px;
-    background: #102634; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px #0008; z-index: 4;
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"])[data-controls-open="true"] .turn-widget-controls { display: flex; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-widget-control { width: 44px; height: 44px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-widget-content { overflow: visible; display: flex; flex-direction: column; gap: 2px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-guidance {
-    min-height: 44px; margin: 0; padding-right: 46px;
-    display: flex; flex-direction: column; justify-content: center;
-  }
-  .battle-reference #turn-tracker #turn-guidance-title { font-size: calc(20px * var(--tracker-scale, 1)); line-height: 1.1; }
-  .battle-reference #turn-tracker #turn-instruction { font-size: calc(15px * var(--tracker-scale, 1)); min-height: 0; line-height: 1.1; letter-spacing: .1px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 2px; min-height: 0; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row {
-    display: inline-flex; flex: 0 1 auto; align-items: center; gap: 2px; min-height: 22px; padding: 1px 2px;
-    border: 1px solid transparent; border-radius: 6px; font-size: calc(18px * var(--tracker-scale, 1)); line-height: 1;
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-colour { display: none; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-pointer:empty,
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action:empty { display: none; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-pointer { color: var(--accent); }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-countries { min-width: 1.15em; text-align: right; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row > svg { width: calc(16px * var(--tracker-scale, 1)); height: calc(16px * var(--tracker-scale, 1)); }
-  /* The compact strip reports shapes and country counts; names and card counts stay in aria-label/title. */
-  .battle-reference #turn-tracker:not([data-folded="true"]) :is(.turn-card-icon, .turn-cards) { display: none; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action { width: calc(14px * var(--tracker-scale, 1)); height: calc(14px * var(--tracker-scale, 1)); }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action svg { width: calc(14px * var(--tracker-scale, 1)); height: calc(14px * var(--tracker-scale, 1)); }
-  /* T207: Resume shares the top line with the options button; rows span the full strip width. */
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { padding-right: 132px; }
-  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { padding-right: 96px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button {
-    position: absolute; top: 3px; right: 54px; bottom: auto; left: auto; width: 80px !important; min-width: 80px; height: 44px; min-height: 44px; margin: 0; padding: 4px 6px !important;
-  }
-  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { width: 44px !important; min-width: 44px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { padding-right: 0 !important; }
-}
-@media (orientation: portrait) and (max-width: 359px) {
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-pointer { display: none; }
-}
-
-/* T207: one slim 52px row at normal phone widths: guidance left, four seat totals right, and the
-   options button at the top-right. The player list no longer sits in its own second row. */
-@media (orientation: portrait) and (min-width: 390px) and (max-width: 600px) {
-  .battle-reference #turn-tracker:not([data-folded="true"]) {
-    width: min(calc(100% - 2 * var(--edge)), 400px);
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-widget-content {
-    display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 44px; align-items: center; gap: 4px; padding-right: 46px;
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-guidance {
-    min-height: 0; padding-right: 0; display: flex; flex-direction: column; justify-content: center;
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-guidance-title { line-height: 1.05; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) #turn-instruction { font-size: calc(14px * var(--tracker-scale, 1)); line-height: 1.1; letter-spacing: 0; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-rows { flex-wrap: nowrap; justify-content: flex-end; gap: 1px; min-height: 0; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row {
-    min-height: 20px; padding: 1px 0; gap: 1px; border: 0; border-radius: 4px;
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row[data-current="true"] { box-shadow: inset 0 0 0 1px var(--seat); }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-countries { min-width: 0; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-pointer:not(:empty) {
-    width: 0; height: 0; font-size: 0; line-height: 0; color: var(--accent);
-    border-left: 6px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
-  }
-  /* While paused on the single-row phone strip, Resume and options share the top line and the
-     four totals step aside so the tracker keeps the same 52px height (the map never jumps). */
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) #turn-widget-content {
-    display: flex; flex-direction: column; gap: 0; padding-right: 0;
-  }
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { min-height: 44px; padding-right: 132px; }
-  body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-guidance { padding-right: 96px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]):has(#resume-turn-button:not([hidden])) .turn-rows { display: none; }
-}
-
-/* T203: short landscape phones keep the map dominant. The tracker becomes a slim left panel
+/* T203: landscape windows too short for T208's side rails. The tracker becomes a slim left panel
    (shape/count rows; names and card counts stay in aria-label/title), controls sit at 44 px,
    and edges tighten. Folded widget, Resume and 44 px targets are preserved. */
-@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) and (min-height: 240px) {
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 299px) and (min-height: 240px) {
   :is(#reference-game, #geographic-game).battle-reference { --edge: 8px; --gap: 6px; --target: 44px; }
   .battle-reference .game-overlay[data-primary-commands="true"] { --primary-height: 44px !important; }
   .battle-reference .game-primary-buttons { display: flex !important; flex-wrap: nowrap; align-items: center; gap: 4px; width: max-content !important; max-width: none !important; }
@@ -2532,16 +2436,127 @@ body[data-button-labels="icons"] #turn-tracker { --resume-width:48px; }
   body[data-button-labels="icons"] .battle-reference #turn-tracker:not([data-folded="true"]) #resume-turn-button { align-self: flex-start; width: 44px !important; min-width: 44px; height: 44px !important; min-height: 44px !important; }
 }
 
+/* T208 (owner choice, 2026-12-27): on a phone the map takes the screen. The corner groups dissolve
+   (display:contents) and each control takes a fixed place: in portrait a top bar (New game, Settings,
+   Help, the seats' region counts) and a bottom bar (camera, Cards, one action slot); in landscape a
+   left and a right rail. The action slot holds the armies to place, End turn or Resume, so nothing
+   the map is fitted around ever changes size. The queries match src/ui/phoneLayout.ts. */
+@media (orientation: portrait) and (max-width: 600px), (orientation: landscape) and (min-width: 520px) and (min-height: 300px) and (max-height: 500px) {
+  :is(#reference-game, #geographic-game).battle-reference { --edge: 8px; --gap: 6px; --target: 44px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] { --slot-width: 144px; --slot-height: 44px; --step: 48px; }
+  /* An absolute child of a grid resolves against its grid area; these resolve against the screen. */
+  .battle-reference .game-overlay[data-primary-commands="true"] :is(#game-status > button, #placement-pool, #battle-action-rail, #turn-tracker, .map-camera-controls) { grid-area: auto !important; }
+  .battle-reference .game-overlay[data-primary-commands="true"] > #game-status,
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-status > .game-pool-slot { display: contents !important; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-status > button:not([hidden]) {
+    position: absolute; width: 44px !important; min-width: 44px !important; height: 44px !important; min-height: 44px !important; margin: 0; padding: 0 !important;
+  }
 
-/* T206/T207: review fixes for narrow portrait widths. At 320px Text mode the HUD row stays
-   clear of the version badge without wrapping, and an enlarged strip keeps its four seat
-   entries on one line by retaining the default seat-row type/mark sizes there. */
-@media (orientation: portrait) and (max-width: 340px) {
-  .battle-reference .game-primary-buttons > .game-text-command { font-size: 15px !important; padding: 4px 5px !important; }
+  /* The action slot. */
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool:not([hidden]),
+  .battle-reference .game-overlay[data-primary-commands="true"] #battle-action-rail {
+    position: absolute; right: var(--edge); bottom: var(--edge); left: auto; top: auto; box-sizing: border-box; margin: 0;
+    width: var(--slot-width) !important; min-width: 0 !important; max-width: none; height: var(--slot-height) !important; min-height: 0 !important;
+  }
+  .battle-reference .game-overlay[data-primary-commands="true"] #battle-action-rail { display: block; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #open-hand { background: #267147 !important; color: #fff !important; border: 3px solid !important; border-color: #85daa6 #123d26 #123d26 #85daa6 !important; border-radius: 2px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 0; padding: 0 4px; border-radius: 14px; font-size: 16px !important; letter-spacing: 0; white-space: pre; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool > svg,
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool .placement-pool-unit { display: none; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #battle-action-rail .buttons { display: block; width: 100%; height: 100%; margin: 0; padding: 0; gap: 0; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #battle-action-rail #end-turn-button:not([hidden]) { width: 100% !important; min-width: 44px !important; max-width: none; height: var(--slot-height) !important; min-height: 44px !important; margin: 0; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #battle-action-rail #end-turn-button.game-text-command { font-size: 17px !important; padding: 0 !important; white-space: normal !important; line-height: 1.1; }
+
+  /* The seats' region counts; names and card counts stay in each row's label. */
+  .battle-reference .game-overlay[data-primary-commands="true"] > #turn-tracker {
+    position: absolute; left: auto; right: var(--edge); bottom: auto; box-sizing: border-box; display: block; width: auto; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; backdrop-filter: none; pointer-events: none;
+  }
+  .battle-reference #turn-tracker :is(#turn-widget-options, .turn-widget-controls, #show-turn-widget) { display: none !important; }
+  /* The guidance line is still announced. */
+  .battle-reference #turn-tracker .turn-guidance { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .battle-reference #turn-tracker #turn-widget-content { display: block !important; height: 100%; overflow: visible; }
+  .battle-reference #turn-tracker .turn-rows { display: grid; gap: 2px; height: 100%; margin: 0; }
+  .battle-reference #turn-tracker .turn-row {
+    display: flex; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box; min-width: 0; min-height: 0; margin: 0; padding: 0;
+    border: 2px solid transparent; border-radius: 7px; background: none; box-shadow: none; font-size: 18px; line-height: 1; letter-spacing: 0;
+  }
+  .battle-reference #turn-tracker .turn-row[data-current="true"] { border-color: var(--shell-gold); }
+  .battle-reference #turn-tracker .turn-row > svg { width: 16px; height: 16px; flex: none; }
+  .battle-reference #turn-tracker .turn-row > :is(.turn-pointer, .turn-colour, .turn-card-icon, .turn-cards, .turn-action) { display: none; }
+
+  /* Resume takes the action slot; whatever waits there steps aside. */
+  .battle-reference .game-overlay[data-primary-commands="true"] #turn-tracker #resume-turn-button:not([hidden]) {
+    position: fixed; top: auto; left: auto; right: calc(var(--safe-right) + var(--edge)); bottom: calc(var(--safe-bottom) + var(--edge)); z-index: 4; pointer-events: auto;
+    width: var(--slot-width) !important; min-width: 0 !important; height: var(--slot-height) !important; min-height: 44px !important; margin: 0; padding: 0 !important; font-size: 17px !important;
+  }
+  .battle-reference .game-overlay:has(#resume-turn-button:not([hidden])) :is(#placement-pool, #battle-action-rail) { visibility: hidden; }
+
+  .battle-reference .game-overlay[data-primary-commands="true"] .map-camera-controls { position: absolute; left: var(--edge); bottom: var(--edge); top: auto; right: auto; display: flex; gap: 4px; margin: 0; width: max-content; }
+  .battle-reference .game-overlay[data-primary-commands="true"] .map-camera-controls > button { width: 44px; height: 44px; min-height: 44px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #map-focus { display: none; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .battle-reference .game-overlay[data-primary-commands="true"] { --primary-height: 40px !important; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-status > button { top: 4px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #new-game-button { left: var(--edge); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #open-game-menu { left: calc(var(--edge) + var(--step)); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-help-button { left: calc(var(--edge) + 2 * var(--step)); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-status > #open-hand { top: auto; left: auto; bottom: var(--edge); right: calc(var(--edge) + var(--slot-width) + 8px); }
+  /* The version line keeps the first 16px at the top right. */
+  .battle-reference .game-overlay[data-primary-commands="true"] > #turn-tracker { top: 0 !important; left: calc(var(--edge) + 3 * var(--step)); height: 48px; padding-top: 18px; }
+  .battle-reference #turn-tracker .turn-rows { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool::before { content: "Place "; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool::after { content: " " attr(data-unit); }
+  .battle-reference .game-overlay[data-primary-commands="true"] .map-camera-controls { flex-direction: row; }
 }
 @media (orientation: portrait) and (max-width: 359px) {
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row { font-size: 18px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-row > svg { width: 16px; height: 16px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action { width: 14px; height: 14px; }
-  .battle-reference #turn-tracker:not([data-folded="true"]) .turn-action svg { width: 14px; height: 14px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] { --slot-width: 104px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool::after { content: none; }
+  .battle-reference #turn-tracker .turn-row { gap: 1px; border-width: 1px; }
+  .battle-reference #turn-tracker .turn-row > svg { width: 14px; height: 14px; }
+}
+@media (orientation: landscape) and (min-width: 520px) and (min-height: 300px) and (max-height: 500px) {
+  .battle-reference .game-overlay[data-primary-commands="true"] { --primary-height: 0px !important; --slot-width: 60px; --slot-height: 64px; --step: 47px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-status > button { left: var(--edge); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #new-game-button { top: var(--edge); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #open-game-menu { top: calc(var(--edge) + var(--step)); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-help-button { top: calc(var(--edge) + 2 * var(--step)); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #game-status > #open-hand { top: auto; left: auto; right: calc(var(--edge) + 8px); bottom: calc(var(--edge) + var(--slot-height) + 12px); }
+  .battle-reference .game-overlay[data-primary-commands="true"] > #turn-tracker { top: 18px !important; width: 60px; height: min(152px, calc(100% - 156px)); }
+  .battle-reference #turn-tracker .turn-rows { grid-template-rows: repeat(4, minmax(0, 1fr)); }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool:not([hidden]) { flex-direction: column; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool-count { font-size: 26px; line-height: 1; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #placement-pool::after { content: "to place"; font-size: 13px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] .map-camera-controls { flex-direction: column; gap: 3px; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #battle-action-rail #end-turn-button.game-text-command { font-size: 15px !important; }
+  .battle-reference .game-overlay[data-primary-commands="true"] #turn-tracker #resume-turn-button:not([hidden]) { font-size: 13px !important; letter-spacing: 0 !important; }
+}
+
+/* T208: Settings, Help and the New game question pause play while they are open. Play goes on when they
+   close, so they offer no Resume of their own. */
+.game-overlay:has(#game-focus-drawer[data-surface="menu"]:not([hidden])) #resume-turn-button,
+body:has(dialog[open]) #resume-turn-button { visibility: hidden; }
+
+/* T208: the start screen is the play buttons; Settings opens the next game's choices beside or below them. */
+#game-launcher .game-launcher-actions { flex-direction:column; align-items:stretch; }
+#game-launcher .game-launcher-actions > button { width:100% !important; }
+#game-launcher .game-launcher-actions > :is(#start-game,#resume-game) { min-height:64px !important; }
+#game-launcher .game-launcher-actions > :is(#start-game,#resume-game).game-text-command { font-size:22px !important; }
+#game-launcher[data-mode="saved"] #start-game.game-text-command { background:#a91f2e !important; border-color:#ff8a94 #5f0d17 #5f0d17 #ff8a94 !important; }
+#game-launcher #launcher-settings { min-height:44px !important; background:transparent !important; color:var(--text) !important; border:1px solid var(--line) !important; border-radius:6px; box-shadow:none; text-shadow:none; }
+#game-launcher[data-settings="closed"] { display:flex; width:min(420px,100%); margin:auto; }
+#geographic-setup.game-entry:has(#game-launcher[data-settings="closed"]) { align-items:center; justify-content:center; }
+/* The starting banner and the countdown are one cue: same place, same look, the rest of the screen dimmed. */
+#phase-announcement[data-kind="countdown"] { background:#0b2230; border:2px solid var(--shell-gold,#ffd06b); box-shadow:0 0 0 200vmax rgb(8 26 38 / 62%); }
+#phase-announcement .start-count { display:block; margin-top:4px; color:var(--shell-gold,#ffd06b); font-size:clamp(88px,26vmin,180px); line-height:1; font-variant-numeric:tabular-nums; }
+.game-starting { position:fixed; top:50%; left:50%; translate:-50% -50%; box-sizing:border-box; width:min(760px,calc(100% - 32px)); padding:24px 28px; border:2px solid #ffd06b; border-radius:16px; background:#0b2230; color:#fff8df; text-align:center; font-family:Ubuntu,Inter,system-ui,sans-serif; }
+.game-starting strong { display:block; font-size:clamp(28px,4.5vw,60px); line-height:1.15; }
+.game-starting .match-error { margin:12px 0 0; color:inherit; font-size:clamp(18px,2vw,28px); }
+@media (max-height:500px) { #phase-announcement .start-count { font-size:96px; margin-top:0; } }
+@media (orientation:landscape) and (max-height:400px) {
+ #game-launcher[data-settings="closed"] { width:min(560px,100%); }
+ #game-launcher[data-settings="closed"] .game-launcher-actions { flex-flow:row wrap; }
+ #game-launcher[data-settings="closed"] .game-launcher-actions > :is(#start-game,#resume-game) { flex:1 1 40%; width:auto !important; }
+ #game-launcher[data-settings="closed"][data-mode="saved"] .game-launcher-actions > :is(#start-game,#resume-game).game-text-command { font-size:18px !important; }
 }

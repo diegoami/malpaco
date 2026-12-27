@@ -129,7 +129,7 @@ export async function visitGame(page: Page, url: string): Promise<void> {
 export async function reloadGame(page: Page): Promise<void> {
  await page.reload();await startGameIfNeeded(page);
 }
-/** After confirming New game, either the launcher opens (in-game) or a fresh game starts directly (launcher replacement). */
+/** T208: after New game the next game starts directly; diagnostic adapters still show a setup page. */
 export async function startFromResult(page: Page): Promise<void> {
  await page.waitForFunction(()=>!!document.querySelector('#game-launcher')||!!document.querySelector('#geographic-map [data-country]'),undefined,{timeout:60000});
  if (await page.locator('#game-launcher').isVisible()) { await startGameIfNeeded(page); return; }

@@ -349,3 +349,4 @@ The Android application moved from 0.7.0 to 0.7.1 (owner, 2026-12-25).
 - [T205](T205.md): 0.7.2 version, notes, acceptance and milestone candidate (#551), after T201–T204.
 - [T206](T206.md): fix 0.7.2 milestone review findings (#558–#562) (#564), after T201–T205.
 - [T207](T207.md): slim portrait turn tracker after rc.1 owner feedback (#566), after T206.
+- [T208](T208.md): the map takes the phone screen, and New game starts the game (#566), with T207.

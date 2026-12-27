@@ -40,7 +40,6 @@ for(const {choice,label,seed,size} of cases)test(`${label} at ${size} regions st
  expect(JSON.parse((await page.evaluate(k=>localStorage.getItem(k),PREF))!)).toMatchObject({version:7,mapType:choice,mapSize:size});
  // After a reload the kept game resumes, and the next game's Map type is still the choice.
  await page.reload();await expect(page.locator('#game-launcher')).toBeVisible();
- await page.locator('#configure-new-game').click();
  await expect(page.getByLabel('Map type',{exact:true})).toHaveValue(choice);
  await expect(page.getByLabel('Map size',{exact:true})).toHaveValue(`${size}`);
  await page.locator('#resume-game').click();await expect(regions).toHaveCount(size,{timeout:60000});

@@ -81,7 +81,7 @@ test('a refresh resumes the identical match: the same record, history, RNG and b
  expect(seen).toEqual([]);
 });
 
-test('New game asks one simple confirmation, cancels safely, then opens the launcher for a different seed',async({page})=>{
+test('New game asks one simple confirmation, cancels safely, then starts a different seed at once',async({page})=>{
  await opened(page);const first=await seedShown(page);
  await openSurface(page,'settings');await page.locator('#new-game-button').click();
  const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
@@ -91,10 +91,8 @@ test('New game asks one simple confirmation, cancels safely, then opens the laun
  await openSurface(page,'settings');await page.locator('#new-game-button').click();
  await page.locator('#give-up-confirm').click();
  await expect(dialog).toBeHidden();
- await expect(page.locator('#game-launcher')).toBeVisible();
- expect(await record(page)).toBeNull();
+ await expect(page.locator('#game-launcher')).toHaveCount(0);
  await expect(page.getByRole('dialog',{name:'You gave up'})).toHaveCount(0);
- await page.keyboard.press('Escape');await expect(page.locator('#game-launcher')).toBeVisible();
  await startFromResult(page);
  await expect.poll(()=>seedShown(page).catch(()=>first)).not.toBe(first);
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46);
@@ -121,7 +119,7 @@ test('unreadable records wait for a deliberate replacement and retain a recovery
   await page.evaluate(([key,value])=>localStorage.setItem(key!,value!),[KEY,text]);
   await page.reload();await expect(page.locator('#resume-game')).toBeVisible();
   expect(await record(page)).toBe(text);await expect(page.locator('[data-country]')).toHaveCount(0);
-  await page.locator('#configure-new-game').click();await page.locator('#start-game').click();
+  await page.locator('#start-game').click();
   await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
   const kept=await record(page);expect(kept).not.toBe(text);expect(()=>deserializeVersionedMatch(kept!)).not.toThrow();
   expect(await page.evaluate(([key,raw])=>Object.keys(localStorage).some(k=>k.startsWith(key+'-recovery:')&&JSON.parse(localStorage.getItem(k)!).game===raw),[KEY,text])).toBe(true);

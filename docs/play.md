@@ -6,13 +6,13 @@ These instructions cover the current game. Its running version is shown at the *
 
 Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, choose your settings and press **Start game**. Changing a setting does not start play. A three-second countdown gives you time to get ready. You play one seat against one to three computers; the seats are Blue (you), Orange, Green and Purple. Their map badges are a square, diamond, hexagon and circle respectively, so shape and colour both identify them.
 
-If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** on the launcher opens settings for a new match. During play, New game asks one simple confirmation: confirming ends the current match and opens the launcher for the next one.
+If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** beside it starts a new match with the settings shown below the buttons. During play, New game asks one simple confirmation; confirming ends the current match and starts the next one at once, with no launcher and no Resume. To play with other settings, choose them in Settings first.
 
 ![The launcher with Start game above the next-game settings](manual-images/launcher.png)
 
 *Start game comes first. Portrait windows stack the launcher; landscape and desktop windows arrange it in columns where space allows. The settings fit the window where practical. Very short windows scroll the whole launcher card; taller windows scroll only the settings region if needed.*
 
-**Suggestion line.** While every next-game setting is still at its default, a line under Start game suggests one to try after your 1st, 4th, 7th, ... finished game (won, lost or given up, as the scoreboard counts them). It names Computer strength, Failed attack, Map type, Map size and Combat rules in turn, then starts over. Its **×** hides it until the launcher is next shown, including after a reload. Once any next-game setting differs from its default the line stays away; Button labels and Computer turn speed do not count. It is not shown before your first finished game, during play, on the result screen or beside a kept game until you press **New game** on the launcher.
+**Suggestion line.** While every next-game setting is still at its default, a line under Start game suggests one to try after your 1st, 4th, 7th, ... finished game (won, lost or given up, as the scoreboard counts them). It names Computer strength, Failed attack, Map type, Map size and Combat rules in turn, then starts over. Its **×** hides it until the launcher is next shown, including after a reload. Once any next-game setting differs from its default the line stays away; Button labels and Computer turn speed do not count. It is not shown before your first finished game, during play or on the result screen.
 
 ## Settings for your next game
 
@@ -35,7 +35,7 @@ Settings during play pauses the game. **Button labels and computer turn speed ta
 
 Each country has an owner colour and an army count. Land borders and drawn sea links tell you which countries are adjacent; visual closeness across water does not create a route. A star marks a production centre while events are enabled. Country names and geography come from the seed; names have no rule effect.
 
-The turn tracker lists seats, public counts and the current player. Wait until the highlight/arrow reaches your seat and the guidance says it is your turn. The tracker tells you whether to place armies, attack or move. On phone portrait screens it is a slim strip: on phones 390 px wide or more, the guidance and one line of shape badges with each seat's country count share a single row, while narrower screens use two tight rows. While paused, Resume takes the place of the seat totals in that row on wider phones; the totals return when you resume (narrower screens keep them on the second row). Colour names and card counts remain in each seat's accessible label and tooltip. Larger screens show the colour names and a row per seat; short landscape phones use a slim left panel of shape-and-count rows so the map keeps most of the width and height. On phone portrait, the widget options button (☰) opens the − and + controls, which make the widget smaller or larger without changing map zoom, and X to hide it (Show turn widget brings it back); the same controls are directly visible on larger screens and in short landscape. Resume appears in the strip while paused and remains available while the widget is hidden. Size and visibility reset for a new game. Computer placements, battles and transfers are shown before play passes on.
+The turn tracker lists seats, public counts and the current player. Wait until the highlight/arrow reaches your seat and the guidance says it is your turn. The tracker tells you whether to place armies, attack or move. On phones the map takes the screen. Portrait has New game, Settings, Help and one count per seat in a top bar (square Blue, diamond Orange, hexagon Green, circle Purple; a gold frame marks the current seat), and the map buttons and Cards in a bottom bar; landscape has the same controls down both sides. One place at the bottom right shows the armies left to place, then End turn, or Resume while the game is paused. Colour names and card counts remain in each seat's accessible label and tooltip. Larger screens show the colour names and a row per seat. There, − and + make the widget smaller or larger without changing map zoom, and X hides it (Show turn widget brings it back); Resume remains available while it is hidden. Size and visibility reset for a new game. Computer placements, battles and transfers are shown before play passes on.
 
 ![Desktop map with the turn tracker and country army counts](manual-images/map.png)
 
@@ -43,13 +43,13 @@ The turn tracker lists seats, public counts and the current player. Wait until t
 
 | Control | Use |
 | --- | --- |
-| New game | Ask “Start a new game?” with one confirmation, then open the launcher to configure a new match. |
+| New game | Ask “Start a new game?” with one confirmation, then start the next match at once with your next-game settings. |
 | Settings | Change next-game choices or open the scoreboard; pauses play. |
 | Help / ? | Read the current objective, combat rule, controls and these instructions; pauses play. |
 | Cards | Open your hand when you hold cards; the badge is your card count. |
 | Zoom In / Zoom Out (+ / −) | Change map zoom using the bottom-left icons. |
 | Fit | Restore a view of the whole map. |
-| Resume | Continue after an explicit pause or interruption. |
+| Resume | Continue after an interruption, such as leaving the app. On a phone it takes the place of End turn. A new game never needs it. |
 | End turn | Finish the turn without a friendly transfer; shown as a green tick in Icons mode. |
 
 Help scrolls within the window. Its **× Close help** button stays at the top while you read, including in fullscreen. Click it or press Escape to close Help and return focus to **?**.
@@ -89,7 +89,7 @@ Select your country, then an adjacent enemy. Selecting that enemy only stages th
 
 The source needs at least two armies. Each side rolls one six-sided die; the lower roll loses one army. With **Defender wins ties**, equal rolls cost the attacker one army. With **Legacy**, equal rolls reroll until decisive. You may stop, change targets or end the turn. A source reduced to one army stays yours but cannot attack until reinforced, unless the game uses the original failed-attack rule.
 
-**Failed attack: Attacker loses it (original).** In a game started with this setting, an attack that leaves your source on one army while the defender stands forfeits that country. The defender takes it with one army, your turn ends at once with no friendly transfer, and you earn no card, even if you captured a country earlier in the turn. Losing your last country this way eliminates you. Attacking from exactly two armies therefore stakes the country on one exchange. When you have chosen a source and target, the turn widget shows the chance of capturing and the chance of losing the source if you fight to the end (a notice shows it while the widget is hidden). After a forfeit, a three-second banner names the country you lost and who took it. The computers are under the same rule.
+**Failed attack: Attacker loses it (original).** In a game started with this setting, an attack that leaves your source on one army while the defender stands forfeits that country. The defender takes it with one army, your turn ends at once with no friendly transfer, and you earn no card, even if you captured a country earlier in the turn. Losing your last country this way eliminates you. Attacking from exactly two armies therefore stakes the country on one exchange. When you have chosen a source and target, the turn widget shows the chance of capturing and the chance of losing the source if you fight to the end (a notice shows it on phones and while the widget is hidden). After a forfeit, a three-second banner names the country you lost and who took it. The computers are under the same rule.
 
 ![An attack source and adjacent enemy target selected on the map](manual-images/attack.png)
 
@@ -161,7 +161,7 @@ You are eliminated with no countries. The loss screen can offer **Watch computer
 
 *The result identifies the winner or your elimination. New game is the main action after a completed game; Standings and Details remain secondary.*
 
-**New game** is the large primary action above Standings and Details after a completed game. It opens the launcher; choose Start when ready. It always shows the words **New game**, including in Icons mode. The result card folds to a compact chip and reopens. **Standings** shows countries and armies; **Details** includes the seed and match options. Historical round-limit games rank by countries, then armies, then later position in that round's turn order. The ordinary launcher has no round-limit or total-conquest-only switch.
+**New game** is the large primary action above Standings and Details after a completed game. It starts the next match at once. It always shows the words **New game**, including in Icons mode. The result card folds to a compact chip and reopens. **Standings** shows countries and armies; **Details** includes the seed and match options. Historical round-limit games rank by countries, then armies, then later position in that round's turn order. The ordinary launcher has no round-limit or total-conquest-only switch.
 
 Open the trophy **Scoreboard** in Settings for games played, wins, losses, give-ups, win rate and the last 20 games, newest first. Each game counts once. Rule filters show the groups with recorded results: Defender wins ties, Legacy (reroll ties), the same two with **forfeit** for games under the original failed-attack rule, or Earlier games, plus All rules. Older results may be grouped as Earlier games. Reset asks before clearing. Scores belong to this browser (or the Android app’s private device storage), not an online ranking.
 

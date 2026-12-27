@@ -22,27 +22,20 @@ marketing plan is #538 and is outside this release.
 
 - **T201 New game confirmation**: one dialog titled “Start a new game?” with “Are you sure?”
   and New game / Cancel. Cancel/Escape preserves the exact match (and restores a saved game
-  opened from the launcher). Confirm records one give-up, clears the saved record and continues
-  directly with no “You gave up” result/standings. In-game it opens the launcher configure
-  screen; from the saved-game launcher it starts the fresh game directly. Completed-game New
-  game remains unchanged.
+  opened from the launcher). Confirm records one give-up, and starts the next
+  game directly with the kept next-game settings, in-game, from a result and from the start
+  screen (T208): no launcher, no “You gave up” result and no Resume, also after an Android
+  interruption. A kept game still waits for Resume.
 - **T202 cards phase**: in a fresh human-first game with no playable set, no Choose/Skip drawer,
   Skip button or choose/skip instruction appears during the countdown; after the countdown one
   `skipCards` is recorded automatically and placement works. With a real set, Skip is visible,
   records one `skipCards`, closes the card and placement works. No rules/RNG change.
-- **T203 landscape**: at 844×390 and 667×375 the tracker is a ≤200 px left panel with 44 px
-  controls, shape/count rows, accessible names, Resume, no overlaps and a visibly larger map
-  (country extent ≥260/≥242 px tall). Widget resize/hide preserves zoom and match bytes;
-  desktop/tablet layouts remain unchanged.
-- **T204/T207 portrait**: at 390×844 and 400×667 an unpaused tracker is a single
-  ≤54 px row with guidance, four shape/count entries and one 44 px options button that opens the
-  three 44 px smaller/larger/hide controls; at 360×640 and 320×640 it is at most a 78 px
-  two-row strip. At ≥390 px while paused the four totals step aside so Resume and options keep
-  the same 52 px strip height (no map jump); at ≤389 px the totals stay below. Four shape/count
-  entries keep one line, visually hidden names remain in aria-label/title, type stays ≥18/20 px,
-  all targets are 44 px, no overlap occurs, and the map extent stays ≥540 px tall at 390×844
-  (≥380/≥340 px on shorter phones). Refreshed curated phone capture shows it; Help/manual explain
-  shape→colour mapping and the options button.
+- **T208 phone layouts** (replacing T203/T204/T207's phone trackers): at 390×844, 390×664, 360×740
+  and 320×640 all controls keep to a 48 px top bar and a 52 px bottom bar; at 844×390, 740×360,
+  667×375 and 568×320 to a 52 px left and a 68 px right rail. Every control is a 44 px target, none
+  overlaps another or the map, the four seat counts stay ≥18 px with names in their labels, and
+  the action slot (armies to place, End turn, Resume) never moves the map. The map's share of the
+  short side meets the floors in `tests/e2e/map-space.spec.ts`. Desktop and tablet are unchanged.
 
 ## Android gates (carried from 0.7.1)
 

@@ -48,18 +48,18 @@ test('dismissing hides the line until a reload; changing a next-game setting end
  await page.reload();await expect(page.locator('#start-game')).toBeVisible();await expect(line(page)).toBeHidden();
 });
 
-test('not during play, on the result screen or beside a saved game; the next launcher after the first game has it',async({page})=>{
+test('not during play or on the result screen; beside the saved-game settings and on the next launcher after the first game',async({page})=>{
  await page.goto('/?seed=7');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
  await expect(line(page)).toHaveCount(0);
- // A kept, unfinished game with the line due: its controls are behind New game, and so is the line.
+ // A kept, unfinished game with the line due: the launcher shows the next game's settings, so the line too.
  await page.evaluate(([key,value])=>localStorage.setItem(key!,value!),[SCORES,JSON.stringify(board(1))]);
- await page.reload();await expect(page.locator('#resume-game')).toBeVisible();await expect(line(page)).toBeHidden();
- await page.locator('#configure-new-game').click();await expect(line(page)).toBeVisible();
+ await page.reload();await expect(page.locator('#resume-game')).toBeVisible();await expect(line(page)).toBeVisible();
  // The first finished game, for real: give it up.
  await page.evaluate(key=>localStorage.removeItem(key),SCORES);await page.reload();
  await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
  await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();
- await expect(page.locator('#give-up-dialog')).toBeHidden();await expect(page.locator('#game-launcher')).toBeVisible();
+ await expect(page.locator('#give-up-dialog')).toBeHidden();await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(line(page)).toHaveCount(0);
+ await page.reload();
  await expect(line(page)).toContainText('Computer strength');
 });
 
