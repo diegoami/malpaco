@@ -66,10 +66,12 @@ for(const size of SIZES){
   expect(same(await kept(page))).toEqual(same(state));
   await expect(page.locator('.hand-list li')).toHaveCount(cards.length);
   // The window drags by its header and keeps its place, after closing and after a reload.
+  // T208: on a phone the window rests above the bottom bar, so it is dragged up.
+  const pull=page.viewportSize()!.width<=600?-90:90;
   await button.click();await settled(dialog);const head=dialog.locator('header'),before=(await dialog.boundingBox())!;
   const hb=(await head.boundingBox())!;await page.mouse.move(hb.x+20,hb.y+hb.height/2);await page.mouse.down();
-  await page.mouse.move(hb.x+20,hb.y+hb.height/2+90,{steps:6});await page.mouse.up();
-  const moved=(await dialog.boundingBox())!;expect(Math.abs(moved.y-before.y-90)).toBeLessThanOrEqual(1);
+  await page.mouse.move(hb.x+20,hb.y+hb.height/2+pull,{steps:6});await page.mouse.up();
+  const moved=(await dialog.boundingBox())!;expect(Math.abs(moved.y-before.y-pull)).toBeLessThanOrEqual(1);
   /** Where it was dragged, once the window's opening animation has finished. */
   const near=async(l:import('@playwright/test').Locator)=>{await settled(l);expect(Math.abs((await l.boundingBox())!.y-moved.y)).toBeLessThanOrEqual(1);};
   // A tap on the header is not a drag.

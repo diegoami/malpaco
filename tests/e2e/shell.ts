@@ -106,6 +106,13 @@ export async function activate(locator: import('@playwright/test').Locator): Pro
   if (clear) await locator.click(); else { await locator.focus(); await locator.press('Enter'); }
 }
 
+/** T208: the start screen keeps the next game's settings behind its Settings button. */
+export async function openLauncherSettings(page: Page): Promise<void> {
+ const button=page.locator('#launcher-settings');await expect(button).toBeVisible();
+ if(await button.getAttribute('aria-expanded')!=='true')await button.click();
+ await expect(page.locator('#game-launcher .game-settings')).toBeVisible();
+}
+
 /** Drive the real entry controls for gameplay tests; launcher tests inspect them directly. */
 export async function startGameIfNeeded(page: Page): Promise<void> {
  const launcher=page.locator('#game-launcher');

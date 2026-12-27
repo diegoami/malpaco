@@ -9,7 +9,7 @@ import {defaultOptions} from '../../src/core/options';
 import {createGeographicGame} from '../../src/core/geographic-game';
 import {defenderIslandRules,defenderMatchIdentity} from '../../src/core/combat-presets';
 import {serializeVersionedMatch} from '../../src/core/match-save';
-import {activate,visitGame,reloadGame,openSurface,startFromResult,startGameIfNeeded} from './shell';
+import {activate,visitGame,reloadGame,openSurface,startFromResult,startGameIfNeeded,openLauncherSettings} from './shell';
 const ROOT='malpaco:current-game',PREF='malpaco:next-game-settings',SCORES='malpaco:scoreboard';
 const read=(p:import('@playwright/test').Page,k=ROOT)=>p.evaluate(k=>localStorage.getItem(k),k);
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','viewports per case'));
@@ -58,7 +58,7 @@ for(const width of [320,390,1280])for(const running of ['legacy','defender'] as 
 // gives the human the first turn; the engine names an attack from two armies that its next dice lose.
 const FORFEIT_KEY='malpaco:seed-game:23';
 async function firstAttack(page:import('@playwright/test').Page,forfeit:boolean){
- await page.clock.install();await page.clock.pauseAt(new Date());await page.goto('/?seed=23');
+ await page.clock.install();await page.clock.pauseAt(new Date());await page.goto('/?seed=23');await openLauncherSettings(page);
  const failed=page.getByLabel('Failed attack',{exact:true});
  await expect(failed).toHaveValue('keep');await expect(failed.locator('option')).toHaveText(['Attacker keeps its country','Attacker loses it (original)']);
  expect(await failed.evaluate(n=>n.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
@@ -84,9 +84,11 @@ for(const [width,height] of [[390,844],[1280,800]] as const)test(`${width}x${hei
  await firstAttack(page,true);await shot('launcher');
  const {state,pair,from}=await reachAttack(page),odds=oddsLine(state,pair.from,pair.to)!,notice=page.locator('#active-seat-notice'),result=page.locator('#phase-announcement');
  expect((await stored(page)).identity.rules).toEqual({id:'island-defender-forfeit',version:1});
- await expect(page.locator('#turn-instruction')).toHaveText(odds);await expect(notice).toBeHidden();await page.clock.runFor(3500);await shot('odds');
+ await expect(page.locator('#turn-instruction')).toHaveText(odds);
+ // T208: a phone has no turn widget on screen, so the notice shows the odds; elsewhere the widget does.
+ const phone=width===390;if(phone){await expect(notice).toBeVisible();await expect(notice).toContainText(odds);}else await expect(notice).toBeHidden();await page.clock.runFor(3500);await shot('odds');
  // With the turn widget hidden the odds move to a notice, and back.
- if(await page.locator('#turn-widget-options').isVisible())await page.locator('#turn-widget-options').click();await page.locator('#hide-turn-widget').click();await expect(notice).toBeVisible();await expect(notice).toContainText(odds);await page.locator('#show-turn-widget').click();await expect(notice).toBeHidden();
+ if(!phone){await page.locator('#hide-turn-widget').click();await expect(notice).toBeVisible();await expect(notice).toContainText(odds);await page.locator('#show-turn-widget').click();await expect(notice).toBeHidden();}
  await page.locator('#province-action-button').click();
  // The result text names the lost country and its taker, and the turn has passed without End turn.
  const after=(await stored(page)).state,taker=['You','Orange','Green','Purple'][state.players.findIndex(p=>p.id===state.ownerOf[pair.to])]!;

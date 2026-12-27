@@ -1,3 +1,4 @@
+import {openLauncherSettings} from './shell';
 import {expect,test} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
@@ -22,9 +23,9 @@ for(const size of [{width:568,height:320},{width:640,height:360},{width:740,heig
  await page.setViewportSize(size);await page.clock.install();await page.clock.pauseAt(new Date());await page.addInitScript(value=>localStorage.setItem('malpaco:button-labels',value),mode);await page.goto('/?seed=7');
  await visibleInLauncher(page,'#start-game');const card=(await page.locator('#game-launcher').boundingBox())!;expect(card.y+card.height).toBeLessThanOrEqual(size.height);await page.clock.runFor(6000);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBeNull();
  mkdirSync('artifacts/T153',{recursive:true});await page.screenshot({path:`artifacts/T153/initial-${size.width}-${mode}.png`});
- await settingsByKeyboard(page);await page.screenshot({path:`artifacts/T153/focused-${size.width}-${mode}.png`});await page.locator('#start-game').focus();await visibleInLauncher(page,'#start-game');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);
+ await openLauncherSettings(page);await settingsByKeyboard(page);await page.screenshot({path:`artifacts/T153/focused-${size.width}-${mode}.png`});await page.locator('#start-game').focus();await visibleInLauncher(page,'#start-game');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);
  const saved=await page.evaluate(k=>localStorage.getItem(k),KEY);await page.reload();await visibleInLauncher(page,'#resume-game');expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);
- await settingsByKeyboard(page);await expect(page.getByLabel('Button labels',{exact:true})).toHaveValue(mode);
+ await openLauncherSettings(page);await settingsByKeyboard(page);await expect(page.getByLabel('Button labels',{exact:true})).toHaveValue(mode);
  await page.setViewportSize({width:390,height:844});await page.locator('#start-game').focus();await visibleInLauncher(page,'#start-game');await page.setViewportSize(size);await settingsByKeyboard(page);
  for(const primary of ['#start-game','#resume-game']){await page.locator(primary).focus();await visibleInLauncher(page,primary);}
  expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);

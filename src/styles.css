@@ -2546,6 +2546,7 @@ body:has(dialog[open]) #resume-turn-button { visibility: hidden; }
 #game-launcher[data-mode="saved"] #start-game.game-text-command { background:#a91f2e !important; border-color:#ff8a94 #5f0d17 #5f0d17 #ff8a94 !important; }
 #game-launcher #launcher-settings { min-height:44px !important; background:transparent !important; color:var(--text) !important; border:1px solid var(--line) !important; border-radius:6px; box-shadow:none; text-shadow:none; }
 #game-launcher[data-settings="closed"] { display:flex; width:min(420px,100%); margin:auto; }
+#game-launcher[data-settings="closed"] .game-launcher-actions { align-self:stretch; }
 #geographic-setup.game-entry:has(#game-launcher[data-settings="closed"]) { align-items:center; justify-content:center; }
 /* The starting banner and the countdown are one cue: same place, same look, the rest of the screen dimmed. */
 #phase-announcement[data-kind="countdown"] { background:#0b2230; border:2px solid var(--shell-gold,#ffd06b); box-shadow:0 0 0 200vmax rgb(8 26 38 / 62%); }

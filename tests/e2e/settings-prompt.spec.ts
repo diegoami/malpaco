@@ -1,3 +1,4 @@
+import {openLauncherSettings} from './shell';
 import {expect,test} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
@@ -43,7 +44,7 @@ test('dismissing hides the line until a reload; changing a next-game setting end
  await page.getByRole('button',{name:'Dismiss suggestion',exact:true}).click();
  await expect(line(page)).toBeHidden();await expect(page.locator('#start-game')).toBeFocused();
  await page.reload();await expect(line(page)).toBeVisible();
- await page.getByLabel('Computer turn speed',{exact:true}).selectOption('fast');await expect(line(page)).toBeVisible();
+ await openLauncherSettings(page);await page.getByLabel('Computer turn speed',{exact:true}).selectOption('fast');await expect(line(page)).toBeVisible();
  await page.getByLabel('Map size',{exact:true}).selectOption('72');await expect(line(page)).toBeHidden();
  await page.reload();await expect(page.locator('#start-game')).toBeVisible();await expect(line(page)).toBeHidden();
 });
@@ -65,7 +66,7 @@ test('not during play or on the result screen; beside the saved-game settings an
 
 // T156's sizes: the launcher still fits without scrolling with the line shown.
 for(const size of [{width:820,height:1180},{width:1180,height:820},{width:1024,height:600},{width:1280,height:800}])test(`${size.width}x${size.height}: the launcher fits with the line shown`,async({page})=>{
- await page.setViewportSize(size);await finished(page,1);await page.goto('/?seed=7');await expect(line(page)).toBeVisible();
+ await page.setViewportSize(size);await finished(page,1);await page.goto('/?seed=7');await expect(line(page)).toBeVisible();await openLauncherSettings(page);
  const overflow=await page.locator('#game-launcher').evaluate(el=>{const fields=el.querySelector<HTMLElement>('.game-settings')!;return {card:el.scrollHeight-el.clientHeight,fields:fields.scrollHeight-fields.clientHeight};});
  expect(overflow.card).toBeLessThanOrEqual(1);expect(overflow.fields).toBeLessThanOrEqual(1);
  for(const selector of ['#settings-prompt','#next-game-failed-attack','#next-game-combat-note'])await contained(page,selector);

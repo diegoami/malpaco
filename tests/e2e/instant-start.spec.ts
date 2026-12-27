@@ -6,7 +6,6 @@ import type {Browser,Page} from '@playwright/test';
 import {activePlayer,apply,defaultOptions,raidCardsRules,serializeVersionedMatch} from '../../src/core';
 import type {GameOptions,GameState} from '../../src/core';
 import {createGeographicGame} from '../../src/core/geographic-game';
-import {resolveMapType} from '../../src/core/options';
 import {decideComputerAction} from '../../src/core/computer';
 import {computerView} from '../../src/core/computer-view';
 import {GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY,deserializeVersionedMatch} from '../../src/core/match-save';
@@ -27,9 +26,9 @@ test('Start opens 46 countries, one human and three Standard computers, with no 
  const kept=deserializeVersionedMatch((await record(page))!);
  expect(kept.options.seats.map(s=>s.kind)).toEqual(['human','computer','computer','computer']);
  expect(kept.options.computerStrengths).toEqual(['Standard','Standard','Standard']);
- // T180: Seed picks is the default; an Archipelago game keeps T94's names by seed, Continents and Pangea are lore-named.
- expect(kept.options.mapType??'archipelago').toBe(resolveMapType('seed',kept.options.seed));
- expect([kept.options.dominationWin,kept.options.roundLimit,kept.options.names]).toEqual([true,null,kept.options.mapType===undefined?'seed':undefined]);
+ // T208: Archipelago is the default, with T94's names by seed.
+ expect(kept.options.mapType).toBeUndefined();
+ expect([kept.options.dominationWin,kept.options.roundLimit,kept.options.names]).toEqual([true,null,'seed']);
  expect(kept.options.seed).toBe(await seedShown(page));
  await openSurface(page,'settings');
  await expect(page.getByRole('button',{name:'Save game',exact:true})).toHaveCount(0);

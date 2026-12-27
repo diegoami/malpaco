@@ -88,6 +88,7 @@ try{
  adb(['install','-r',config.oldApk]);
  let page=await launch();
  check('older signed debug build launches offline');
+ if(await page.locator('#launcher-settings').isVisible())await page.locator('#launcher-settings').click();
  await page.locator('#next-game-opponents').selectOption('2');
  await page.locator('#next-game-computer-strength').selectOption('Hard');
  await page.locator('#next-game-failed-attack').selectOption('forfeit');

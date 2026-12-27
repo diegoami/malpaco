@@ -21,15 +21,17 @@ export const STRENGTH_LABELS:Readonly<Record<ComputerStrengthChoice,string>>={St
 const combatRules=(v:unknown):v is CombatRulesChoice=>v==='defender'||v==='legacy';
 /** T180: version 6 adds the map type; versions 1–5 keep their choices and take `seed` (Seed picks).
  * T188: version 7 adds the computer strength and the failed-attack field; versions 1–6 keep their choices and take Standard and `keep`.
- * T190: `forfeit` is that field's second value; a version 7 record without the field reads as `keep`. */
-export interface NextGameSettings {readonly version:7;readonly computerStrength:ComputerStrengthChoice;readonly failedAttack:FailedAttackChoice;readonly mapType:MapTypeChoice;readonly combatRules:CombatRulesChoice;readonly mapSize:46|72|96;readonly computerOpponents:ComputerOpponents;readonly startingArmiesRange:StartingArmiesRange;readonly eventFrequency:EventFrequency}
+ * T190: `forfeit` is that field's second value; a version 7 record without the field reads as `keep`.
+ * T208: Archipelago is the default (owner, 2026-12-27). A record holds every setting once any one is changed, so `seed`
+ * in versions 1–7 is the old default, not a choice: it reads as Archipelago. From version 8 `seed` is a choice and is kept. */
+export interface NextGameSettings {readonly version:8;readonly computerStrength:ComputerStrengthChoice;readonly failedAttack:FailedAttackChoice;readonly mapType:MapTypeChoice;readonly combatRules:CombatRulesChoice;readonly mapSize:46|72|96;readonly computerOpponents:ComputerOpponents;readonly startingArmiesRange:StartingArmiesRange;readonly eventFrequency:EventFrequency}
 export interface NextGameStore {get():string|null;set(text:string):void}
 const mapSize=(v:unknown):v is 46|72|96=>v===46||v===72||v===96;
 const opponents=(v:unknown):v is ComputerOpponents=>v===1||v===2||v===3;
 const mapType=(v:unknown):v is MapTypeChoice=>(MAP_TYPE_CHOICES as readonly unknown[]).includes(v);
 /** The launcher's names for the map types (owner decisions #480). */
 export const MAP_TYPE_LABELS:Readonly<Record<MapTypeChoice,string>>={seed:'Seed picks',archipelago:'Archipelago',continents:'Continents',pangea:'Pangea (Atlantis)'};
-export const defaultNextGameSettings=():NextGameSettings=>({version:7,computerStrength:'Standard',failedAttack:'keep',mapType:'seed',combatRules:'defender',computerOpponents:3,startingArmiesRange:'1-3',eventFrequency:'Normal',mapSize:46});
+export const defaultNextGameSettings=():NextGameSettings=>({version:8,computerStrength:'Standard',failedAttack:'keep',mapType:'archipelago',combatRules:'defender',computerOpponents:3,startingArmiesRange:'1-3',eventFrequency:'Normal',mapSize:46});
 export function parseNextGameSettings(text:string|null):NextGameSettings {
  try{
   const v:unknown=text?JSON.parse(text):null;
@@ -39,8 +41,8 @@ export function parseNextGameSettings(text:string|null):NextGameSettings {
     if(p.version===3&&mapSize(p.mapSize))return {...defaultNextGameSettings(),computerOpponents:p.computerOpponents,mapSize:p.mapSize};
     if(p.version===1||p.version===2)return {...defaultNextGameSettings(),computerOpponents:p.computerOpponents};
     const size=p.mapSize===undefined?46:p.mapSize;
-    const current=p.version===7&&strength(p.computerStrength)&&(p.failedAttack===undefined||failedAttack(p.failedAttack));
-    if((p.version===4||((p.version===5||p.version===6||current)&&(p.version===5||mapType(p.mapType)))&&combatRules(p.combatRules))&&mapSize(size)&&RANGES.includes(p.startingArmiesRange as StartingArmiesRange)&&FREQUENCIES.includes(p.eventFrequency as EventFrequency))return {version:7,computerStrength:current?p.computerStrength as ComputerStrengthChoice:'Standard',failedAttack:current&&failedAttack(p.failedAttack)?p.failedAttack:'keep',mapType:p.version===6||p.version===7?p.mapType as MapTypeChoice:'seed',combatRules:p.version===4?'defender':p.combatRules as CombatRulesChoice,mapSize:size,computerOpponents:p.computerOpponents,startingArmiesRange:p.startingArmiesRange as StartingArmiesRange,eventFrequency:p.eventFrequency as EventFrequency};
+    const current=(p.version===7||p.version===8)&&strength(p.computerStrength)&&(p.failedAttack===undefined||failedAttack(p.failedAttack));
+    if((p.version===4||((p.version===5||p.version===6||current)&&(p.version===5||mapType(p.mapType)))&&combatRules(p.combatRules))&&mapSize(size)&&RANGES.includes(p.startingArmiesRange as StartingArmiesRange)&&FREQUENCIES.includes(p.eventFrequency as EventFrequency))return {version:8,computerStrength:current?p.computerStrength as ComputerStrengthChoice:'Standard',failedAttack:current&&failedAttack(p.failedAttack)?p.failedAttack:'keep',mapType:p.version===8||((p.version===6||p.version===7)&&p.mapType!=='seed')?p.mapType as MapTypeChoice:'archipelago',combatRules:p.version===4?'defender':p.combatRules as CombatRulesChoice,mapSize:size,computerOpponents:p.computerOpponents,startingArmiesRange:p.startingArmiesRange as StartingArmiesRange,eventFrequency:p.eventFrequency as EventFrequency};
    }
   }
  }catch{/* Invalid preferences cannot invalidate a kept match. */}

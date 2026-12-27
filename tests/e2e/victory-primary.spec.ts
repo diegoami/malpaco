@@ -37,7 +37,7 @@ async function reachable(page:Page,size:{width:number;height:number}){
  return r;
 }
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewport matrix'));
-for(const size of [{width:390,height:844},{width:568,height:320},{width:820,height:1180},{width:1280,height:800}])for(const mode of ['text','icons','auto'])test(`${size.width} ${mode}: winning has a full-width primary New game, with exact-once score and explicit next start`,async({page})=>{
+for(const size of [{width:390,height:844},{width:568,height:320},{width:820,height:1180},{width:1280,height:800}])for(const mode of ['text','icons','auto'])test(`${size.width} ${mode}: winning has a full-width primary New game, with exact-once score, and starts the next game`,async({page})=>{
  test.setTimeout(90000);await page.setViewportSize(size);await start(page,mode);
  const primary=page.locator('#result-new-game-button'),row=page.locator('.victory-new-game');
  await expect(row).toBeVisible();await expect(primary).toHaveAccessibleName('New game');const r=await reachable(page,size),parent=(await row.boundingBox())!;
@@ -54,6 +54,6 @@ for(const size of [{width:390,height:844},{width:568,height:320},{width:820,heig
  await page.locator('#result-standings-button').click();await page.locator('#result-details-button').click();await reachable(page,size);
  await page.locator('#close-result-card').click();await expect(primary).toBeHidden();await page.locator('#open-required-action').click();await reachable(page,size);
  if(mode==='text'){await primary.focus();await page.keyboard.press('Enter');}else await primary.click();
- await expect(page.locator('#game-launcher')).toBeVisible();await expect(page.locator('#start-game')).toBeVisible();await expect(page.locator('#geographic-map')).toHaveCount(0);expect(await page.evaluate(k=>localStorage.getItem(k),SCORES)).toBe(scores);
+ await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('[data-country]')).toHaveCount(46);await expect(page.locator('#resume-turn-button')).toBeHidden();expect(await page.evaluate(k=>localStorage.getItem(k),SCORES)).toBe(scores);
  await page.reload();await expect(page.locator('#game-launcher')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k),SCORES)).toBe(scores);
 });

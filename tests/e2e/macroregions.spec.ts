@@ -1,3 +1,4 @@
+import {openLauncherSettings} from './shell';
 // T181: Continents and Pangea on screen. One coast per landmass, a heavy border between
 // macroregions, "Germany (Europe) · +4 when held whole" for a chosen region, and ocean routes
 // drawn apart from sea lanes yet played like them.
@@ -24,7 +25,7 @@ const adjacencies=(map:GameMap)=>{const of=new Map(map.provinces.map(p=>[p.id,p.
 
 async function start(page:Page,kind:Kind,size:46|72|96):Promise<{seed:number;text:string}> {
  const seed=SEEDS[kind][size];
- await page.goto(`/?seed=${seed}`);await expect(page.locator('#game-launcher')).toBeVisible();
+ await page.goto(`/?seed=${seed}`);await expect(page.locator('#game-launcher')).toBeVisible();await openLauncherSettings(page);
  await page.getByLabel('Map type',{exact:true}).selectOption({label:LABEL[kind]});
  await page.getByLabel('Map size',{exact:true}).selectOption(`${size}`);
  await page.getByRole('button',{name:'Start game',exact:true}).click();

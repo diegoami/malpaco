@@ -57,7 +57,7 @@ async function giveUp(p:Page){
  await openSurface(p,'menu');await p.locator('#new-game-button').click();
  const dialog=p.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
  await p.locator('#give-up-confirm').click();await expect(dialog).toBeHidden();
- await expect(p.locator('#game-launcher')).toBeVisible({timeout:30000});
+ await expect(p.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(p.locator('#game-launcher')).toHaveCount(0);
 }
 /** A winning command may draw a card; acknowledge that notice before checking the result. */
 async function winningNotice(p:Page){
@@ -74,7 +74,7 @@ test('a give-up adds exactly one Gave up row and the totals change by one; a rel
  const seen=errors(page);await visitGame(page,'/');await map(page);const seed=await seedShown(page);
  expect(await board(page)).toEqual({totals:['0','0','0','0','–'],rows:[]});
  await giveUp(page);
- // The launcher is open and the game was recorded; a reload and new game record it never again.
+ // The next game has started and the old one was recorded; a reload records it never again.
  await reloadGame(page);await map(page);
  const after=await board(page);expect(after.totals).toEqual(['1','0','0','1','0%']);
  expect(after.rows).toHaveLength(1);expect(after.rows[0]!.slice(1)).toEqual(['Gave up','Defender wins ties','1',expect.stringMatching(/^\d+$/),String(seed)]);
@@ -173,7 +173,7 @@ test('the result card shows the totals line at phone size',async({page})=>{
  const box=(await page.locator('#victory-totals').boundingBox())!;expect(box.x+box.width).toBeLessThanOrEqual(390);
 });
 
-test('the single New game confirmation is padded, asks Are you sure, and continues straight to the launcher',async({page})=>{
+test('the single New game confirmation is padded, asks Are you sure, and starts the next game',async({page})=>{
  await page.setViewportSize({width:390,height:844});await visitGame(page,'/');await map(page);
  const dialog=page.locator('#give-up-dialog');
  await openSurface(page,'menu');await page.locator('#new-game-button').click();await expect(dialog).toBeVisible();
@@ -188,6 +188,6 @@ test('the single New game confirmation is padded, asks Are you sure, and continu
  expect(no.x-(yes.x+yes.width),'a gap between the buttons').toBeGreaterThanOrEqual(8);
  await page.waitForTimeout(200);await shots('give-up-confirm',page);
  await page.locator('#give-up-confirm').click();
- await expect(dialog).toBeHidden();await expect(page.locator('#game-launcher')).toBeVisible();
+ await expect(dialog).toBeHidden();await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(page.locator('#game-launcher')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'You gave up'})).toHaveCount(0);await expect(page.locator('#give-up-standings')).toHaveCount(0);
 });

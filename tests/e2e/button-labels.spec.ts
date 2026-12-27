@@ -3,7 +3,7 @@ import type {Page} from '@playwright/test';
 import {mkdirSync} from 'node:fs';
 import {humanCaptureFixture,humanHandFixture} from './event-fixture';
 import {deserializeVersionedMatch,serializeVersionedMatch} from '../../src/core/match-save';
-import {visitGame,activate,reloadGame} from './shell';
+import {visitGame,activate,reloadGame,openLauncherSettings} from './shell';
 const KEY='malpaco:current-game';
 async function shot(page:Page,name:string){mkdirSync('artifacts/T152',{recursive:true});await page.mouse.move(0,0);await page.screenshot({path:`artifacts/T152/${name}.png`,animations:'disabled'});}
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewports'));
@@ -18,9 +18,9 @@ async function mode(page:Page,value:'text'|'icons'){
  await page.locator('#open-game-menu').click();const choice=page.getByLabel('Button labels',{exact:true});await expect(choice).toBeVisible();await choice.selectOption(value);await page.keyboard.press('Escape');
 }
 test('launcher offers a persistent Icons/Text preference without starting a game',async({page})=>{
- await page.clock.install();await page.clock.pauseAt(new Date());await page.setViewportSize({width:390,height:844});await page.goto('/');const choice=page.getByLabel('Button labels',{exact:true});await expect(choice).toHaveValue('auto');
+ await page.clock.install();await page.clock.pauseAt(new Date());await page.setViewportSize({width:390,height:844});await page.goto('/');await openLauncherSettings(page);const choice=page.getByLabel('Button labels',{exact:true});await expect(choice).toHaveValue('auto');
  await choice.selectOption('icons');await expect(page.locator('#start-game svg')).toBeVisible();await expect(page.locator('[data-country]')).toHaveCount(0);
- await page.reload();await expect(choice).toHaveValue('icons');await choice.selectOption('text');await expect(page.locator('#start-game')).toHaveText(/Start game/i);
+ await page.reload();await openLauncherSettings(page);await expect(choice).toHaveValue('icons');await choice.selectOption('text');await expect(page.locator('#start-game')).toHaveText(/Start game/i);
  await choice.selectOption('icons');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await page.clock.runFor(3000);
  await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await expect(page.locator('.instant-start').or(page.locator('#phase-announcement[data-kind="countdown"]')).first()).toBeVisible({timeout:60000});await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#new-game-button svg')).toBeVisible();
 });
