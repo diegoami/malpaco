@@ -83,7 +83,7 @@ test('an old interruption pauses neither a new game nor a kept one after its Res
 test('interrupted in the middle of a game, New game starts playing with no Resume',async({page})=>{
  await host(page);await visitGame(page,'/');await background(page);await foreground(page);
  await expect(page.locator('#resume-turn-button')).toBeVisible();const old=(await read(page,KEY))!;
- await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();
+ await page.locator('#new-game-button').click();
  await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});
  await expect(page.locator('#resume-turn-button')).toBeHidden();expect(await read(page,KEY)).not.toBe(old);
  await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeHidden({timeout:10000});await expect(page.locator('#resume-turn-button')).toBeHidden();
@@ -93,7 +93,7 @@ test('interrupted in the middle of a game, New game starts playing with no Resum
 test('replacing the player host retires its native listener and never writes the old game metadata',async({page})=>{
  await keptCapture(page);const old=JSON.parse((await read(page,META))!).id;
  await page.locator('#open-game-menu').click();await page.locator('#new-game-button').click();
- await page.locator('#give-up-confirm').click();await startFromResult(page);
+ await startFromResult(page);
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
  const current=JSON.parse((await read(page,META))!).id;expect(current).not.toBe(old);
  await page.evaluate(meta=>{

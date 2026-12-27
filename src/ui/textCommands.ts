@@ -6,7 +6,7 @@ const commandIcons:Readonly<Record<string,string>>={
  'start-game':'play','resume-game':'history','launcher-settings':'settings','download-recovery-game':'files',
  'new-game-button':'new-game','open-game-menu':'settings','open-hand':'cards','start-friendly-move-button':'move',
  'end-turn-button':'end-turn','start-combat-button':'combat','resume-turn-button':'play','fast-forward-button':'fast-forward',
- 'result-new-game-button':'new-game','give-up-confirm':'new-game','give-up-cancel':'close',
+ 'result-new-game-button':'new-game',
  'watch-computers-button':'watch','stop-game-button':'stop','result-standings-button':'standings',
  'result-details-button':'info','result-history-button':'history','result-files-button':'files',
  'unfold-card':'return','acknowledge-world-event':'confirm',

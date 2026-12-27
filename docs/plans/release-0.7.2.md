@@ -1,6 +1,6 @@
 # 0.7.2 scope and contracts
 
-Milestone 0.7.2 (owner feedback, 2026-12-26). Queue: T201, T202, T203, T204 → T205; post-review/source feedback: T206, T207, T208, T209.
+Milestone 0.7.2 (owner feedback, 2026-12-26). Queue: T201, T202, T203, T204 → T205; post-review/source feedback: T206, T207, T208, T209, T210.
 The 0.7.2 candidate carries the 0.7.1 Android application and durable saves, with the 0.7.0
 game rules and save/replay identities unchanged.
 
@@ -24,6 +24,7 @@ game rules and save/replay identities unchanged.
   landscape) replaces the phone trackers of T203, T204 and T207; New game starts the next game
   directly, never paused.
 - **T209**: touch tablets get the T208 phone layout, with larger controls and counts.
+- **T210**: New game never asks; it replaces T201's confirmation.
 - **T205**: version 0.7.2, release notes, acceptance protocol, guide/Help/README updates,
   refreshed curated phone capture, pre-release dry run without tagging, and the milestone
   candidate issue. No tag, pre-release or final release.

@@ -199,8 +199,8 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   const blob=new Blob([JSON.stringify({format:'malpaco-recovery',version:1,game:raw,meta:local.get(slot.meta)},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='malpaco-saved-data.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),0);
  };
  const decodeSaved=(raw:string)=>{const loaded=deserializeVersionedMatch(raw);if(loaded.state.cards&&loaded.options.seats.filter(s=>s.kind==='human').length>1)throw Error('Private handover is not available.');return loaded;};
- const loadSaved=async(loaded:LoadedVersionedMatch,paused=false)=>{
-  const meta=slot?readMeta(slot):null;resuming=meta??{id:newGameId(),paused:false};if(paused)resuming={...resuming,paused:true};else if(resumeTapped)resuming={...resuming,paused:false};
+ const loadSaved=async(loaded:LoadedVersionedMatch)=>{
+  const meta=slot?readMeta(slot):null;resuming=meta??{id:newGameId(),paused:false};if(resumeTapped)resuming={...resuming,paused:false};
   await onLoad(loaded.options,loaded.state,loaded);return current;
  };
  const showEntry=(fresh=false,message='')=>{
@@ -221,9 +221,11 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
      catch{display?.error('The saved data could not be preserved. Download it before replacing this game, or free storage and try again.');return;}
      resuming=null;await instantStart(fresh);return;
     }
-    try{const app=await loadSaved(loaded,true);if(!app){showEntry(false,'The saved game could not be opened.');return;}
-     app.requestNewGame(()=>{local.set(previousSlot.game,raw);local.set(previousSlot.meta,metaRaw);void loadSaved(loaded).catch(()=>showEntry(false,'The saved game could not be opened.'));});
-    }catch{showEntry(false,'The saved game could not be opened.');}
+    // T210: New game never asks. The unfinished saved game counts once as given up (its id keeps it single), without opening it.
+    const human=loaded.state.players.filter(p=>p.kind!=='computer');
+    if(!loaded.state.result&&human.length===1&&loaded.identity.boardGenerator.id==='geographic')addGame(browserScores,{id:(readMeta(previousSlot)??{id:newGameId()}).id,date:new Date().toISOString(),result:'gave-up',rounds:loaded.state.turnNumber,
+     countries:loaded.state.map.provinces.filter(p=>loaded.state.ownerOf[p.id]===human[0]!.id).length,seed:loaded.options.seed,rules:{...loaded.identity.rules}});
+    local.set(previousSlot.game,null);resuming=null;await instantStart(true);
    }else{resuming=null;await instantStart(fresh);}
   };
   launcher=new GameLauncher(!fresh&&saved!==null,{start,resume,recovery:downloadRecovery});root.replaceChildren(launcher.el);if(message)launcher.error(message);

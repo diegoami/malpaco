@@ -80,35 +80,18 @@ test('a refresh resumes the identical match: the same record, history, RNG and b
  expect(seen).toEqual([]);
 });
 
-test('New game asks one simple confirmation, cancels safely, then starts a different seed at once',async({page})=>{
+test('New game never asks: one tap ends the game and starts a different seed',async({page})=>{
  await opened(page);const first=await seedShown(page);
- await openSurface(page,'settings');await page.locator('#new-game-button').click();
- const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
- await expect(dialog).toContainText('Are you sure?');
- // Cancel changes nothing.
- await page.locator('#give-up-cancel').click();await expect(dialog).toBeHidden();expect(await seedShown(page)).toBe(first);
- await openSurface(page,'settings');await page.locator('#new-game-button').click();
- await page.locator('#give-up-confirm').click();
- await expect(dialog).toBeHidden();
- await expect(page.locator('#game-launcher')).toHaveCount(0);
- await expect(page.getByRole('dialog',{name:'You gave up'})).toHaveCount(0);
+ // T210 (owner, 2026-12-28): any dialog that appears, even briefly, fails this.
+ await page.evaluate(()=>new MutationObserver(()=>{if(document.querySelector('dialog[open]'))Reflect.set(window,'asked',true);}).observe(document,{subtree:true,childList:true,attributes:true}));
+ await page.locator('#new-game-button').click();
+ await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});
+ expect(await page.evaluate(()=>Reflect.get(window,'asked')??false)).toBe(false);
+ await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('#new-game-button')).toBeDisabled();
  await startFromResult(page);
  await expect.poll(()=>seedShown(page).catch(()=>first)).not.toBe(first);
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46);
  expect(deserializeVersionedMatch((await record(page))!).options.seed).toBe(await seedShown(page));
-});
-
-test('New game confirmation uses clear icon-mode New game and Cancel buttons',async({page})=>{
- await page.addInitScript(()=>localStorage.setItem('malpaco:button-labels','icons'));
- await opened(page);
- await openSurface(page,'settings');await page.locator('#new-game-button').click();
- const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toBeVisible();
- const yes=page.locator('#give-up-confirm'),no=page.locator('#give-up-cancel');
- await expect(yes.locator('svg.mobile-command-symbol')).toHaveAttribute('data-command-shape','new-game');await expect(no.locator('svg.mobile-command-symbol')).toHaveAttribute('data-command-shape','close');
- await expect(yes).toHaveAccessibleName('New game');await expect(no).toHaveAccessibleName('Cancel');
- for(const b of [yes,no]){const r=(await b.boundingBox())!,g=(await b.locator('svg.mobile-command-symbol').boundingBox())!;
-  expect(g.x).toBeGreaterThanOrEqual(r.x-1);expect(g.y).toBeGreaterThanOrEqual(r.y-1);expect(g.x+g.width).toBeLessThanOrEqual(r.x+r.width+1);expect(g.y+g.height).toBeLessThanOrEqual(r.y+r.height+1);}
- await page.locator('#give-up-cancel').click();await expect(dialog).toBeHidden();
 });
 
 test('unreadable records wait for a deliberate replacement and retain a recovery copy',async({page})=>{

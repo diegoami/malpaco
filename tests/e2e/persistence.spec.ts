@@ -68,7 +68,7 @@ test('#260: New game on a ?seed page moves the page to the new seed, keeps that 
  test.setTimeout(150_000);const seen=errors(page);
  await opened(page);await opened(page,'/?seed=7');const root=await read(page,ROOT),seven=await read(page,'malpaco:seed-game:7');
  await openSurface(page,'settings');await page.locator('#new-game-button').click();
- await page.locator('#give-up-confirm').click();await startFromResult(page);
+ await startFromResult(page);
  await expect.poll(()=>seedShown(page).catch(()=>7)).not.toBe(7);await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46);
  const fresh=await seedShown(page),key=`malpaco:seed-game:${fresh}`;
  expect(new URL(page.url()).searchParams.get('seed')).toBe(String(fresh));

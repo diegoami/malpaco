@@ -73,8 +73,10 @@ async function placeOne(page:Page){
 async function giveUpToNewGame(page:Page){
  await page.locator('#open-game-menu').click();
  await page.locator('#new-game-button').click();
- await page.locator('#give-up-confirm').click();
- await expect(page.locator('#give-up-dialog')).toBeHidden({timeout:15000});
+ // Builds before T210 ask once; later ones start at once.
+ const confirm=page.locator('#give-up-confirm');
+ await expect(confirm.or(page.locator('#game-launcher, .instant-start, #phase-announcement[data-kind="countdown"]').filter({visible:true})).first()).toBeVisible({timeout:30000});
+ if(await confirm.isVisible())await confirm.click();
  // Builds before T208 return to the launcher here; later ones start the next game at once.
  await expect(page.locator('#game-launcher, .instant-start, #phase-announcement[data-kind="countdown"]').filter({visible:true}).first()).toBeVisible({timeout:30000});
  if(await page.locator('#game-launcher').isVisible())await page.locator('#start-game').click();

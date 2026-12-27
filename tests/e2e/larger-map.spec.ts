@@ -29,7 +29,7 @@ for(const width of [390,1280])test(`${width}: Settings preserves the current gam
   // T180: this spec covers Archipelago's sizes (geographic/2 and /3); Seed picks would draw the type from each random seed.
   if(size===72)await dialog.getByLabel('Map type',{exact:true}).selectOption('archipelago');await dialog.getByLabel('Map size',{exact:true}).selectOption(String(size));
   expect(await get()).toBe(before);await expect(dialog.getByLabel('Starting armies',{exact:true})).toHaveValue('1-3');await expect(dialog.getByLabel('Computer opponents',{exact:true})).toHaveValue('1');
-  await dialog.getByRole('button',{name:'Return to map',exact:true}).click();await openSurface(page,'menu');await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await startFromResult(page);
+  await dialog.getByRole('button',{name:'Return to map',exact:true}).click();await openSurface(page,'menu');await page.locator('#new-game-button').click();await startFromResult(page);
   await expect(page.locator('[data-country]')).toHaveCount(size,{timeout:60000});
   await openSurface(page,'menu');
   const currentKey=await page.evaluate(()=>{const seed=new URLSearchParams(location.search).get('seed');return 'malpaco:current-game'+(seed?':seed:'+seed:'');});

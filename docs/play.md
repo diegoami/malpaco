@@ -6,7 +6,7 @@ These instructions cover the current game. Its running version is shown at the *
 
 Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, press **Start game**. A large three-second countdown tells you that the game has started; New game is off until it ends. **Settings** on the start screen opens the choices below; you never need them to play, and changing one does not start a game. You play one seat against one to three computers; the seats are Blue (you), Orange, Green and Purple. Their map badges are a square, diamond, hexagon and circle respectively, so shape and colour both identify them.
 
-If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** beside it starts a new match with your kept settings. During play, New game asks one simple confirmation; confirming ends the current match and starts the next one at once, with no launcher and no Resume. To play with other settings, choose them in Settings first.
+If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** beside it starts a new match with your kept settings. During play, New game ends the current match and starts the next one at once; it never asks, and there is no launcher and no Resume. To play with other settings, choose them in Settings first.
 
 ![The start screen with Start game and a Settings button](manual-images/launcher.png)
 
@@ -43,7 +43,7 @@ The turn tracker lists seats, public counts and the current player. Wait until t
 
 | Control | Use |
 | --- | --- |
-| New game | Ask “Start a new game?” with one confirmation, then start the next match at once with your next-game settings. |
+| New game | End this match and start the next one at once with your next-game settings. It never asks; an unfinished match counts as given up on the scoreboard. |
 | Settings | Change next-game choices or open the scoreboard; pauses play. |
 | Help / ? | Read the current objective, combat rule, controls and these instructions; pauses play. |
 | Cards | Open your hand when you hold cards; the badge is your card count. |

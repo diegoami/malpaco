@@ -58,8 +58,8 @@ test('not during play or on the result screen; beside the saved-game settings an
  // The first finished game, for real: give it up.
  await page.evaluate(key=>localStorage.removeItem(key),SCORES);await page.reload();
  await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
- await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();
- await expect(page.locator('#give-up-dialog')).toBeHidden();await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(line(page)).toHaveCount(0);
+ await page.locator('#new-game-button').click();
+ await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(line(page)).toHaveCount(0);
  await page.reload();
  await expect(line(page)).toContainText('Computer strength');
 });

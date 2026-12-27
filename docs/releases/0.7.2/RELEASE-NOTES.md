@@ -2,12 +2,10 @@
 
 Usability fixes on the 0.7.1 Android application (durable saves) and the 0.7.0 game.
 
-- **New game asks once**: starting a new game now shows one simple “Start a new game?” /
-  “Are you sure? Your current game will end and be replaced.” confirmation with New game and
-  Cancel. There is no separate “Give up”/“Keep playing” box or “You gave up” standings result;
-  confirming records the give-up once (scoreboard) and starts the next game at
-  once with your next-game settings: no launcher, no Start step and no Resume. Cancel/Escape
-  keeps the current match. The start screen shows Resume saved game and New game together.
+- **New game just starts**: one tap ends the current game and starts the next one with your
+  next-game settings. It never asks, and there is no Start step and no Resume. An unfinished game
+  counts once as given up on the scoreboard. The start screen shows Resume saved game and New game
+  together, and New game works the same way there.
 - **No Resume in a new game**: on Android, an earlier interruption (a locked screen, another app)
   made every new game open paused. A new game now always plays, and one tap on Resume saved
   game plays on, with no second Resume. Resume still appears when you return to a running game.

@@ -351,3 +351,4 @@ The Android application moved from 0.7.0 to 0.7.1 (owner, 2026-12-25).
 - [T207](T207.md): slim portrait turn tracker after rc.1 owner feedback (#566), after T206.
 - [T208](T208.md): the map takes the phone screen, and New game starts the game (#566), with T207.
 - [T209](T209.md): the map takes the tablet screen too (#566), after T208.
+- [T210](T210.md): New game never asks (#566), after T209.

@@ -11,7 +11,7 @@ const PREF='malpaco:next-game-settings';
 // Cold presentation startup can exceed Playwright's default 5 s before the assertions begin.
 const read=(page:import('@playwright/test').Page,key:string)=>page.evaluate(k=>localStorage.getItem(k),key);
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','sizes set by test'));
-for(const width of [390,1280])test(`${width}: Settings changes only the next game; refresh, cancelled give-up and 1–3 opponents preserve the current match`,async({page})=>{
+for(const width of [390,1280])test(`${width}: Settings changes only the next game; refresh and 1–3 opponents preserve the current match`,async({page})=>{
  test.setTimeout(150000);await page.setViewportSize({width,height:width===390?844:800});
  const options={...defaultOptions(),seed:7},old=createGeographicGame(options,raidCardsRules(options),{},2);if(!old.ok)throw Error(old.errors.join());
  const text=serializeVersionedMatch(options,[],GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY);
@@ -33,14 +33,13 @@ for(const width of [390,1280])test(`${width}: Settings changes only the next gam
  await expect(opponents).toHaveValue('1');
  await page.screenshot({path:`artifacts/T107-browser/settings-${width}.png`,animations:'disabled'});
  await dialog.getByRole('button',{name:'Return to map',exact:true}).click();
- await openSurface(page,'menu');await page.locator('#new-game-button').click();await page.locator('#give-up-cancel').click();
  expect(await read(page,KEY)).toBe(before);
  for(const count of [1,2,3]){
   if(count!==1){
    await openSurface(page,'menu');
    await openSurface(page,'menu');await opponents.selectOption(String(count));await dialog.getByRole('button',{name:'Return to map',exact:true}).click();
   }
-  await openSurface(page,'menu');await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await startFromResult(page);
+  await openSurface(page,'menu');await page.locator('#new-game-button').click();await startFromResult(page);
   await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
   await expect.poll(async()=>deserializeVersionedMatch((await read(page,KEY))!).options.seats.length).toBe(count+1);
   const loaded=deserializeVersionedMatch((await read(page,KEY))!);

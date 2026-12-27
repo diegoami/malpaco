@@ -37,14 +37,14 @@ tracker shows turn order and phase guidance while executed computer actions play
 at a readable pace. Cards use army amounts/effects; draw notices close after three
 unpaused seconds, while input choices still require an explicit decision.
 
-New game asks one simple confirmation and starts the next game at once; Settings holds the scoreboard, and ? opens Help. A turn with no playable card set passes automatically without asking or showing Skip. On phones and tablets the map takes the screen, between two slim bars in portrait or two side rails in landscape.
+New game starts the next game at once, without asking; Settings holds the scoreboard, and ? opens Help. A turn with no playable card set passes automatically without asking or showing Skip. On phones and tablets the map takes the screen, between two slim bars in portrait or two side rails in landscape.
 
 ## 0.7.2 candidate
 
 0.7.2 is the next Android/web/Windows candidate, built on the 0.7.1 Android foundation
 (signed arm64 APK with durable private device saves) and the 0.7.0 game rules.
-It fixes the owner-reported usability issues: New game now asks one simple “Are you sure?”
-confirmation and starts the next game at once, never paused; a cards phase with no playable set
+It fixes the owner-reported usability issues: New game now starts the next game
+at once, without asking and never paused; a cards phase with no playable set
 passes automatically without showing a “Choose or skip cards” box or Skip in a loop; and on
 phones and tablets the map takes the screen, between two slim bars in portrait or two side rails in
 landscape. Rules, determinism,
