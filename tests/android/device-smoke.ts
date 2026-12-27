@@ -83,18 +83,17 @@ try {
   await expect(page.locator('#resume-turn-button')).toBeVisible();
   await wait(600);expect(await page.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);
   await device?.close();device=undefined;adb(['shell','am','force-stop',app]);adb(['shell','am','start','-n',app+'/io.github.diegoami.malpaco.MainActivity']);
-  connection=await attach();page=connection.page;watch(page);await enter(page);
-  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
-  await visit(page,origin+'/?seed='+selected);await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
-  await expect(page.locator('#resume-turn-button')).toBeVisible();
+  // T208: nothing runs on the start screen after a restart; one tap on Resume saved game plays on.
+  connection=await attach();page=connection.page;watch(page);await expect(page.locator('#resume-game')).toBeVisible({timeout:60000});
+  await page.goto(origin+'/?seed='+selected);await expect(page.locator('#resume-game')).toBeVisible({timeout:60000});
   expect(await page.evaluate(()=>Reflect.get(window,'MalpacoHost').requiresResume())).toBe(true);
-  expect(await page.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);
+  await wait(600);expect(await page.evaluate(k=>localStorage.getItem(k),slot)).toBe(saved);
   check('native resume requirement and paused computer replay survive process restart');
   writeFileSync(join(config.out,'background-computer.json'),saved);screen('computer-paused-after-return');
   check('real Android Home force-keeps a partial computer turn; return stays paused');
-  await page.locator('#resume-turn-button').click();
+  await enter(page);await expect(page.locator('#resume-turn-button')).toBeHidden();
   expect(await page.evaluate(()=>Reflect.get(window,'MalpacoHost').requiresResume())).toBe(false);
-  check('explicit Resume clears the native resume requirement');
+  check('Resume saved game clears the native resume requirement and plays');
  }
 
  const origin=await page.evaluate(()=>location.origin);

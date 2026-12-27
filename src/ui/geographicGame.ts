@@ -91,7 +91,9 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  let slot:Slot|null=!instant?null:seedParam===null?{game:STORED_GAME,meta:`${STORED_GAME}-meta`}:fixedSeed!==null?seedSlot(fixedSeed):null;
  /** The kept meta of the game being resumed, consumed by the next mount. */
  let resuming:GameMeta|null=null;
- let launcher:GameLauncher|null=null,approvedStart=false;
+ /** T208: the next mount follows a tap on Resume saved game, so it plays without a second Resume. */
+ let resumeTapped=false;
+ let launcher:GameLauncher|null=null;
  let seats=manual?'2':'4';
  let controllers:('human'|'computer')[]=manual?['human','human','human','human']:['human','computer','computer','computer'];
  let dominationWin=true,roundLimit:20|30|40|null=null,names:NameChoice='seed';
@@ -123,6 +125,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   }
  };
  const dispose=()=>{launcher?.dispose();launcher=null;setupFiles?.dispose();setupFiles=null;current?.dispose();current=null;};
+ // T208: New game starts the next game at once, with the kept settings; the launcher is only the page's entry.
  const mount=(options:GameOptions,state:GameState,given:MatchPresentation,loadedMatch=false)=>{
   // A version-1 game has no version-2 record to keep, and a `?seed` page never replaces the
   // player's kept game: it keeps its own game of that seed (T100).
@@ -132,14 +135,15 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    if(keep)local.set(keep.meta,JSON.stringify(meta));
    // The scoreboard counts geographic player games with one human; Nine Isles never.
    const counted=given.identity.boardGenerator.id==='geographic'&&options.seats.filter(s=>s.kind==='human').length===1;
-   presentation={...given,player:{freshStart:!loadedMatch,persist:keep?text=>local.set(keep.game,text):()=>{},paused:meta.paused,eventAck:meta.eventAck??0,eventMarksCleared:meta.eventMarksCleared??0,
+   const startedByPlayer=!loadedMatch||resumeTapped;resumeTapped=false;
+   presentation={...given,player:{freshStart:!loadedMatch,startedByPlayer,persist:keep?text=>local.set(keep.game,text):()=>{},paused:meta.paused,eventAck:meta.eventAck??0,eventMarksCleared:meta.eventMarksCleared??0,
     remember:change=>{
      if(keep&&(change.eventAck!==undefined||change.eventMarksCleared!==undefined)){if(change.eventAck!==undefined)meta.eventAck=change.eventAck;if(change.eventMarksCleared!==undefined)meta.eventMarksCleared=change.eventMarksCleared;local.set(keep.meta,JSON.stringify(meta));}
      if(change.paused!==undefined&&keep){meta.paused=change.paused;local.set(keep.meta,JSON.stringify(meta));}
     },
     ...(counted?{record:game=>{addGame(browserScores,{...game,id:meta.id,date:new Date().toISOString()});},totals:()=>totalsLine(parseScoreboard(browserScores.get()).totals)}:{})}};
   }
-  const app=new ReferenceBattleGame(state.map,options,()=>{if(instant){if(approvedStart){approvedStart=false;void instantStart(true);}else showEntry(true);}else setup();},state,preferences,onLoad,!manual,presentation);
+  const app=new ReferenceBattleGame(state.map,options,()=>{if(instant)void instantStart(true);else setup();},state,preferences,onLoad,!manual,presentation);
   dispose();seed=String(options.seed);seats=String(options.seats.length);controllers=Array.from({length:4},(_,i)=>options.seats[i]?.kind??'human');dominationWin=options.dominationWin;roundLimit=options.roundLimit;names=options.names??'seed';
   root.id='geographic-game';root.className='geographic-game-root';root.dataset['seats']=seats;current=app;app.mount(root);
   // A loaded match replaces the card that held the file input: focus returns to the menu icon (#195).
@@ -171,8 +175,9 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   */
  const instantStart=async(fresh=false)=>{
   cancel();dispose();root.id='geographic-setup';root.className='reference-setup geographic-setup';
+  // T208: the same banner as the countdown, from the moment of the tap, so nobody wonders whether it worked.
   const status=h('p',{role:'status',class:'match-error'},'Preparing game…');setupStatus=status;
-  root.replaceChildren(h('div',{class:'card setup-card instant-start'},status));
+  root.replaceChildren(h('div',{class:'instant-start game-starting'},h('strong',{},'New game'),status));
   const own=epoch,nextSettings=readNextGameSettings();
   for(let attempt=0;attempt<5&&!closed&&epoch===own;attempt++){
    let options=nextGameOptions(!fresh&&attempt===0&&/^\d+$/.test(params.get('seed')??'')?Number(params.get('seed'))>>>0:randomSeed(),nextSettings);
@@ -195,17 +200,17 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  };
  const decodeSaved=(raw:string)=>{const loaded=deserializeVersionedMatch(raw);if(loaded.state.cards&&loaded.options.seats.filter(s=>s.kind==='human').length>1)throw Error('Private handover is not available.');return loaded;};
  const loadSaved=async(loaded:LoadedVersionedMatch,paused=false)=>{
-  const meta=slot?readMeta(slot):null;resuming=meta??{id:newGameId(),paused:false};if(paused)resuming={...resuming,paused:true};
+  const meta=slot?readMeta(slot):null;resuming=meta??{id:newGameId(),paused:false};if(paused)resuming={...resuming,paused:true};else if(resumeTapped)resuming={...resuming,paused:false};
   await onLoad(loaded.options,loaded.state,loaded);return current;
  };
  const showEntry=(fresh=false,message='')=>{
-  cancel();dispose();resuming=null;delete document.body.dataset['ready'];root.id='geographic-setup';root.className='reference-setup geographic-setup game-entry';
+  cancel();dispose();resuming=null;resumeTapped=false;delete document.body.dataset['ready'];root.id='geographic-setup';root.className='reference-setup geographic-setup game-entry';
   const saved=slot?local.get(slot.game):null;
   const resume=async()=>{
    const raw=slot?local.get(slot.game):null;if(raw===null){showEntry(true);return;}
    const display=launcher;display?.busy(true);
-   try{const loaded=decodeSaved(raw);await loadSaved(loaded);}
-   catch{resuming=null;if(!launcher)showEntry(false,'This saved game cannot be opened by this version.');else launcher.error('This saved game cannot be opened by this version.');}
+   try{const loaded=decodeSaved(raw);resumeTapped=true;await loadSaved(loaded);}
+   catch{resuming=null;resumeTapped=false;if(!launcher)showEntry(false,'This saved game cannot be opened by this version.');else launcher.error('This saved game cannot be opened by this version.');}
   };
   const start=async()=>{
    const display=launcher;display?.busy(true);const previousSlot=slot,raw=previousSlot?local.get(previousSlot.game):null,metaRaw=previousSlot?local.get(previousSlot.meta):null;
@@ -214,13 +219,12 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
     try{loaded=decodeSaved(raw);}catch{
      try{storage.setItem(previousSlot.game+'-recovery:'+newGameId(),JSON.stringify({format:'malpaco-recovery',version:1,game:raw,meta:metaRaw}));}
      catch{display?.error('The saved data could not be preserved. Download it before replacing this game, or free storage and try again.');return;}
-     approvedStart=false;resuming=null;await instantStart(fresh);return;
+     resuming=null;await instantStart(fresh);return;
     }
-    approvedStart=true;
-    try{const app=await loadSaved(loaded,true);if(!app){approvedStart=false;showEntry(false,'The saved game could not be opened.');return;}
-     app.requestNewGame(()=>{approvedStart=false;local.set(previousSlot.game,raw);local.set(previousSlot.meta,metaRaw);void loadSaved(loaded).catch(()=>showEntry(false,'The saved game could not be opened.'));});
-    }catch{approvedStart=false;showEntry(false,'The saved game could not be opened.');}
-   }else{approvedStart=false;resuming=null;await instantStart(fresh);}
+    try{const app=await loadSaved(loaded,true);if(!app){showEntry(false,'The saved game could not be opened.');return;}
+     app.requestNewGame(()=>{local.set(previousSlot.game,raw);local.set(previousSlot.meta,metaRaw);void loadSaved(loaded).catch(()=>showEntry(false,'The saved game could not be opened.'));});
+    }catch{showEntry(false,'The saved game could not be opened.');}
+   }else{resuming=null;await instantStart(fresh);}
   };
   launcher=new GameLauncher(!fresh&&saved!==null,{start,resume,recovery:downloadRecovery});root.replaceChildren(launcher.el);if(message)launcher.error(message);
  };

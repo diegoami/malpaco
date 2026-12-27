@@ -6,7 +6,7 @@ import {apply} from '../../src/core/rules';
 import {decideComputerAction} from '../../src/core/computer';
 import {computerView} from '../../src/core/computer-view';
 import {deserializeVersionedMatch,serializeVersionedMatch,GEOGRAPHIC_EVENT_MATCH_IDENTITY} from '../../src/core/match-save';
-import {visitGame} from './shell';
+import {visitGame,openLauncherSettings,resumeSaved} from './shell';
 import {humanHandFixture} from './event-fixture';
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','explicit viewports'));
 const KEY='malpaco:current-game';
@@ -21,16 +21,18 @@ function personalTurns(){
  if(games.size!==3)throw Error('three personal turns unavailable');return games;
 }
 test('default has three modes and preserves the chosen mode on reload',async({page})=>{
- await page.goto('/');const choice=page.getByLabel('Button labels',{exact:true});await expect(choice.locator('option')).toHaveText(['Text','Icons','Text 2 turns, then Icons']);await expect(choice).toHaveValue('auto');
- await choice.selectOption('text');await page.reload();await expect(choice).toHaveValue('text');await choice.selectOption('icons');await page.reload();await expect(choice).toHaveValue('icons');
+ await page.goto('/');const choice=page.getByLabel('Button labels',{exact:true});await expect(choice.locator('option')).toHaveText(['Text','Icons','Text 2 turns, then Icons']);await expect(choice).toHaveValue('auto');await openLauncherSettings(page);
+ await choice.selectOption('text');await page.reload();await expect(choice).toHaveValue('text');await openLauncherSettings(page);await choice.selectOption('icons');await page.reload();await expect(choice).toHaveValue('icons');
 });
-test('automatic faces count two personal turns and resume without changing match bytes',async({page})=>{
+test('automatic faces count two personal turns and resume without changing the match',async({page})=>{
  await page.clock.install();await page.clock.pauseAt(new Date());
  for(const [ended,text] of personalTurns()){
-  await page.goto('/');await page.evaluate(({key,text})=>{localStorage.setItem(key,text);localStorage.setItem(key+'-meta',JSON.stringify({id:'personal-turns',paused:true}));localStorage.removeItem('malpaco:button-labels');},{key:KEY,text});await page.reload();await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46);
+  await page.goto('/');await page.evaluate(({key,text})=>{localStorage.setItem(key,text);localStorage.setItem(key+'-meta',JSON.stringify({id:'personal-turns',paused:true}));localStorage.removeItem('malpaco:button-labels');},{key:KEY,text});await page.reload();await resumeSaved(page);await expect(page.locator('[data-country]')).toHaveCount(46);
   await expect(page.locator('body')).toHaveAttribute('data-button-labels',ended<2?'text':'icons');
   if(ended<2)await expect(page.locator('#new-game-button')).toHaveText(/New game/i);else await expect(page.locator('#new-game-button svg')).toBeVisible();
-  expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(text);
+  // T208: play starts with the tap, so an empty cards phase may pass by itself (T202); nothing else changes.
+  const before=deserializeVersionedMatch(text),after=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),KEY))!),n=before.state.history.length;
+  expect(after.options).toEqual(before.options);expect(after.state.history.slice(0,n)).toEqual(before.state.history);expect([[],[{kind:'skipCards'}]]).toContainEqual(after.state.history.slice(n));
  }
 });
 test('zoom stays icons, redundant controls are removed and the army pool follows Cards',async({page})=>{
@@ -40,7 +42,9 @@ test('zoom stays icons, redundant controls are removed and the army pool follows
  await expect(page.locator('#open-countries')).toHaveCount(0);await expect(page.locator('#start-friendly-move-button')).toHaveCount(0);
  await page.locator('[data-country]').first().press('+');for(const id of ['map-zoom-in','map-zoom-out'])await expect(page.locator('#'+id+' svg')).toBeVisible();
  await expect(page.locator('#placement-pool')).toBeVisible();await expect(page.locator('#open-hand')).toBeVisible();const pool=(await page.locator('#placement-pool').boundingBox())!,cards=(await page.locator('#open-hand').boundingBox())!;expect(pool.x).toBeGreaterThanOrEqual(cards.x+cards.width);await page.screenshot({path:'artifacts/T157/army-text-phone.png'});expect(pool.x+pool.width,JSON.stringify(await page.locator('#game-status').evaluate(el=>[el,...el.children].map(n=>({id:n.id,class:n.className,rect:n.getBoundingClientRect().toJSON(),column:getComputedStyle(n).gridColumn,row:getComputedStyle(n).gridRow,display:getComputedStyle(n).display}))))).toBeLessThanOrEqual(390);
- await page.locator('#open-game-menu').click();await page.getByLabel('Button labels',{exact:true}).selectOption('icons');await page.keyboard.press('Escape');await expect(page.locator('#placement-pool svg')).toBeVisible();await page.screenshot({path:'artifacts/T157/army-icons-phone.png'});
+ await page.locator('#open-game-menu').click();await page.getByLabel('Button labels',{exact:true}).selectOption('icons');await page.keyboard.press('Escape');
+ // T208: on a phone the pool names its action in every label mode, in the slot End turn takes next.
+ await expect(page.locator('#placement-pool')).toHaveAccessibleName(/to place/);expect((await page.locator('#placement-pool').boundingBox())!).toEqual(pool);await page.screenshot({path:'artifacts/T157/army-icons-phone.png'});
 });
 
 test('automatic mode switches after the second personal turn during live play',async({page})=>{

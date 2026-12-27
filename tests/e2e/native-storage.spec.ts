@@ -1,3 +1,4 @@
+import {openLauncherSettings} from './shell';
 import {expect,test} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {activePlayer,apply,defaultOptions,raidCardsRules,serializeVersionedMatch} from '../../src/core';
@@ -66,7 +67,7 @@ test('an earlier WebView install is imported into Android storage, then later wr
  await expect(page.locator('#next-game-opponents')).toHaveValue('2');
  const writes=await page.evaluate(()=>(Reflect.get(window,'__snapshotWrites') as string[]).slice());
  expect(JSON.parse(writes[0]!).entries).toEqual({'malpaco:scoreboard':scores,'malpaco:next-game-settings':settings});
- await page.locator('#next-game-opponents').selectOption('1');
+ await openLauncherSettings(page);await page.locator('#next-game-opponents').selectOption('1');
  await expect.poll(async()=>JSON.parse((await page.evaluate(()=>Reflect.get(window,'__snapshotWrites') as string[])).at(-1) as string).entries['malpaco:next-game-settings'].includes('"computerOpponents":1')).toBe(true);
  expect(JSON.parse(await page.evaluate(()=>localStorage.getItem('malpaco:next-game-settings')!) as string).computerOpponents).toBe(1);
 });

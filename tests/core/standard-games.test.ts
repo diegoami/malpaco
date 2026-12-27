@@ -18,7 +18,8 @@ test('the recorded four-seat defender game re-decides through standard-v1 to its
   const api=arena();
   const game=recordedGames.find(g=>g.name==='arch-46-seed1-defender-four')!;
   replayRecordedGame(api,game);
-},30_000);
+// 60 s (the owner, 2026-12-27): the same replay takes 14 to over 30 s depending on the CI runner.
+},60_000);
 
 function replayRecordedGame(api:typeof Arena,game:RecordedGame):void{
   const scheduled=api.scheduleArena({cohort:game.case.cohort,seeds:[game.case.seed],regions:[game.case.regions],

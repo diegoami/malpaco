@@ -4,6 +4,7 @@ import type {BattleController} from './battleController';
 import type {CardController} from './cardController';
 import {glyph} from './icons';
 import {storage} from './storage';
+import {phoneLayout} from './phoneLayout';
 /**
  * No game state/hidden data is handed to the view; only the fixed-viewer projection. T97 (owner,
  * #244): only the choice's controls show — a button per legal set (three card symbols; the cards and
@@ -132,15 +133,22 @@ export class HandDialog {
   this.body.replaceChildren(list,note,...(plays.childElementCount?[plays]:[]));
  }
  private at:{x:number;y:number}|null=null;
+ /** T208: on a phone the window keeps clear of the bars or rails, so End turn and Cards stay in reach. */
+ private room():{left:number;top:number;right:number;bottom:number}{
+  const phone=phoneLayout();
+  return phone==='portrait'?{left:0,top:52,right:innerWidth,bottom:innerHeight-60}:phone==='landscape'?{left:60,top:0,right:innerWidth-76,bottom:innerHeight}:{left:0,top:0,right:innerWidth,bottom:innerHeight};
+ }
  /** Puts the window's top-left at `at`, kept inside the viewport. */
  private place(at:{x:number;y:number}):void{
-  const box=this.dialog.getBoundingClientRect();
-  const x=Math.round(Math.max(0,Math.min(at.x,innerWidth-box.width))),y=Math.round(Math.max(0,Math.min(at.y,innerHeight-box.height)));
+  const box=this.dialog.getBoundingClientRect(),room=this.room();
+  const x=Math.round(Math.max(room.left,Math.min(at.x,room.right-box.width))),y=Math.round(Math.max(room.top,Math.min(at.y,room.bottom-box.height)));
   Object.assign(this.dialog.style,{left:`${x}px`,top:`${y}px`,translate:'none'});this.dialog.dataset['moved']='true';this.at={x,y};
  }
  private restore():void{
+  const room=this.room(),phone=phoneLayout()!==null;if(phone)this.dialog.style.maxHeight=`${room.bottom-room.top-8}px`;
   try{const kept=JSON.parse(storage.getItem(HAND_POSITION)??'null');if(kept&&Number.isFinite(kept.x)&&Number.isFinite(kept.y)){this.place(kept);return;}}catch{/* the default place */}
   const opener=this.button.getBoundingClientRect(),box=this.dialog.getBoundingClientRect();
+  if(phone){this.place({x:(room.left+room.right-box.width)/2,y:room.bottom-box.height});return;}
   this.dialog.style.maxHeight=`${Math.max(60,innerHeight-opener.bottom-24)}px`;
   this.place({x:(innerWidth-box.width)/2,y:opener.bottom+8});
  }

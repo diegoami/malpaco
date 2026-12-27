@@ -1,5 +1,5 @@
 import {expect,test} from 'vitest';
-import {defaultNextGameSettings,parseNextGameSettings,readNextGameSettings,saveCombatRulesSettings,saveNextGameSettings,saveStartingArmySettings,saveEventFrequencySettings,saveMapSizeSettings,saveComputerStrengthSettings,saveFailedAttackSettings,nextGameOptions} from '../../src/ui/nextGameSettings';
+import {saveMapTypeSettings,defaultNextGameSettings,parseNextGameSettings,readNextGameSettings,saveCombatRulesSettings,saveNextGameSettings,saveStartingArmySettings,saveEventFrequencySettings,saveMapSizeSettings,saveComputerStrengthSettings,saveFailedAttackSettings,nextGameOptions} from '../../src/ui/nextGameSettings';
 import type {NextGameStore} from '../../src/ui/nextGameSettings';
 import {validateGameOptions} from '../../src/core/options';
 for(const version of [1,2,3])for(const count of [1,2,3] as const)test(`v${version} migrates ${count} opponents and drops obsolete rate only from future preferences`,()=>{
@@ -8,7 +8,7 @@ for(const version of [1,2,3])for(const count of [1,2,3] as const)test(`v${versio
 });
 for(const range of ['1-2','1-3','1-4'] as const)for(const frequency of ['Off','Rare','Normal','Often'] as const)test(`${range} / ${frequency} remains independent from opponent edits`,()=>{
  let text=JSON.stringify({version:2,computerOpponents:2,reinforcementDivisor:1});const store:NextGameStore={get:()=>text,set:v=>{text=v;}};
- expect(saveStartingArmySettings(range,store)).toBe(true);expect(saveEventFrequencySettings(frequency,store)).toBe(true);expect(saveNextGameSettings(1,store)).toBe(true);expect(readNextGameSettings(store)).toEqual({version:7,computerStrength:'Standard',failedAttack:'keep',mapType:'seed',combatRules:'defender',mapSize:46,computerOpponents:1,startingArmiesRange:range,eventFrequency:frequency});
+ expect(saveStartingArmySettings(range,store)).toBe(true);expect(saveEventFrequencySettings(frequency,store)).toBe(true);expect(saveNextGameSettings(1,store)).toBe(true);expect(readNextGameSettings(store)).toEqual({version:8,computerStrength:'Standard',failedAttack:'keep',mapType:'archipelago',combatRules:'defender',mapSize:46,computerOpponents:1,startingArmiesRange:range,eventFrequency:frequency});
  const o=nextGameOptions(8,readNextGameSettings(store));expect(o.startingArmiesRange).toBe(range);expect(o.eventFrequency).toBe(frequency);expect(o.seats).toHaveLength(2);
  const before=text;for(const v of [null,'1-5',3,''])expect(saveStartingArmySettings(v,store)).toBe(false);for(const v of [null,'Never',0])expect(saveEventFrequencySettings(v,store)).toBe(false);for(const v of [0,4,'2'])expect(saveNextGameSettings(v,store)).toBe(false);expect(text).toBe(before);
  const full:NextGameStore={get:()=>text,set:()=>{throw Error('quota');}};expect(saveStartingArmySettings('1-4',full)).toBe(false);expect(saveEventFrequencySettings('Off',full)).toBe(false);expect(saveNextGameSettings(3,full)).toBe(false);expect(text).toBe(before);
@@ -26,7 +26,7 @@ for(const size of [46,72,96] as const)test(`map size ${size} migrates old choice
 });
 test('combat is the only new preference,defaults to defender,and preserves version4 settings',()=>{
  const original={version:4,mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare'},s=parseNextGameSettings(JSON.stringify(original));
- expect(s).toMatchObject({version:7,mapType:'seed',mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'defender'});
+ expect(s).toMatchObject({version:8,mapType:'archipelago',mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'defender'});
  const o=nextGameOptions(11,s);expect(o.combatPreset).toBe('defender-v1');expect(validateGameOptions(o)).toEqual(o);expect(Object.hasOwn(s,'aiPolicy')).toBe(false);
 });
 
@@ -37,12 +37,25 @@ test('Legacy combat persists independently and quota failures keep the last stor
  const old=text;expect(saveCombatRulesSettings('attacker',store)).toBe(false);expect(saveCombatRulesSettings('defender',{get:()=>text,set:()=>{throw Error('quota');}})).toBe(false);expect(text).toBe(old);
 });
 
+// T208: Archipelago is the default. Before version 8 a stored `seed` was only the old default.
+test('new players get Archipelago; an old stored Seed picks becomes it, a later choice of Seed picks is kept',()=>{
+ expect(defaultNextGameSettings().mapType).toBe('archipelago');expect(parseNextGameSettings(null).mapType).toBe('archipelago');
+ for(const seed of [1,2,3,4,5,6])expect(nextGameOptions(seed,defaultNextGameSettings()).mapType).toBeUndefined();
+ const {version:_v,...rest}=defaultNextGameSettings();
+ for(const version of [6,7]){
+  expect(parseNextGameSettings(JSON.stringify({...rest,version,mapType:'seed',computerOpponents:2}))).toEqual({...defaultNextGameSettings(),computerOpponents:2});
+  expect(parseNextGameSettings(JSON.stringify({...rest,version,mapType:'pangea'})).mapType).toBe('pangea');
+ }
+ let text:string|null=JSON.stringify({...rest,version:7,mapType:'seed'});const store:NextGameStore={get:()=>text,set:v=>{text=v;}};
+ expect(saveMapTypeSettings('seed',store)).toBe(true);expect(JSON.parse(text!)).toMatchObject({version:8,mapType:'seed'});
+ expect(saveMapSizeSettings(72,store)).toBe(true);expect(readNextGameSettings(store).mapType).toBe('seed');
+});
 // T188: version 7 carries the computer strength and the failed-attack field.
-test('version 7 round-trips Hard and writes version 7 with the failed-attack default',()=>{
+test('the strength round-trips Hard and is written with the failed-attack default',()=>{
  let text:string|null=null;const store:NextGameStore={get:()=>text,set:v=>{text=v;}};
  expect(readNextGameSettings(store).computerStrength).toBe('Standard');
  expect(saveComputerStrengthSettings('Hard',store)).toBe(true);
- expect(JSON.parse(text!)).toMatchObject({version:7,computerStrength:'Hard',failedAttack:'keep'});
+ expect(JSON.parse(text!)).toMatchObject({version:8,computerStrength:'Hard',failedAttack:'keep'});
  expect(readNextGameSettings(store)).toEqual({...defaultNextGameSettings(),computerStrength:'Hard'});
  expect(saveComputerStrengthSettings('Harder',store)).toBe(false);expect(saveComputerStrengthSettings(undefined,store)).toBe(false);
  expect(readNextGameSettings(store).computerStrength).toBe('Hard');
@@ -50,7 +63,7 @@ test('version 7 round-trips Hard and writes version 7 with the failed-attack def
 for(const version of [4,5,6])test(`version ${version} migrates to Standard and keeps its choices`,()=>{
  const old={version,mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'legacy',...(version===6?{mapType:'pangea'}:{})};
  const text=JSON.stringify(old),s=parseNextGameSettings(text);
- expect(s).toMatchObject({version:7,computerStrength:'Standard',failedAttack:'keep',mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:version===4?'defender':'legacy',mapType:version===6?'pangea':'seed'});
+ expect(s).toMatchObject({version:8,computerStrength:'Standard',failedAttack:'keep',mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:version===4?'defender':'legacy',mapType:version===6?'pangea':'archipelago'});
  expect(JSON.stringify(old)).toBe(text);
 });
 for(const text of ['{"version":7,"computerOpponents":2,"computerStrength":"Easy","failedAttack":"keep","mapSize":46,"startingArmiesRange":"1-3","eventFrequency":"Normal","combatRules":"defender","mapType":"seed"}','{"version":7,"computerOpponents":2,"computerStrength":"Hard","failedAttack":"lose","mapSize":46,"startingArmiesRange":"1-3","eventFrequency":"Normal","combatRules":"defender","mapType":"seed"}'])
@@ -71,7 +84,7 @@ test('a new game takes the chosen strength on every computer seat; the default i
 test('the failed-attack choice saves, changes only new games and stays independent of the tie rule',()=>{
  let text:string|null=null;const store:NextGameStore={get:()=>text,set:v=>{text=v;}},old=nextGameOptions(11,readNextGameSettings(store)),before=JSON.stringify(old);
  expect(Object.hasOwn(old,'failedAttack')).toBe(false);
- expect(saveFailedAttackSettings('forfeit',store)).toBe(true);expect(JSON.parse(text!)).toMatchObject({version:7,failedAttack:'forfeit'});
+ expect(saveFailedAttackSettings('forfeit',store)).toBe(true);expect(JSON.parse(text!)).toMatchObject({version:8,failedAttack:'forfeit'});
  for(const [ties,preset] of [['defender','defender-v1'],['legacy',undefined]] as const){
   expect(saveCombatRulesSettings(ties,store)).toBe(true);const o=nextGameOptions(11,readNextGameSettings(store));
   expect(o.failedAttack).toBe('forfeit');expect(o.combatPreset).toBe(preset);expect(validateGameOptions(o)).toEqual(o);
@@ -86,5 +99,5 @@ test('a version 7 record without the field reads as keep and keeps its other cho
 });
 for(const version of [4,5,6])test(`version ${version} cannot carry the original rule in: it takes keep`,()=>{
  const old={version,mapSize:72,computerOpponents:2,startingArmiesRange:'1-4',eventFrequency:'Rare',combatRules:'legacy',mapType:'pangea',failedAttack:'forfeit'};
- expect(parseNextGameSettings(JSON.stringify(old))).toMatchObject({version:7,mapSize:72,failedAttack:'keep'});
+ expect(parseNextGameSettings(JSON.stringify(old))).toMatchObject({version:8,mapSize:72,failedAttack:'keep'});
 });

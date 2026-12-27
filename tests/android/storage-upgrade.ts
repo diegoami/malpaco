@@ -75,8 +75,9 @@ async function giveUpToNewGame(page:Page){
  await page.locator('#new-game-button').click();
  await page.locator('#give-up-confirm').click();
  await expect(page.locator('#give-up-dialog')).toBeHidden({timeout:15000});
- await expect(page.locator('#game-launcher')).toBeVisible({timeout:30000});
- await page.locator('#start-game').click();
+ // Builds before T208 return to the launcher here; later ones start the next game at once.
+ await expect(page.locator('#game-launcher, .instant-start, #phase-announcement[data-kind="countdown"]').filter({visible:true}).first()).toBeVisible({timeout:30000});
+ if(await page.locator('#game-launcher').isVisible())await page.locator('#start-game').click();
  await expect(page.locator('#geographic-map [data-country]')).toHaveCount(46,{timeout:60000});
 }
 
@@ -87,6 +88,7 @@ try{
  adb(['install','-r',config.oldApk]);
  let page=await launch();
  check('older signed debug build launches offline');
+ if(await page.locator('#launcher-settings').isVisible())await page.locator('#launcher-settings').click();
  await page.locator('#next-game-opponents').selectOption('2');
  await page.locator('#next-game-computer-strength').selectOption('Hard');
  await page.locator('#next-game-failed-attack').selectOption('forfeit');
@@ -129,7 +131,6 @@ try{
  page=await launch();
  expect(await entries(page)).toEqual(expected);
  await expect(page.locator('#resume-game')).toBeVisible({timeout:15000});
- await page.locator('#configure-new-game').click();
  await expect(page.locator('#next-game-opponents')).toHaveValue('2');
  await expect(page.locator('#next-game-computer-strength')).toHaveValue('Hard');
  await expect(page.locator('#next-game-failed-attack')).toHaveValue('forfeit');

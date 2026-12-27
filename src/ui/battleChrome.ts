@@ -2,6 +2,7 @@ import {h,s} from "./dom";
 import {glyph} from "./icons";
 import {seatLook} from "./palette";
 import {storage} from "./storage";
+import {phoneLayout} from "./phoneLayout";
 
 export type Surface = "actions" | "menu" | "countries";
 /**
@@ -280,11 +281,11 @@ export class BattleChrome {
   private reposition(): void {
     if (this.drawer.hidden) return;
     if(this.surface==='menu'&&this.nodes.primaryActions&&!this.settingsReleased){
-      const frame=this.overlay.getBoundingClientRect(),button=this.menu.getBoundingClientRect(),edge=16,top=Math.max(button.bottom,this.hud.getBoundingClientRect().bottom)-frame.top+8;
+      const frame=this.overlay.getBoundingClientRect(),button=this.menu.getBoundingClientRect(),edge=16,rails=phoneLayout()==='landscape',top=rails?8:Math.max(button.bottom,this.hud.getBoundingClientRect().bottom)-frame.top+8;
       this.drawer.dataset['settingsAnchored']='true';
       this.drawer.style.width=`${Math.min(400,frame.width-2*edge)}px`;
-      this.drawer.style.maxHeight=`${Math.max(48,frame.height-top-edge)}px`;
-      this.moveTo({x:Math.max(edge,Math.min(button.left-frame.left,frame.width-this.drawer.getBoundingClientRect().width-edge)),y:top});return;
+      this.drawer.style.maxHeight=`${Math.max(48,frame.height-top-(rails?8:edge))}px`;
+      this.moveTo({x:Math.max(edge,Math.min((rails?button.right+8:button.left)-frame.left,frame.width-this.drawer.getBoundingClientRect().width-edge)),y:top});return;
     }
     delete this.drawer.dataset['settingsAnchored'];this.drawer.style.removeProperty('max-height');this.drawer.style.removeProperty('width');
     const anchored = this.surface === "actions" && !this.anchorReleased ? this.anchor?.() : null;
@@ -301,7 +302,9 @@ export class BattleChrome {
     if (this.drawer.dataset["placement"] === "center") return;
     // The card stays below the top icons and the notice as they stand, so none covers another.
     const frame = this.overlay.getBoundingClientRect(), shown = [this.hud, this.top, this.pool, this.notice].filter(e => !e.hidden && e.getClientRects().length && !(e===this.notice&&e.querySelector("#open-changes")));
-    const below = Math.max(0, ...shown.map(e => e.getBoundingClientRect().bottom - frame.top));
+    // T208: a phone's pool rests at the bottom and its rails at the sides, so only the portrait top bar is above a card.
+    const phone = phoneLayout(), above = phone ? shown.filter(e => e === this.notice) : shown, bar = phone === "portrait" ? this.menu.getBoundingClientRect().bottom - frame.top : 0;
+    const below = Math.max(0, bar, ...above.map(e => e.getBoundingClientRect().bottom - frame.top));
     this.drawer.style.setProperty("--card-top", `${Math.ceil(below)}px`);
     const avoid = this.avoid;
     const overlap = (corner: Corner) => {
@@ -542,7 +545,7 @@ export class BattleChrome {
     this.notice.style.setProperty("--seat", status.seat === null ? "" : seatLook(status.seat).color);
     this.renderNotice();
     this.pool.hidden = status.pool === null;
-    if(this.nodes.primaryActions){this.pool.replaceChildren(glyph('pool'),h('span',{id:'placement-pool-count'},String(status.pool??0)),h('span',{class:'placement-pool-unit'},status.pool===1?' new army':' new armies'));this.pool.style.setProperty('--pool-colour',seatLook(status.seat??0).color);}
+    if(this.nodes.primaryActions){this.pool.replaceChildren(glyph('pool'),h('span',{id:'placement-pool-count'},String(status.pool??0)),h('span',{class:'placement-pool-unit'},status.pool===1?' new army':' new armies'));this.pool.dataset['unit']=status.pool===1?'army':'armies';this.pool.style.setProperty('--pool-colour',seatLook(status.seat??0).color);}
     else this.pool.replaceChildren(symbol("pool"), h("span", {id: "placement-pool-count"}, String(status.pool ?? 0)));
     this.pool.setAttribute("aria-label", `${status.pool ?? 0} ${status.pool === 1 ? "army" : "armies"} to place`);
     this.pool.title = this.pool.getAttribute("aria-label")!;

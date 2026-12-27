@@ -30,8 +30,10 @@ for(const mode of ['text','icons','auto'])test(`${mode}: selected local End turn
  await visitGame(page,ENTRY);await expect(page.locator('[data-country]')).toHaveCount(46);
  if(mode==='auto')await expect(page.locator('body')).toHaveAttribute('data-button-labels','icons');
  const button=page.locator('#end-turn-button');await expect(button).toHaveAccessibleName('End turn');
+ // T208: turning a phone never re-inserts End turn, which would drop its focus or a tap in progress.
+ await button.focus();
  for(const size of [{width:390,height:844},{width:568,height:320},{width:820,height:1180},{width:1280,height:800}]){
-  await page.setViewportSize(size);const r=(await button.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.x+r.width).toBeLessThanOrEqual(size.width);expect(r.y+r.height).toBeLessThanOrEqual(size.height);
+  await page.setViewportSize(size);await expect(button).toBeFocused();const r=(await button.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.x+r.width).toBeLessThanOrEqual(size.width);expect(r.y+r.height).toBeLessThanOrEqual(size.height);
   if(mode!=='text'){
    const image=button.locator('svg image');await expect(image).toHaveCount(1);
    const href=await image.getAttribute('href'),response=await page.request.get(new URL(href!,page.url()).href);expect(response.ok()).toBe(true);

@@ -31,7 +31,7 @@ const humanStart=(()=>{
  throw Error('No human-first fresh seed');
 })();
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','viewports set per case'));
-for(const size of [{width:390,height:844},{width:844,height:390},{width:1280,height:800}])test(`${size.width}: fresh countdown gates play, centers translucent feedback and pauses safely`,async({page},info)=>{
+for(const size of [{width:390,height:844},{width:844,height:390},{width:1280,height:800}])test(`${size.width}: fresh countdown gates play, is a large centred cue and pauses safely`,async({page},info)=>{
  await page.setViewportSize(size);await page.clock.install();await page.clock.pauseAt(new Date());
  await page.addInitScript(()=>{Reflect.set(window,'active',true);Reflect.set(window,'needsResume',false);Reflect.set(window,'MalpacoHost',{isActive:()=>Reflect.get(window,'active'),requiresResume:()=>Reflect.get(window,'needsResume'),acknowledgeResume:()=>{if(!Reflect.get(window,'active'))return false;Reflect.set(window,'needsResume',false);return true;}});});
  await page.goto('/?seed=7');await page.locator('#start-game').click();
@@ -39,13 +39,15 @@ for(const size of [{width:390,height:844},{width:844,height:390},{width:1280,hei
  const before=await page.evaluate(k=>localStorage.getItem(k),key);expect(before).toBeTruthy();
  const country=page.locator('[data-country]').first();await country.focus();await country.press('Enter');expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
  const box=(await banner.boundingBox())!;expect(Math.abs(box.x+box.width/2-size.width/2)).toBeLessThan(2);expect(Math.abs(box.y+box.height/2-size.height/2)).toBeLessThan(2);expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0);
- expect(await banner.evaluate(n=>getComputedStyle(n).backgroundColor)).toMatch(/0\.78\)/);
+ // T208 (owner): the countdown is the cue that the game has started, so it is solid and large, and New game waits.
+ expect(await banner.evaluate(n=>getComputedStyle(n).backgroundColor)).toBe('rgb(11, 34, 48)');expect(await banner.locator('.start-count').evaluate(n=>parseFloat(getComputedStyle(n).fontSize))).toBeGreaterThanOrEqual(88);
+ expect(box.y+box.height).toBeLessThanOrEqual(size.height);await expect(page.locator('#new-game-button')).toBeDisabled();await expect(page.locator('#open-game-menu')).toBeEnabled();
  await page.screenshot({path:info.outputPath(`countdown-${size.width}.png`)});
  await page.clock.runFor(1000);await expect(banner).toHaveText(/Game begins in 2/);
  await page.evaluate(()=>{Reflect.set(window,'active',false);Reflect.set(window,'needsResume',true);window.dispatchEvent(new Event('malpaco:native-background'));});
  await page.clock.runFor(5000);await expect(banner).toBeHidden();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
  await page.evaluate(()=>{Reflect.set(window,'active',true);window.dispatchEvent(new Event('malpaco:native-foreground'));});await page.clock.runFor(5000);await expect(banner).toBeHidden();
- await page.locator('#resume-turn-button').click();await expect(banner).toHaveText(/Game begins in 2/);await page.clock.runFor(1000);await expect(banner).toHaveText(/Game begins in 1/);await page.clock.runFor(1000);await expect(banner).toHaveText(/Orange is moving/);expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
+ await page.locator('#resume-turn-button').click();await expect(banner).toHaveText(/Game begins in 2/);await page.clock.runFor(1000);await expect(banner).toHaveText(/Game begins in 1/);await page.clock.runFor(1000);await expect(banner).toHaveText(/Orange is moving/);expect(await banner.evaluate(n=>getComputedStyle(n).backgroundColor)).toMatch(/0\.78\)/);await expect(page.locator('#new-game-button')).toBeEnabled();expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);
  await page.screenshot({path:info.outputPath(`turn-${size.width}.png`)});
  // Loading the same kept game never replays a fresh countdown.
  await page.reload();await page.locator('#resume-game').click();await expect(page.locator('#geographic-map')).toBeVisible();await expect(banner).toHaveAttribute('data-kind','phase');

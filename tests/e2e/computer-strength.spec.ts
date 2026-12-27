@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {deserializeVersionedMatch} from '../../src/core/match-save';
-import {openSurface} from './shell';
+import {openSurface,openLauncherSettings} from './shell';
 const ROOT='malpaco:seed-game:7',PREF='malpaco:next-game-settings';
 const read=(p:import('@playwright/test').Page,k=ROOT)=>p.evaluate(k=>localStorage.getItem(k),k);
 test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','viewports per case'));
@@ -8,12 +8,12 @@ test.beforeEach(({},info)=>test.skip(info.project.name!=='1280x800','viewports p
 // kept by the saved game across a reload, and Help names the running game's strength.
 for(const [width,height] of [[390,844],[1280,800]] as const)test(`${width}x${height}: choose Hard, start, save and reload: the choice persists; the default row reads Standard`,async({page})=>{
  test.setTimeout(150000);await page.setViewportSize({width,height});
- await page.goto('/?seed=7');await expect(page.locator('#game-launcher')).toBeVisible();
+ await page.goto('/?seed=7');await expect(page.locator('#game-launcher')).toBeVisible();await openLauncherSettings(page);
  const strength=page.getByLabel('Computer strength',{exact:true});
  await expect(strength).toHaveValue('Standard');await expect(strength.locator('option')).toHaveText(['Standard','Hard (a mixed table)']);
  expect(await strength.evaluate(n=>n.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44);
  await strength.selectOption('Hard');
- expect(JSON.parse((await read(page,PREF))!)).toMatchObject({version:7,computerStrength:'Hard',failedAttack:'keep'});
+ expect(JSON.parse((await read(page,PREF))!)).toMatchObject({version:8,computerStrength:'Hard',failedAttack:'keep'});
  await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
  expect(deserializeVersionedMatch((await read(page))!).options.computerStrengths).toEqual(['Hard','Hard','Hard']);
  await page.getByRole('button',{name:'Help',exact:true}).click();

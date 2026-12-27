@@ -29,7 +29,7 @@ it('Help explains the macroregion bonus as the core computes it, and no continen
 });
 
 it('the player guide carries the same explanation', () => {
-  for (const words of ['Seed picks (default)', 'half its regions plus half its entrances',
+  for (const words of ['Archipelago (default)', 'Seed picks', 'half its regions plus half its entrances',
     'Holding a whole continent pays nothing', 'Partial island control gives no island bonus'])
     expect(guide).toContain(words);
 });

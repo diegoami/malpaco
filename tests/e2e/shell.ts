@@ -106,11 +106,34 @@ export async function activate(locator: import('@playwright/test').Locator): Pro
   if (clear) await locator.click(); else { await locator.focus(); await locator.press('Enter'); }
 }
 
+/** T208: the start screen keeps the next game's settings behind its Settings button. */
+export async function openLauncherSettings(page: Page): Promise<void> {
+ const button=page.locator('#launcher-settings');await expect(button).toBeVisible();
+ if(await button.getAttribute('aria-expanded')!=='true')await button.click();
+ await expect(page.locator('#game-launcher .game-settings')).toBeVisible();
+}
+
+/**
+ * Resume saved game plays at once (T208). A fixture kept with `paused:true` wants a still map, so its game is
+ * interrupted in the same frame it appears, before any seat acts, as leaving the app would do.
+ */
+export async function resumeSaved(page: Page): Promise<void> {
+ await page.locator('#resume-game').evaluate(button=>{
+  const seed=new URLSearchParams(location.search).get('seed'),meta=localStorage.getItem(seed===null?'malpaco:current-game-meta':`malpaco:seed-game-meta:${seed}`);
+  let paused=false;try{paused=JSON.parse(meta??'{}').paused===true;}catch{/* unreadable: not paused */}
+  if(paused){
+   const observer=new MutationObserver(()=>{const pause=document.querySelector<HTMLButtonElement>('#game-pause-button');if(!pause||!document.body.dataset['ready'])return;observer.disconnect();if(pause.getAttribute('aria-label')!=='Resume game')pause.click();});
+   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-ready']});
+  }
+  (button as HTMLButtonElement).click();
+ });
+}
+
 /** Drive the real entry controls for gameplay tests; launcher tests inspect them directly. */
 export async function startGameIfNeeded(page: Page): Promise<void> {
  const launcher=page.locator('#game-launcher');
  if(!await launcher.count())return;
- if(await launcher.getAttribute('data-mode')==='saved')await launcher.locator('#resume-game').click();
+ if(await launcher.getAttribute('data-mode')==='saved')await resumeSaved(page);
  else await launcher.locator('#start-game').click();
  // Move off the disappearing launcher so its click position does not hover a map country.
  await page.mouse.move(0,0);
@@ -129,7 +152,7 @@ export async function visitGame(page: Page, url: string): Promise<void> {
 export async function reloadGame(page: Page): Promise<void> {
  await page.reload();await startGameIfNeeded(page);
 }
-/** After confirming New game, either the launcher opens (in-game) or a fresh game starts directly (launcher replacement). */
+/** T208: after New game the next game starts directly; diagnostic adapters still show a setup page. */
 export async function startFromResult(page: Page): Promise<void> {
  await page.waitForFunction(()=>!!document.querySelector('#game-launcher')||!!document.querySelector('#geographic-map [data-country]'),undefined,{timeout:60000});
  if (await page.locator('#game-launcher').isVisible()) { await startGameIfNeeded(page); return; }

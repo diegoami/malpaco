@@ -16,6 +16,7 @@ import { BattleView } from "./battleView";
 import { FriendlyMoveView } from "./friendlyMoveView";
 import {preferredFriendlyPair} from "./friendlyMovePolicy";
 import { h } from "./dom";
+import { onPhoneLayoutChange, phoneLayout } from "./phoneLayout";
 import { Panel } from "./panel";
 import { ReferenceMapView } from "./referenceMapView";
 import { GiveUpDialog, VictoryView } from "./victoryView";
@@ -223,7 +224,7 @@ export class ReferenceBattleGame {
       this.controller.pauseUntilExplicitResume();
       presentation.player!.remember?.({paused:true});
       this.persist(this.controller.state, true);
-    }, () => {if(this.chrome?.escape())return true;if(this.worldEvents?.dismiss()){this.render();return true;}return false;}) : null;
+    }, () => {if(this.chrome?.escape())return true;if(this.worldEvents?.dismiss()){this.render();return true;}return false;}, Boolean(presentation.player.startedByPlayer)) : null;
   }
 
   focusMenu(): void {this.chrome?.focusMenuOpener();}
@@ -256,6 +257,7 @@ export class ReferenceBattleGame {
     // counts, the battle log and panel detail are gone. T101: the speed choice moved to the corner
     // beside Pause, and the history icon shows only with `?log`.
     const newGame = this.panel.el.querySelector<HTMLButtonElement>("#new-game-button")!;
+    this.newGameButton = newGame;
     // The seed stays as one quiet line, so a game can be named in a report.
     const settings = h("section", {class: "game-settings", "aria-label": "Game settings"}, h("p", {class: "game-identity"}, `Seed ${this.options.seed}`),
       ...(this.nextSettings?[this.nextSettings.inlineContent()]:[]), h("div", { class: "game-menu-actions" }, ...(this.nextSettings?[]:[this.help.button,newGame]), ...(this.showsLog ? [this.eventLog.button] : []), ...(this.scoreboard ? [this.scoreboard.button] : [])), ...(this.showsFiles ? [this.files.el] : []));
@@ -283,6 +285,8 @@ export class ReferenceBattleGame {
     window.addEventListener("keydown", this.onKeyDown);
     if(this.presentation?.player){window.addEventListener(COMPUTER_SPEED_CHANGED,this.onComputerSpeed);window.addEventListener("storage",this.onComputerSpeedStorage);}
     window.addEventListener("resize", this.onResize);
+    // Only a staged attack's odds move between the turn widget and a notice; anything else keeps its nodes and focus.
+    this.stopLayout = onPhoneLayoutChange(() => {if (this.mounted && !this.disposed && this.oddsShown) this.render();});
     this.mounted = true;
     this.render();
   }
@@ -308,10 +312,14 @@ export class ReferenceBattleGame {
     window.removeEventListener("keydown", this.onKeyDown);
     window.removeEventListener(COMPUTER_SPEED_CHANGED,this.onComputerSpeed);window.removeEventListener("storage",this.onComputerSpeedStorage);
     window.removeEventListener("resize", this.onResize);
+    this.stopLayout?.();
   }
 
   private readonly onComputerSpeed=()=>{if(!this.disposed)this.controller.setSpeed(readComputerSpeed());};
   private readonly onComputerSpeedStorage=(event:StorageEvent)=>{if(event.key===COMPUTER_SPEED_KEY||event.key===null)this.onComputerSpeed();};
+  private newGameButton: HTMLButtonElement | null = null;
+  private oddsShown = false;
+  private stopLayout: (() => void) | null = null;
   private readonly onResize = () => { if (this.mounted && !this.disposed) this.placeCard(); };
 
   /** T97: the open card moves aside from the badges of the countries in play. */
@@ -584,7 +592,8 @@ export class ReferenceBattleGame {
     if(this.turnTracker&&!this.refusal)notice=changes&&notice?.action?{title:'Changes since your last turn',action:notice.action,persistent:true}:null;
     // T190: under the original failed-attack rule a staged pair shows its odds, in the turn widget or, while that is hidden, as a notice.
     const odds=quiet&&state.phase==='attack'&&mode!=='move'&&from&&to&&whyNot(state,from,to)===''?oddsLine(state,from,to):null;
-    if(odds&&!this.refusal&&this.turnTracker?.folded)notice={title:odds,persistent:true};
+    this.oddsShown=odds!==null;
+    if(odds&&!this.refusal&&(this.turnTracker?.folded||phoneLayout()))notice={title:odds,persistent:true};
     const status = {seat: state.phase === "human-loss" ? null : Math.max(0, state.players.indexOf((result ? winner : undefined) ?? mover!)), notice, pool: state.phase === "reinforce" && !result && !computer && mover?.kind==='human' ? state.reinforcementPool : null, result: !!result};
     // A required choice, or a staged attack pair, brings its card up once.
     const staged = !this.presentation?.player && mode !== "move" && state.phase === "attack" && from !== null && to !== null ? `pair:${from}:${to}` : null;
@@ -624,9 +633,11 @@ export class ReferenceBattleGame {
       }
       if(!this.forfeit)this.announcementTimer.update(phaseMessage(state,guidance),held);
       const {visible,count,message}=this.announcementTimer.view;
+      // T208: the countdown is the cue that the new game has started; New game waits until play begins.
+      this.newGameButton!.disabled=count!==null&&!gamePaused;
       this.announcement.hidden=!visible;
       this.announcement.dataset['kind']=count!==null?'countdown':'phase';
-      this.announcement.replaceChildren(h('strong',{},count!==null?`Game begins in ${count}`:message?.title??''),h('span',{},count!==null?'Get ready — your game is starting':message?.detail??''));
+      this.announcement.replaceChildren(h('strong',{},...(count!==null?['Game begins in ',h('b',{class:'start-count'},String(count))]:[message?.title??''])),h('span',{},count!==null?'Get ready — your new game is starting':message?.detail??''));
     }
     this.phaseActions.querySelector('#start-friendly-move-button')?.classList.toggle('guided-command',guide?.suggested==='move');this.phaseActions.querySelector('#end-turn-button')?.classList.toggle('guided-command',guide?.suggested==='end');
     this.worldView?.render(state);
