@@ -37,7 +37,7 @@ tracker shows turn order and phase guidance while executed computer actions play
 at a readable pace. Cards use army amounts/effects; draw notices close after three
 unpaused seconds, while input choices still require an explicit decision.
 
-New game asks one simple confirmation and starts the next game at once; Settings holds the scoreboard, and ? opens Help. A turn with no playable card set passes automatically without asking or showing Skip. On phones the map takes the screen, between two slim bars in portrait or two side rails in landscape.
+New game asks one simple confirmation and starts the next game at once; Settings holds the scoreboard, and ? opens Help. A turn with no playable card set passes automatically without asking or showing Skip. On phones and tablets the map takes the screen, between two slim bars in portrait or two side rails in landscape.
 
 ## 0.7.2 candidate
 
@@ -46,7 +46,7 @@ New game asks one simple confirmation and starts the next game at once; Settings
 It fixes the owner-reported usability issues: New game now asks one simple “Are you sure?”
 confirmation and starts the next game at once, never paused; a cards phase with no playable set
 passes automatically without showing a “Choose or skip cards” box or Skip in a loop; and on
-phones the map takes the screen, between two slim bars in portrait or two side rails in
+phones and tablets the map takes the screen, between two slim bars in portrait or two side rails in
 landscape. Rules, determinism,
 saves and replay identities are unchanged. See the [release notes](docs/releases/0.7.2/RELEASE-NOTES.md),
 the [scope](docs/plans/release-0.7.2.md) and the

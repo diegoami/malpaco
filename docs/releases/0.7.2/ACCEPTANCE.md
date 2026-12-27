@@ -36,7 +36,8 @@ marketing plan is #538 and is outside this release.
   667×375 and 568×320 to a 52 px left and a 68 px right rail. Every control is a 44 px target, none
   overlaps another or the map, the four seat counts stay ≥18 px with names in their labels, and
   the action slot (armies to place, End turn, Resume) never moves the map. The map's share of the
-  short side meets the floors in `tests/e2e/map-space.spec.ts`. Desktop and tablet are unchanged.
+  short side meets the floors in `tests/e2e/map-space.spec.ts`. T209: touch tablets from 601×962 to 1280×800
+  use the same bars and rails with 60 px controls and 28 px counts. Computer layouts are unchanged.
 
 ## Android gates (carried from 0.7.1)
 

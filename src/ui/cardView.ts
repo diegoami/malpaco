@@ -135,8 +135,8 @@ export class HandDialog {
  private at:{x:number;y:number}|null=null;
  /** T208: on a phone the window keeps clear of the bars or rails, so End turn and Cards stay in reach. */
  private room():{left:number;top:number;right:number;bottom:number}{
-  const phone=phoneLayout();
-  return phone==='portrait'?{left:0,top:52,right:innerWidth,bottom:innerHeight-60}:phone==='landscape'?{left:60,top:0,right:innerWidth-76,bottom:innerHeight}:{left:0,top:0,right:innerWidth,bottom:innerHeight};
+  const phone=phoneLayout(),cards=this.button.getBoundingClientRect();
+  return phone==='portrait'?{left:0,top:cards.height+8,right:innerWidth,bottom:cards.top-8}:phone==='landscape'?{left:cards.height+16,top:0,right:cards.left-16,bottom:innerHeight}:{left:0,top:0,right:innerWidth,bottom:innerHeight};
  }
  /** Puts the window's top-left at `at`, kept inside the viewport. */
  private place(at:{x:number;y:number}):void{
