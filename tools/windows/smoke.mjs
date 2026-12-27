@@ -46,6 +46,8 @@ try{
  expect(signature.signature).toBe('NotSigned');expect(signature.productVersion).toContain(config.version);
  let app=await launch(installed.shortcut);let {page,context}=app;
  await expect(page.locator('#start-game')).toBeVisible();await expect(page.locator('#game-version')).toContainText(config.version);
+ // T208: the start screen keeps the next game's settings behind its Settings button.
+ await page.locator('#launcher-settings').click();
  await page.getByLabel('Computer opponents',{exact:true}).selectOption('1');
  await page.getByLabel('Computer turn speed',{exact:true}).selectOption('very-fast');
  await page.clock.install();await page.clock.pauseAt(new Date());
