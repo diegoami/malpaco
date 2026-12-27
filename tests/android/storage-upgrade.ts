@@ -68,7 +68,8 @@ async function placeOne(page:Page){
  const rawBefore=await page.evaluate(k=>localStorage.getItem(k),slot);
  await page.locator(`[data-country="${own}"]`).click();
  await expect.poll(async()=>await page.evaluate(k=>localStorage.getItem(k),slot),{timeout:30000}).not.toBe(rawBefore);
- return deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),slot))!).state;
+ const kept=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),slot))!);
+ return {seed:kept.options.seed,history:kept.state.history};
 }
 async function giveUpToNewGame(page:Page){
  await page.locator('#open-game-menu').click();
@@ -108,7 +109,9 @@ try{
  if(score.totals.gaveUp<1)throw Error('Expected a scoreboard entry after giving up the first game');
  if(!expected['malpaco:current-game']||!expected['malpaco:current-game-meta']||!expected['malpaco:next-game-settings'])throw Error('Missing expected records');
  if(JSON.parse(expected['malpaco:next-game-settings']!).computerStrength!=='Hard'||JSON.parse(expected['malpaco:next-game-settings']!).computerOpponents!==2)throw Error('Settings were not kept');
- if(JSON.stringify(second.history)===JSON.stringify(first.history))throw Error('Second game was not a fresh match');
+ // By seed: two different games whose first placement is on the same region number have equal histories.
+ report.seeds=[first.seed,second.seed];
+ if(second.seed===first.seed)throw Error(`Second game was not a fresh match (seed ${second.seed})`);
  report.expected={keys:Object.keys(expected),sha256:createHash('sha256').update(JSON.stringify(expected)).digest('hex'),scoreboard:score.totals,settings:JSON.parse(expected['malpaco:next-game-settings']!)};
  check('match, scoreboard and next-game/presentation settings are committed');
 
