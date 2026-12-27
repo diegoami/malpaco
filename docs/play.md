@@ -6,7 +6,7 @@ These instructions cover the current game. Its running version is shown at the *
 
 Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, press **Start game**. A large three-second countdown tells you that the game has started; New game is off until it ends. **Settings** on the start screen opens the choices below; you never need them to play, and changing one does not start a game. You play one seat against one to three computers; the seats are Blue (you), Orange, Green and Purple. Their map badges are a square, diamond, hexagon and circle respectively, so shape and colour both identify them.
 
-If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** beside it starts a new match with your kept settings. During play, New game asks one simple confirmation; confirming ends the current match and starts the next one at once, with no launcher and no Resume. To play with other settings, choose them in Settings first.
+If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** beside it starts a new match with your kept settings. During play, New game ends the current match and starts the next one at once; it never asks, and there is no launcher and no Resume. To play with other settings, choose them in Settings first.
 
 ![The start screen with Start game and a Settings button](manual-images/launcher.png)
 
@@ -43,7 +43,7 @@ The turn tracker lists seats, public counts and the current player. Wait until t
 
 | Control | Use |
 | --- | --- |
-| New game | Ask “Start a new game?” with one confirmation, then start the next match at once with your next-game settings. |
+| New game | End this match and start the next one at once with your next-game settings. It never asks; an unfinished match counts as given up on the scoreboard. |
 | Settings | Change next-game choices or open the scoreboard; pauses play. |
 | Help / ? | Read the current objective, combat rule, controls and these instructions; pauses play. |
 | Cards | Open your hand when you hold cards; the badge is your card count. |
@@ -58,11 +58,11 @@ The new-armies counter sits at the top left immediately right of Cards. In icon 
 
 The bottom-left +/− zoom icons stay visible, including at Fit. Zoom Out is disabled at minimum zoom; Zoom In is disabled at maximum zoom. Pinch or use the mouse wheel to zoom; drag to pan. Use Fit if you lose your place. If a tap overlaps several countries, the game chooses the one with the most area under your finger and zooms in a little. No chooser popup interrupts play. Country selection and action controls also work with keyboard focus and Enter/Space; Shift activation selects without immediately fighting an armed attack. Form controls retain their ordinary keyboard behavior.
 
-Choose **Text**, **Icons**, or **Text 2 turns, then Icons** under Button labels on the start screen or in Settings. The default shows text for your first two personal turns, then switches to icons. Text and Icons keep their chosen faces throughout play. Existing explicit choices are preserved. Labels and padding stay compact on smaller screens. In Icons mode, play starts/resumes, the green tick ends a turn, crossed weapons attack and arrows move. Map tools, including Zoom In and Zoom Out, amount controls and Close always keep their standard symbols; the amount card's check mark confirms amounts. Accessible names and tooltips keep action names. Country names, counts and form labels stay as text. Rotate or zoom for dense boards. In very short windows, the whole launcher card scrolls. Start/Resume come first; scroll back to the top to reach them. Keyboard focus brings each setting and its label into view together. Portrait and landscape layouts adapt to the window; wider landscape screens place Start beside two columns of settings. Taller launchers scroll only their settings region if needed.
+Choose **Text**, **Icons**, or **Text 2 turns, then Icons** under Button labels on the start screen or in Settings. The default shows text for your first two personal turns, then switches to icons. Text and Icons keep their chosen faces throughout play. On phones and tablets Attack (crossed weapons), Move (arrows) and End turn (green tick) are always icons, as are New game, Settings and Cards; the choice still applies to the other commands. Existing explicit choices are preserved. Labels and padding stay compact on smaller screens. In Icons mode, play starts/resumes, the green tick ends a turn, crossed weapons attack and arrows move. Map tools, including Zoom In and Zoom Out, amount controls and Close always keep their standard symbols; the amount card's check mark confirms amounts. Accessible names and tooltips keep action names. Country names, counts and form labels stay as text. Rotate or zoom for dense boards. In very short windows, the whole launcher card scrolls. Start/Resume come first; scroll back to the top to reach them. Keyboard focus brings each setting and its label into view together. Portrait and landscape layouts adapt to the window; wider landscape screens place Start beside two columns of settings. Taller launchers scroll only their settings region if needed.
 
-![Phone map showing the selected Text mode with compact Attack and Move labels](manual-images/phone.png)
+![Phone map with a selected region and the Attack and Move icons beside it](manual-images/phone.png)
 
-*The phone uses the same rules and actions. Text labels shrink with the screen; choose Icons if you prefer compact symbols.*
+*The phone uses the same rules and actions. Crossed weapons attack, arrows move and the green tick ends your turn.*
 
 When you choose Move, select an owned neighbour on the map; no empty window interrupts this step. While playing, Cancel move (×) or Escape abandons the selection. During a pause, close the card to reach Resume; the draft is kept. The amount window shows **From → To**, with army counts and an arrow on the map. For an interior/frontier pair, the initial legal direction is toward the enemy border. Pairs with the same border status keep tap order. Use Swap to reverse a legal direction; a one-army province cannot supply armies. Check the direction and amount before Confirm. The redundant “Your turn to move” banner is removed.
 

@@ -19,7 +19,7 @@ import { h } from "./dom";
 import { onPhoneLayoutChange, phoneLayout } from "./phoneLayout";
 import { Panel } from "./panel";
 import { ReferenceMapView } from "./referenceMapView";
-import { GiveUpDialog, VictoryView } from "./victoryView";
+import { VictoryView } from "./victoryView";
 import type {MatchPresentation} from "./matchPresentation";
 import type {LoadedVersionedMatch} from "../core/match-save";
 import {serializeVersionedMatch} from "../core/match-save";
@@ -91,8 +91,6 @@ export class ReferenceBattleGame {
   private mounted = false;
   private disposed = false;
   /** T96: the player's game asks before giving up, and keeps its record after every action. */
-  private readonly giveUp: GiveUpDialog | null = null;
-  private giveUpPaused = false;
   private givenUp = false;
   private persisted = -1;
   /** T103: the history length at which placement last ended by itself, so it ends once. */
@@ -143,13 +141,6 @@ export class ReferenceBattleGame {
     document.body.append(this.eventLog.dialog, this.help.dialog);
     if (presentation?.player) {this.provinceAction = new ProvinceAction(); document.body.append(this.provinceAction.el,this.provinceAction.moveEl);}
     if (presentation?.player) {
-      this.giveUp = new GiveUpDialog({
-        open: () => {this.chrome?.close(false); this.giveUpPaused = !this.controller.playbackPaused; if (this.giveUpPaused) this.controller.setPlaybackPaused(true);},
-        keep: () => {if (this.giveUpPaused && !this.disposed) this.controller.setPlaybackPaused(false); this.giveUpPaused = false;const cancelled=this.newGameCancelled;this.newGameCancelled=null;cancelled?.();},
-        giveUp: () => {this.givenUp = true; this.record(this.controller.state, "gave-up"); presentation.player!.persist(null);},
-        newGame: () => { if (!this.disposed) this.freshGame(); },
-      });
-      document.body.append(this.giveUp.dialog);
       this.scoreboard = new ScoreboardDialog(undefined, () => {this.chrome?.close(false); this.scoreboardPaused = !this.controller.playbackPaused; if (this.scoreboardPaused) this.controller.setPlaybackPaused(true);});
       this.scoreboard.dialog.addEventListener("close", () => {if (this.scoreboardPaused && !this.disposed) this.controller.setPlaybackPaused(false); this.scoreboardPaused = false;});
       document.body.append(this.scoreboard.dialog);
@@ -238,17 +229,16 @@ export class ReferenceBattleGame {
     try {return new URLSearchParams(location.search).has("files") || storage.getItem("malpaco:files") === "1";} catch {return false;}
   }
 
-  /** New game: in the player's game, an unfinished game is given up first (T96). */
-  private newGameCancelled:(()=>void)|null=null;
-  requestNewGame(cancelled?:()=>void):void {this.newGameCancelled=cancelled??null;this.newGame();}
+  /** T210 (owner, 2026-12-28): New game never asks. In the player's game an unfinished one counts as given up (T96). */
   private newGame(): void {
     if (this.disposed) return;
-    if (this.giveUp && !this.controller.state.result) this.giveUp.ask();
-    else this.freshGame();
+    const player = this.presentation?.player;
+    if (player && !this.controller.state.result) {this.givenUp = true; this.record(this.controller.state, "gave-up"); player.persist(null);}
+    this.freshGame();
   }
 
   /** A new game puts the cards back in their corners (T101). */
-  private freshGame(): void {this.newGameCancelled=null;forgetCardPosition(); this.onNewGame();}
+  private freshGame(): void {forgetCardPosition(); this.onNewGame();}
 
   mount(root: HTMLElement): void {
     root.classList.add("battle-reference");
@@ -305,7 +295,7 @@ export class ReferenceBattleGame {
     this.announcementTimer?.dispose();
     this.cards.dispose();
     this.computer?.dispose();
-    this.eventLog.dispose(); this.help.dispose(); this.provinceAction?.dispose(); this.hand?.dispose(); this.giveUp?.dispose(); this.scoreboard?.dispose(); this.nextSettings?.dispose();
+    this.eventLog.dispose(); this.help.dispose(); this.provinceAction?.dispose(); this.hand?.dispose(); this.scoreboard?.dispose(); this.nextSettings?.dispose();
     this.nativeHost?.dispose();
     this.files.dispose();
     this.controller.dispose();

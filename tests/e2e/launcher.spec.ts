@@ -14,22 +14,13 @@ test('saved entry offers Resume first, does not run or rewrite it, and one tap p
  await page.locator('#resume-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#resume-turn-button')).toBeHidden();await expect(page.locator('#game-pause-button')).toHaveAttribute('aria-label','Pause game');
  await expect.poll(()=>page.evaluate(k=>JSON.parse(localStorage.getItem(k+'-meta')!),KEY)).toEqual({id:'kept-launcher',paused:false});
 });
-test('saved New game sits beside its settings; Cancel returns to the saved map with exact bytes',async({page})=>{
- const raw=serializeVersionedMatch({...defaultOptions(),seed:7},[],GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY);await keep(page,raw);await page.goto('/');const meta=await page.evaluate(k=>localStorage.getItem(k+'-meta'),KEY);
- await openLauncherSettings(page);await page.getByLabel('Starting armies',{exact:true}).selectOption('1-2');expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(raw);await page.locator('#start-game').click();await expect(page.locator('#give-up-cancel')).toBeVisible({timeout:60000});await page.locator('#give-up-cancel').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#game-launcher')).toHaveCount(0);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(raw);expect(await page.evaluate(k=>localStorage.getItem(k+'-meta'),KEY)).toBe(meta);
- await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await expect.poll(async()=>{const raw=await page.evaluate(k=>localStorage.getItem(k),KEY);return raw===null?7:deserializeVersionedMatch(raw).options.seed;},{timeout:60000}).not.toBe(7);await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('[data-country]')).toHaveCount(46);const fresh=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),KEY))!);expect(fresh.identity.rules.id).toBe('island-defender');expect(fresh.state.rules.combat.ties).toBe('defender');expect(fresh.options.combatPreset).toBe('defender-v1');expect(fresh.options.startingArmiesRange).toBe('1-2');expect(fresh.options.seed).not.toBe(7);
-});
-test('saved New game Start asks once; Cancel keeps the match and Confirm replaces it directly',async({page})=>{
+test('saved New game replaces the match with one tap, using the changed settings',async({page})=>{
  const raw=serializeVersionedMatch({...defaultOptions(),seed:7},[],GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY);await keep(page,raw);await page.goto('/');
- await openLauncherSettings(page);await page.getByLabel('Starting armies',{exact:true}).selectOption('1-2');
- await page.locator('#start-game').click();await expect(page.locator('#give-up-cancel')).toBeVisible({timeout:60000});
- const dialog=page.getByRole('dialog',{name:'Start a new game?'});await expect(dialog).toContainText('Are you sure?');
- await page.locator('#give-up-cancel').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(raw);
- await page.reload();await expect(page.locator('#start-game')).toBeVisible();
- await page.locator('#start-game').click();await expect(page.locator('#give-up-confirm')).toBeVisible({timeout:60000});
- await page.locator('#give-up-confirm').click();
- await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});
- const fresh=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),KEY))!);expect(fresh.options.seed).not.toBe(7);expect(fresh.options.startingArmiesRange).toBe('1-2');
+ await openLauncherSettings(page);await page.getByLabel('Starting armies',{exact:true}).selectOption('1-2');expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(raw);
+ await page.locator('#start-game').click();await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(page.locator('dialog[open]')).toHaveCount(0);await expect(page.locator('#resume-turn-button')).toBeHidden();
+ await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('[data-country]')).toHaveCount(46);
+ const fresh=deserializeVersionedMatch((await page.evaluate(k=>localStorage.getItem(k),KEY))!);expect(fresh.identity.rules.id).toBe('island-defender');expect(fresh.state.rules.combat.ties).toBe('defender');expect(fresh.options.combatPreset).toBe('defender-v1');expect(fresh.options.startingArmiesRange).toBe('1-2');expect(fresh.options.seed).not.toBe(7);
+ expect(JSON.parse((await page.evaluate(k=>localStorage.getItem(k+'-meta'),KEY))!)).toMatchObject({paused:false});
 });
 
 test('unreadable saved bytes survive entry and failed Resume; Start keeps a recovery copy',async({page})=>{

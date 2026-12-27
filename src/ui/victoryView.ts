@@ -85,29 +85,3 @@ export function decidedBy(standings: readonly { readonly countries: number; read
   if (first.armies !== second.armies) return "tied on countries, decided by armies";
   return "tied on countries and armies, decided by turn order";
 }
-
-/**
- * T201: New game in the player's game asks one simple question first. Confirming ends and records
- * the current match once and goes straight to the next game (no intermediate result card).
- */
-export class GiveUpDialog {
-  readonly dialog = h("dialog", { id: "give-up-dialog", class: "game-help give-up", "aria-labelledby": "give-up-title" });
-  private done = false;
-  constructor(private readonly hooks: { open: () => void; keep: () => void; giveUp: () => void; newGame: () => void }) {
-    this.dialog.addEventListener("cancel", event => { event.preventDefault(); this.dialog.close(); });
-    this.dialog.addEventListener("close", () => { if (!this.done) this.hooks.keep(); });
-  }
-  ask(): void {
-    this.done = false;
-    const yes = h("button", { type: "button", id: "give-up-confirm", class: "primary" }, "New game");
-    const no = h("button", { type: "button", id: "give-up-cancel" }, "Cancel");
-    yes.onclick = () => { this.done = true; this.dialog.close(); this.hooks.giveUp(); this.hooks.newGame(); };
-    no.onclick = () => this.dialog.close();
-    this.dialog.replaceChildren(h("h2", { id: "give-up-title" }, "Start a new game?"),
-      h("p", {}, "Are you sure? Your current game will end and be replaced."), h("div", { class: "help-actions" }, yes, no));
-    this.hooks.open();
-    if (!this.dialog.open) this.dialog.showModal();
-    no.focus();
-  }
-  dispose(): void { this.done = true; if (this.dialog.open) this.dialog.close(); this.dialog.remove(); }
-}

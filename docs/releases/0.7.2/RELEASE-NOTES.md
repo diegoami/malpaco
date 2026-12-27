@@ -2,12 +2,10 @@
 
 Usability fixes on the 0.7.1 Android application (durable saves) and the 0.7.0 game.
 
-- **New game asks once**: starting a new game now shows one simple “Start a new game?” /
-  “Are you sure? Your current game will end and be replaced.” confirmation with New game and
-  Cancel. There is no separate “Give up”/“Keep playing” box or “You gave up” standings result;
-  confirming records the give-up once (scoreboard) and starts the next game at
-  once with your next-game settings: no launcher, no Start step and no Resume. Cancel/Escape
-  keeps the current match. The start screen shows Resume saved game and New game together.
+- **New game just starts**: one tap ends the current game and starts the next one with your
+  next-game settings. It never asks, and there is no Start step and no Resume. An unfinished game
+  counts once as given up on the scoreboard. The start screen shows Resume saved game and New game
+  together, and New game works the same way there.
 - **No Resume in a new game**: on Android, an earlier interruption (a locked screen, another app)
   made every new game open paused. A new game now always plays, and one tap on Resume saved
   game plays on, with no second Resume. Resume still appears when you return to a running game.
@@ -25,8 +23,8 @@ Usability fixes on the 0.7.1 Android application (durable saves) and the 0.7.0 g
   hexagon Green, circle Purple); the bottom one has the map buttons, Cards and one action place
   that shows the armies left to place, then End turn, or Resume while paused. In landscape the
   same controls sit down both sides. At 360×740 the map covers about 47% more area than
-  before this change, and about 98% more at 740×360. On both, New game, Settings and
-  Cards are icons in every label mode, and the turn widget's size and hide controls are gone.
+  before this change, and about 98% more at 740×360. On both, New game, Settings, Cards,
+  Attack, Move and End turn are icons in every label mode, and the turn widget's size and hide controls are gone.
   A tablet uses the same layout with larger controls and counts: the map covers about 63% more
   area at 800×1280 and 40% more at 1280×800. Computers with a mouse keep the panel with names.
 - **Android application**: signed, release-optimized **arm64 APK** on GitHub Releases

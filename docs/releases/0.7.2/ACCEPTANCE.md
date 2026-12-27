@@ -20,13 +20,13 @@ marketing plan is #538 and is outside this release.
 
 ## Behaviour gates
 
-- **T201 New game confirmation**: one dialog titled “Start a new game?” with “Are you sure?”
-  and New game / Cancel. Cancel/Escape preserves the exact match (and restores a saved game
-  opened from the launcher). Confirm records one give-up, and starts the next
-  game directly with the kept next-game settings, in-game, from a result and from the start
-  screen (T208): no launcher, no “You gave up” result and no Resume, also after an Android
-  interruption. Resume saved game plays at once, with no second Resume; a running
-  game that is interrupted still waits for Resume.
+- **T210 New game**: one tap, in-game, from a result and from the start screen, starts the next game
+  with the kept next-game settings (T208): no question, launcher, “You gave up” result or Resume,
+  also after an Android interruption. An unfinished game is recorded once as given up. Resume saved
+  game plays at once, with no second Resume; a running game that is interrupted still waits for
+  Resume.
+- **T211 icons**: on a phone and a tablet, upright and sideways, Attack, Move and End turn show only
+  their icon in every Button labels mode, and keep their spoken names. A computer window follows the setting.
 - **T202 cards phase**: in a fresh human-first game with no playable set, no Choose/Skip drawer,
   Skip button or choose/skip instruction appears during the countdown; after the countdown one
   `skipCards` is recorded automatically and placement works. With a real set, Skip is visible,

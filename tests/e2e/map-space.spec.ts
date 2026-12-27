@@ -3,6 +3,7 @@ import type {Browser,Page} from '@playwright/test';
 import {humanHandFixture} from './event-fixture';
 import {deserializeVersionedMatch,serializeVersionedMatch} from '../../src/core';
 import {apply} from '../../src/core/rules';
+import {neighbours} from '../../src/core/map';
 import {resumeSaved} from './shell';
 
 /** A real retained player game in placement, paused so the map is still while we measure. */
@@ -27,6 +28,10 @@ async function mapExtent(page:Page){
   for(const c of cells){const r=c.getBoundingClientRect();left=Math.min(left,r.left);top=Math.min(top,r.top);right=Math.max(right,r.right);bottom=Math.max(bottom,r.bottom);}
   return {left,top,right,bottom,width:right-left,height:bottom-top};
  });
+}
+/** A command shown as its symbol only: the words are not painted. */
+async function expectIcon(button:import('@playwright/test').Locator,shape:string){
+ await expect(button.locator(`svg[data-command-shape="${shape}"]`)).toBeVisible();expect(await button.evaluate(n=>parseFloat(getComputedStyle(n).fontSize))).toBe(0);
 }
 const box=async(locator:import('@playwright/test').Locator)=>(await locator.boundingBox())!;
 const overlap=(a:{x:number;y:number;width:number;height:number},b:{x:number;y:number;width:number;height:number})=>Math.max(0,Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x))*Math.max(0,Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y));
@@ -84,6 +89,8 @@ for(const {least,touch,...size} of PHONES)for(const mode of ['text','icons'])tes
   const end=page.locator('#end-turn-button');await expect(end).toBeVisible();const eb=await box(end);
   for(const k of ['x','y','width','height'] as const)expect(Math.abs(eb[k]-slot[k]),`slot ${k}`).toBeLessThanOrEqual(1);
   expect(await end.evaluate(n=>n.scrollWidth-n.clientWidth)).toBeLessThanOrEqual(0);
+  // T211: End turn, Attack and Move are icons even when Text is chosen, and keep their names for a screen reader.
+  await expectIcon(end,'end-turn');await expect(end).toHaveAccessibleName(/end turn/i);
   expect(await page.locator('#geographic-map').getAttribute('viewBox')).toBe(viewBox);
  }finally{await context.close();}
 });
@@ -102,6 +109,23 @@ for(const size of [{width:390,height:844},{width:320,height:640},{width:844,heig
   await resume.click();await expect(resume).toBeHidden();await expect(page.locator('#placement-pool')).toBeVisible();
   expect(await page.locator('#geographic-map').getAttribute('viewBox')).toBe(before);
   expect(await page.evaluate(()=>localStorage.getItem('malpaco:current-game'))).toBe(text);
+ }finally{await context.close();}
+});
+/** T211 (owner, 2026-12-28): "on tablet and mobile ... just use the icons". */
+for(const size of [{width:390,height:844},{width:844,height:390},{width:800,height:1280},{width:1280,height:800}])for(const mode of ['text','auto'])test(`${size.width}x${size.height} ${mode}: Attack and Move are icons on the selected region`,async({browser})=>{
+ test.setTimeout(60000);
+ const {context,page,text}=await open(browser,size,mode,false,true);
+ try{
+  const state=deserializeVersionedMatch(text).state,seat=state.players[state.currentPlayer]!.id,own=Object.keys(state.ownerOf).filter(id=>state.ownerOf[id]===seat);
+  // Armies go where both commands are possible: an own neighbour and an enemy one.
+  const links=(id:string)=>neighbours(state.map.provinces.find(p=>p.id===id)!);
+  const from=own.find(id=>links(id).some(n=>state.ownerOf[n]===seat)&&links(id).some(n=>state.ownerOf[n]!==seat))!;
+  await expect(page.locator('#phase-announcement')).toBeHidden({timeout:10000});
+  for(let n=0;n<state.reinforcementPool;n++)await page.locator(`[data-country="${from}"]`).press('Enter');
+  const attack=page.locator('#province-action-button'),move=page.locator('#province-move-button');
+  if(!await attack.isVisible())await page.locator(`[data-country="${from}"]`).press('Enter');
+  await expectIcon(attack,'attack');await expectIcon(move,'move');await expect(attack).toHaveAccessibleName(/^Attack/);await expect(move).toHaveAccessibleName('Move armies from here');
+  for(const b of [attack,move]){const r=await box(b);expect(r.width).toBeGreaterThanOrEqual(44);expect(r.width).toBeLessThanOrEqual(60);expect(r.height).toBeGreaterThanOrEqual(44);}
  }finally{await context.close();}
 });
 test('turning the phone moves the controls between bars and rails; a computer window of tablet size keeps its words and panel',async({browser})=>{

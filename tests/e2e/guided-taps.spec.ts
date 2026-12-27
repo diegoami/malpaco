@@ -17,6 +17,11 @@ import {GEOGRAPHIC_V2_RAID_CARD_MATCH_IDENTITY,deserializeVersionedMatch} from '
 
 const ROOT='malpaco:current-game';
 const SIZES=[{width:390,height:844},{width:1280,height:800}];
+/** T211: in Text mode a computer shows the word; a phone shows the symbol and paints no words. */
+async function face(button:import('@playwright/test').Locator,word:string,width:number){
+ if(width>600){await expect(button).toHaveText(new RegExp(`^${word}$`,'i'));await expect(button.locator('svg')).toHaveCount(0);return;}
+ await expect(button.locator('svg')).toBeVisible();expect(await button.evaluate(n=>getComputedStyle(n).fontSize)).toBe('0px');
+}
 const kept=async(p:Page)=>deserializeVersionedMatch((await p.evaluate(k=>localStorage.getItem(k),ROOT))!).state;
 const same=(s:GameState)=>({history:s.history,rng:s.rng,armies:s.armies,ownerOf:s.ownerOf,phase:s.phase,pool:s.reinforcementPool,pendingCapture:s.pendingCapture});
 
@@ -78,7 +83,7 @@ for(const size of SIZES){
   await opened(page,text,size);const country=(id:string)=>page.locator(`[data-country="${id}"]`),action=page.locator('#province-action-button');
   await country(from).press('Enter');await action.click();await country(to).press('Enter');
   await expect(page.locator('#confirm-friendly-move-button')).toBeVisible();await expect(action).toBeVisible();await expect(action).toHaveAttribute('data-kind','fight');await expect(action).toHaveAttribute('data-for',to);
-  const move=page.locator('#province-move-button');await expect(move).toBeVisible();await expect(move).toHaveAccessibleName('Move armies from here');await expect(move).toHaveAttribute('data-for',to);await expect(move).toHaveText(/Move/i);
+  const move=page.locator('#province-move-button');await expect(move).toBeVisible();await expect(move).toHaveAccessibleName('Move armies from here');await expect(move).toHaveAttribute('data-for',to);await face(move,'Move',size.width);
   await expect(page.locator('#phase-announcement')).toBeHidden();mkdirSync('artifacts/T145',{recursive:true});await page.screenshot({path:`artifacts/T145/destination-actions-${size.width}.png`});
   expect(same(await kept(page))).toEqual(same(state));
   await action.click();await expect(page.locator('#confirm-friendly-move-button')).toBeHidden();await expect(action).toHaveAttribute('aria-pressed','true');expect(same(await kept(page))).toEqual(same(state));
@@ -110,9 +115,8 @@ for(const size of SIZES){
   const beside=async(id:string)=>expect.poll(async()=>gap((await action.boundingBox())!,(await country(id).locator('.count').boundingBox())!)).toBeLessThan(24);
   await expect(action).toBeHidden();
   await country(from).click();await expect(action).toBeVisible();await expect(action).toHaveAttribute('data-kind','fight');await beside(from);await expect(action).toHaveAccessibleName('Attack');
-  // Default Text mode remains text for both sole and simultaneous actions at every size.
-  await expect(action).toHaveText('Attack');await expect(action.locator('svg')).toHaveCount(0);
-  if(friendlyTargets(state,from).length){await expect(page.locator('#province-move-button')).toBeVisible();await expect(page.locator('#province-move-button')).toHaveText('Move');}
+  await face(action,'Attack',size.width);
+  if(friendlyTargets(state,from).length){await expect(page.locator('#province-move-button')).toBeVisible();await face(page.locator('#province-move-button'),'Move',size.width);}
   const colours=await action.evaluate((n,id)=>{const c=document.querySelector(`[data-country="${id}"]`)!;return [getComputedStyle(n).backgroundColor,getComputedStyle(c.querySelector('.cell')!).fill,getComputedStyle(c.querySelector('.badge')!).fill];},from);expect(colours[0]).not.toBe(colours[1]);expect(colours[0]).not.toBe(colours[2]);
   const ab=(await action.boundingBox())!,cb=(await country(from).locator('.count').boundingBox())!;expect(ab.x>=0&&ab.x+ab.width<=size.width).toBe(true);expect(ab.x>=cb.x+cb.width||ab.x+ab.width<=cb.x||ab.y>=cb.y+cb.height||ab.y+ab.height<=cb.y).toBe(true);await page.screenshot({path:`artifacts/T117/attack-${size.width}.png`});
   // Choosing an enemy before arming also stays on the map; ATTACK remains the control.
@@ -124,7 +128,7 @@ for(const size of SIZES){
   const one=apply(state,{kind:'attack',from,to});if(!one.ok)throw Error(one.error);
   await expect.poll(async()=>(await kept(page)).history.length).toBe(one.state.history.length);expect(same(await kept(page))).toEqual(same(one.state));
   // The icon is still there: another press is another round on the same target.
-  expect(one.state.pendingCapture).toBeUndefined();await expect(action).toBeVisible();await expect(action).toHaveText('Attack');await beside(from);
+  expect(one.state.pendingCapture).toBeUndefined();await expect(action).toBeVisible();await face(action,'Attack',size.width);await beside(from);
   {
    await action.click();
    const two=apply(one.state,{kind:'attack',from,to});if(!two.ok)throw Error(two.error);

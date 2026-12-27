@@ -22,25 +22,28 @@ test('launcher offers a persistent Icons/Text preference without starting a game
  await choice.selectOption('icons');await expect(page.locator('#start-game svg')).toBeVisible();await expect(page.locator('[data-country]')).toHaveCount(0);
  await page.reload();await openLauncherSettings(page);await expect(choice).toHaveValue('icons');await choice.selectOption('text');await expect(page.locator('#start-game')).toHaveText(/Start game/i);
  await choice.selectOption('icons');await page.locator('#start-game').click();await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await page.clock.runFor(3000);
- await page.locator('#new-game-button').click();await page.locator('#give-up-confirm').click();await expect(page.locator('.instant-start').or(page.locator('#phase-announcement[data-kind="countdown"]')).first()).toBeVisible({timeout:60000});await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#new-game-button svg')).toBeVisible();
+ await page.locator('#new-game-button').click();await expect(page.locator('.instant-start').or(page.locator('#phase-announcement[data-kind="countdown"]')).first()).toBeVisible({timeout:60000});await expect(page.locator('[data-country]')).toHaveCount(46,{timeout:60000});await expect(page.locator('#new-game-button svg')).toBeVisible();
 });
-test('dual map actions honor Text through updates, resizes and reload; Icons switch immediately without changing the match',async({page})=>{
+/** T211: at phone size these commands paint their symbol and no words, whatever the setting. */
+const symbolOnly=async(b:import('@playwright/test').Locator)=>{await expect(b.locator('svg')).toBeVisible();expect(await b.evaluate(n=>getComputedStyle(n).fontSize)).toBe('0px');};
+test('dual map actions honor Text on a computer and are icons on a phone, through updates, resizes and reload, without changing the match',async({page})=>{
  const f=await battle(page);await activate(page.locator(`[data-country="${f.from}"]`));
  const attack=page.locator('#province-action-button'),move=page.locator('#province-move-button');await expect(attack).toHaveAttribute('data-both','true');
- await expect(attack).toHaveText(/Attack/i);await expect(move).toHaveText(/Move/i);const desktop=await attack.evaluate(n=>parseFloat(getComputedStyle(n).fontSize));
- await page.setViewportSize({width:390,height:844});await page.clock.runFor(100);await expect(attack).toHaveText(/Attack/i);await expect(move).toHaveText(/Move/i);
- const phone=await attack.evaluate(n=>({font:parseFloat(getComputedStyle(n).fontSize),width:n.getBoundingClientRect().width}));expect(phone.font).toBeLessThan(desktop);expect(phone.width).toBeLessThan(120);
+ await expect(attack).toHaveText(/Attack/i);await expect(move).toHaveText(/Move/i);for(const b of [attack,move]){await expect(b.locator('svg')).toHaveCount(0);expect(await b.evaluate(n=>parseFloat(getComputedStyle(n).fontSize))).toBeGreaterThan(10);}
+ await page.setViewportSize({width:390,height:844});await page.clock.runFor(100);for(const b of [attack,move,page.locator('#end-turn-button')])await symbolOnly(b);
  for(const id of ['end-turn-button']){const r=(await page.locator('#'+id).boundingBox())!;expect(r.x).toBeGreaterThanOrEqual(0);expect(r.x+r.width).toBeLessThanOrEqual(390);}
- for(const size of [{width:320,height:640},{width:844,height:390}]){await page.setViewportSize(size);await page.clock.runFor(100);for(const b of [attack,move]){await expect(b).toHaveText(/Attack|Move/i);const r=(await b.boundingBox())!;expect(r.x).toBeGreaterThanOrEqual(0);expect(r.x+r.width).toBeLessThanOrEqual(size.width);expect(r.height).toBeGreaterThanOrEqual(44);}}
+ for(const size of [{width:320,height:640},{width:844,height:390}]){await page.setViewportSize(size);await page.clock.runFor(100);for(const b of [attack,move]){await symbolOnly(b);const r=(await b.boundingBox())!;expect(r.x).toBeGreaterThanOrEqual(0);expect(r.x+r.width).toBeLessThanOrEqual(size.width);expect(r.height).toBeGreaterThanOrEqual(44);}}
  await page.setViewportSize({width:390,height:844});await page.clock.runFor(100);
  await shot(page,'text-map-phone');
- await page.locator(`[data-country="${f.to}"]`).press('Shift+Enter');await expect(attack).toHaveText(/Attack/i);
+ await page.locator(`[data-country="${f.to}"]`).press('Shift+Enter');await expect(attack.locator('svg[data-command-shape="attack"]')).toHaveCount(1);
  await mode(page,'icons');await activate(page.locator(`[data-country="${f.from}"]`));await expect(attack.locator('svg')).toBeVisible();await expect(move.locator('svg')).toBeVisible();
  for(const id of ['end-turn-button'])await expect(page.locator('#'+id+' svg')).toBeVisible();
  await page.clock.runFor(100);await shot(page,'icons-map-phone');
  for(const b of [attack,move]){const r=(await b.boundingBox())!;expect(r.width).toBeGreaterThanOrEqual(44);expect(r.height).toBeGreaterThanOrEqual(44);expect(r.x).toBeGreaterThanOrEqual(0);expect(r.x+r.width).toBeLessThanOrEqual(390);}
  expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(f.text);await reloadGame(page);await activate(page.locator(`[data-country="${f.from}"]`));await expect(attack.locator('svg')).toBeVisible();
- await mode(page,'text');await activate(page.locator(`[data-country="${f.from}"]`));await expect(attack).toHaveText(/Attack/i);await expect(move).toHaveText(/Move/i);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(f.text);
+ await mode(page,'text');if(!await attack.isVisible())await activate(page.locator(`[data-country="${f.from}"]`));await symbolOnly(attack);await symbolOnly(move);
+ // Back at computer size the words return.
+ await page.setViewportSize({width:1280,height:800});await page.clock.runFor(100);await expect(attack.locator('svg')).toHaveCount(0);await expect(move.locator('svg')).toHaveCount(0);await expect(attack).toHaveText(/Attack/i);await expect(move).toHaveText(/Move/i);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(f.text);
 });
 test('failed display-preference write restores the kept selection and preserves match data',async({page})=>{
  const f=await battle(page);await page.locator('#open-game-menu').click();const choice=page.getByLabel('Button labels',{exact:true});

@@ -1790,13 +1790,6 @@ dialog h2 {
 #close-scoreboard { min-height:44px; padding:0 14px; }
 @media (max-width:480px) { .scoreboard-totals { grid-template-columns:repeat(3, minmax(0,1fr)); } }
 .result-totals { font-variant-numeric:tabular-nums; }
-/* T96's give-up dialog, styled like the result card (T100, a play-test finding): inner padding,
-   the title and notes spaced, the standings table aligned, and 44 px buttons with a gap. */
-#give-up-dialog { width:min(400px, calc(100vw - 32px)); padding:20px; }
-#give-up-dialog h2 { margin:0 0 8px; font-size:20px; }
-#give-up-dialog > p { margin:0 0 8px; font-size:14px; line-height:1.4; }
-#give-up-dialog .help-actions { position:static; display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; margin-top:16px; padding:0; background:none; }
-#give-up-dialog .help-actions button { min-height:44px; min-width:44px; padding:0 16px; font-size:15px; }
 /* T101 (owner, 2026-10-22): every card folds to a chip and drags by its grip (a short bar along
    its top) or its edge; a dragged card keeps its place (inline left/top, set by the shell). While
    a computer plays only the speed controls stay: the speed choice, Fast-forward and Pause share
@@ -2071,7 +2064,7 @@ button.game-text-command[hidden] { display:none !important; }
 /* Semantic action colours; compact tools retain familiar icons. */
 #open-game-menu.game-text-command,#start-friendly-move-button.game-text-command,#province-move-button.game-text-command,#province-action-button.game-text-command[data-kind="move"] { background:#5ce6e8 !important; color:#05212c !important; border-color:#c4ffff #167075 #167075 #c4ffff !important; text-shadow:none; }
 #game-help-button.game-text-command { background:#fff8d9 !important; color:#1b2227 !important; border-color:#fff #777363 #777363 #fff !important; text-shadow:none; }
-:is(#start-game,#resume-game,#resume-turn-button,#give-up-cancel,#end-turn-button,#open-hand).game-text-command { background:#267147 !important; color:#fff !important; border-color:#85daa6 #123d26 #123d26 #85daa6 !important; }
+:is(#start-game,#resume-game,#resume-turn-button,#end-turn-button,#open-hand).game-text-command { background:#267147 !important; color:#fff !important; border-color:#85daa6 #123d26 #123d26 #85daa6 !important; }
 button.game-close-command { display:grid; place-items:center; width:48px; min-width:48px; height:48px; min-height:48px; padding:0; border:1px solid var(--shell-line,#517580); border-radius:8px; background:var(--shell-bg,#173d47); color:#fff; font:400 30px/1 system-ui,sans-serif !important; letter-spacing:0; }
 button.game-close-command[hidden] { display:none !important; }
 .game-overlay[data-primary-commands="true"] .map-camera-controls { flex-direction:row; }

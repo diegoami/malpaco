@@ -19,6 +19,7 @@ for(const [width,height] of [[390,844],[844,390],[1280,800],[320,640]])test(`${w
  const fits=await form.getByLabel('Starting armies',{exact:true}).evaluate(select=>{const n=select as HTMLSelectElement,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')!;ctx.font=getComputedStyle(n).font;return n.getBoundingClientRect().width>=ctx.measureText(n.selectedOptions[0]!.textContent!).width+24;});expect(fits,'selected starting-army value is fully readable').toBe(true);
  await form.getByLabel('Computer opponents',{exact:true}).selectOption('1');expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);await page.screenshot({path:`artifacts/T112/settings-${width}.png`,animations:'disabled'});await page.keyboard.press('Escape');await expect(settings).toBeFocused();
  await help.click();await expect(page.locator('dialog.game-help[open]')).toBeVisible();await expect(page.locator('dialog.game-help[open]')).toContainText('next game');await expect(page.locator('dialog.game-help[open]')).toContainText('minimum of 2');await page.keyboard.press('Escape');
- await fresh.click();await expect(page.locator('#give-up-cancel')).toBeVisible();await page.locator('#give-up-cancel').click();expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);
- await page.screenshot({path:`artifacts/T112/top-left-${width}.png`,animations:'disabled'});
+ expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(saved);await page.screenshot({path:`artifacts/T112/top-left-${width}.png`,animations:'disabled'});
+ // T210: one click, no question.
+ await fresh.click();await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(page.locator('dialog[open]')).toHaveCount(0);expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).not.toBe(saved);
 });
