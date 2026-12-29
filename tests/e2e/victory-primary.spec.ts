@@ -1,3 +1,4 @@
+import {expectPaintedLabel} from "./helpers/review-layout";
 import {test,expect} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {apply,defaultOptions,raidCardsRules,serializeVersionedMatch} from '../../src/core';
@@ -56,4 +57,28 @@ for(const size of [{width:390,height:844},{width:568,height:320},{width:820,heig
  if(mode==='text'){await primary.focus();await page.keyboard.press('Enter');}else await primary.click();
  await expect(page.locator('#phase-announcement[data-kind="countdown"]')).toBeVisible({timeout:60000});await expect(page.locator('#game-launcher')).toHaveCount(0);await expect(page.locator('[data-country]')).toHaveCount(46);await expect(page.locator('#resume-turn-button')).toBeHidden();expect(await page.evaluate(k=>localStorage.getItem(k),SCORES)).toBe(scores);
  await page.reload();await expect(page.locator('#game-launcher')).toBeVisible();expect(await page.evaluate(k=>localStorage.getItem(k),SCORES)).toBe(scores);
+});
+
+for(const [width,height] of [[390,844],[1280,800]] as const) test(`T212 #577 ${width}x${height}: labelled result details fit and survive return to map`,async({page})=>{
+ await page.setViewportSize({width,height});
+ await start(page,'icons');
+ const drawer=page.locator('#game-focus-drawer');
+ const close=page.locator('#close-result-card');
+ await expect(close).toBeVisible();
+ await expect.soft(drawer.locator('#fold-card')).toBeHidden();
+ const standings=page.locator('#result-standings-button'), details=page.locator('#result-details-button');
+ for(const [button,label] of [[standings,'Standings'],[details,'Details']] as const){
+  await expectPaintedLabel(button,label,true);
+  await button.click();
+ }
+ const record=page.locator('#victory-details dd').last();
+ await expect(record).toHaveText(/actions/);
+ await expect(record).toBeInViewport({ratio:1});
+ await page.screenshot({path:test.info().outputPath(`result-${width}.png`)});
+ await close.click();
+ await expect(standings).toBeHidden();
+ await page.locator('#open-required-action').click();
+ await expect(standings).toHaveAttribute('aria-expanded','true');
+ await expect(details).toHaveAttribute('aria-expanded','true');
+ await expect(record).toBeInViewport({ratio:1});
 });

@@ -109,6 +109,7 @@ export class BattleChrome {
   private lastPrompt: string | null = null;
   private statusKey = "";
   private result = false;
+  private paused = false;
   private requiredText: string | null = null;
   private corner: Corner = "end";
   private railSize = {width: 0, height: 0, viewport: ""};
@@ -142,10 +143,11 @@ export class BattleChrome {
     }else this.hud.append(this.menu);
     // Countries is a way to find a country, so it rests with the camera's Fit and Focus.
     if (nodes.countries&&nodes.showCountriesButton!==false) (nodes.camera ?? this.hud).append(this.countries);
-    // On the result card the top-right corner returns to the map, as in the sketches.
+    // The player result closes from its own corner, clear of the seat counts.
     this.cornerClose.onclick = () => this.close();
     // T101: the speed controls share the top-right corner: the speed choice, Fast-forward and Pause.
-    this.top.append(...(nodes.speed ? [nodes.speed] : []), ...(nodes.forward ? [nodes.forward] : []), nodes.pause, this.cornerClose);
+    this.top.append(...(nodes.speed ? [nodes.speed] : []), ...(nodes.forward ? [nodes.forward] : []), nodes.pause);
+    (nodes.primaryActions ? this.drawer : this.top).append(this.cornerClose);
     this.poolSlot.append(this.pool);
     this.rail.append(nodes.phaseActions);
     // Arrow keys and Home/End move within each icon group (the action rail, the map view
@@ -196,7 +198,7 @@ export class BattleChrome {
   get obstacles(): Element[] {
     // T101: the speed choice and Fast-forward float over the map like the notice, so their coming
     // and going (and their width) never reframes it; Pause (or the result card's ×) holds the corner.
-    return [this.hud, this.nodes.pause, this.cornerClose, this.pool, this.rail];
+    return [this.hud, this.nodes.pause, this.pool, this.rail, ...(this.nodes.primaryActions ? [] : [this.cornerClose])];
   }
 
   /**
@@ -267,9 +269,31 @@ export class BattleChrome {
   /** The first place beside `near` (below, above, right, left) that covers none of `avoid`, else the one covering least. */
   private besideAnchor(near: DOMRect, avoid: readonly DOMRect[]): {x: number; y: number} {
     const frame = this.overlay.getBoundingClientRect(), card = this.drawer.getBoundingClientRect(), gap = 8;
-    const clamp = (x: number, y: number) => ({x: Math.max(0, Math.min(x - frame.left, frame.width - card.width)), y: Math.max(0, Math.min(y - frame.top, frame.height - card.height))});
+    const layout = this.nodes.primaryActions ? phoneLayout() : null;
+    const rect = (selector: string) => this.overlay.querySelector(selector)?.getBoundingClientRect();
+    const menu = this.menu.getBoundingClientRect();
+    const rail = this.rail.getBoundingClientRect();
+    const tracker = rect('#turn-tracker');
+    const left = layout === 'landscape' ? menu.right + gap : frame.left;
+    const right = layout === 'landscape' ? rail.left - gap : frame.right;
+    const top = layout === 'landscape' ? frame.top + gap : this.nodes.primaryActions
+      ? Math.max(this.hud.getBoundingClientRect().bottom, menu.bottom, layout && tracker ? tracker.bottom : 0) + gap : frame.top;
+    const bottom = layout === 'portrait' ? rail.top - gap : frame.bottom;
+    const clamp = (x: number, y: number) => ({
+      x: Math.max(left, Math.min(x, right - card.width)) - frame.left,
+      y: Math.max(top, Math.min(y, bottom - card.height)) - frame.top,
+    });
     const middle = {x: near.left + near.width / 2 - card.width / 2, y: near.top + near.height / 2 - card.height / 2};
     const places = [clamp(middle.x, near.bottom + gap), clamp(middle.x, near.top - gap - card.height), clamp(near.right + gap, middle.y), clamp(near.left - gap - card.width, middle.y)];
+    if (this.nodes.primaryActions && !layout) {
+      // The desktop tracker is below the top bar. Consider its open side before
+      // falling back to the least overlap with the country badges.
+      if (tracker?.width && tracker.height) {
+        avoid = [...avoid, tracker];
+        places.push(clamp(tracker.right + gap, middle.y), clamp(middle.x, tracker.bottom + gap));
+      }
+      avoid = [...avoid, rail, ...(this.nodes.camera ? [this.nodes.camera.getBoundingClientRect()] : [])];
+    }
     const covered = (at: {x: number; y: number}) => avoid.reduce((sum, r) => {
       const left = at.x + frame.left, top = at.y + frame.top;
       return sum + Math.max(0, Math.min(left + card.width, r.right) - Math.max(left, r.left)) * Math.max(0, Math.min(top + card.height, r.bottom) - Math.max(top, r.top));
@@ -437,7 +461,9 @@ export class BattleChrome {
     // A choice card holds only its own controls (T97); Escape still folds it to the strip.
     this.closeButton.hidden = actions || this.collapsed;
     // T101: a choice card folds to a chip that keeps its title; the menu and Countries close instead.
-    this.foldButton.hidden = !actions || this.collapsed;
+    const moving = !!this.nodes.primaryActions && !!this.content.querySelector('.friendly-move-controls:not([hidden])');
+    const hasOtherClose = !!this.nodes.primaryActions && (center || moving && !this.paused);
+    this.foldButton.hidden = !actions || this.collapsed || hasOtherClose;
     this.content.hidden = this.collapsed;
     this.chip.hidden = !this.collapsed;
     this.drawer.dataset["folded"] = String(this.collapsed);
@@ -518,6 +544,7 @@ export class BattleChrome {
     // T101: a computer's turn closes any card and leaves only the speed controls; focus left on a
     // control that hides moves to Pause.
     this.quiet = quiet;
+    this.paused = paused;
     if (quiet) {
       if (this.surface) this.close(false);
       const active = document.activeElement;

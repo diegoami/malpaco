@@ -1,6 +1,7 @@
+import {expectClearOf,hudControls} from './helpers/review-layout';
 import {mkdirSync} from 'node:fs';
 import {expect,test} from '@playwright/test';
-import {apply,legalAttacks} from '../../src/core';
+import {apply,legalAttacks,neighbours,whyNot} from '../../src/core';
 import type {GameState} from '../../src/core';
 import {oddsLine} from '../../src/ui/captureOdds';
 import {deserializeVersionedMatch} from '../../src/core/match-save';
@@ -114,4 +115,25 @@ for(const [width,height] of [[390,844],[1280,800]] as const)test(`${width}x${hei
  expect([after.state.currentPlayer,after.state.phase,after.state.ownerOf[pair.from],after.state.armies[pair.from]]).toEqual([0,'attack',after.state.players[0]!.id,1]);
  await page.getByRole('button',{name:'Help',exact:true}).click();await expect(page.locator('#game-help-attack-rules')).toContainText('A source reduced to one army stays yours.');await page.locator('#close-game-help').click();
  await openSurface(page,'menu');await expect(settings.getByLabel('Failed attack',{exact:true})).toHaveValue('forfeit');
+});
+
+test.describe('T212 mobile notices', () => {
+ test.use({hasTouch:true});
+ for(const [width,height] of [[390,844],[844,390],[800,1280]] as const) test(`T212 #571 ${width}x${height}: odds and refusals leave the HUD clear`,async({page})=>{
+  await page.setViewportSize({width,height});
+  await firstAttack(page,true);
+  const {state,pair}=await reachAttack(page);
+  const notice=page.locator('#active-seat-notice');
+  await expect(notice).toContainText(oddsLine(state,pair.from,pair.to)!);
+  await expect.soft(notice).toBeInViewport({ratio:1});
+  await expectClearOf(notice,hudControls(page),true);
+  await page.screenshot({path:test.info().outputPath(`odds-${width}.png`)});
+
+  const distant=state.map.provinces.find(p=>state.ownerOf[p.id]!==state.ownerOf[pair.from] && !neighbours(state.map.provinces.find(p=>p.id===pair.from)!).includes(p.id))!;
+  await page.locator(`[data-country="${distant.id}"]`).press('Enter');
+  await expect(notice).toContainText(whyNot(state,pair.from,distant.id));
+  await expect(notice).toBeInViewport({ratio:1});
+  await expectClearOf(notice,hudControls(page),true);
+  await page.screenshot({path:test.info().outputPath(`refusal-${width}.png`)});
+ });
 });

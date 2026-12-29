@@ -1,6 +1,6 @@
 # Android application
 
-T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282) and durable saves from T198 (#286); 0.7.2 is the current candidate (0.7.1-rc.1 is its earlier pre-release candidate). The owner selected Android only and approved Tauri 2; the app wraps the released frontend and bundles the game, fonts and manual for offline use. Google Play stays deferred.
+T106 (#274), 0.3 parent #271, owner decisions #272; signed delivery from T197 (#282) and durable saves from T198 (#286); The release preparation examples below use 0.7.2 (0.7.1-rc.1 was an earlier pre-release candidate). The owner selected Android only and approved Tauri 2; the app wraps the released frontend and bundles the game, fonts and manual for offline use. Google Play stays deferred.
 
 ## Build
 

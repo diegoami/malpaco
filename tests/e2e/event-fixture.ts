@@ -63,3 +63,24 @@ export function eightArmyDrawFixture(){
   }
  }throw Error('No ordinary 8-army draw fixture');
 }
+
+/** Keep the human's sets to reach a full-hand discard through legal actions. */
+export function fullHandBeforeReward():string {
+ for(let seed=0;seed<30;seed++){
+  const options={...defaultOptions(),seed,islandRules:1 as const,eventFrequency:'Off' as const};
+  const made=createGeographicGame(options,islandRules(options),{},2);
+  if(!made.ok)continue;
+  let state=made.state;
+  for(let n=0;n<2500&&!state.result;n++){
+   const player=state.players[state.currentPlayer]!;
+   if(player.kind==='human'&&state.phase==='attack'&&state.capturedThisTurn&&state.cards!.hands[player.id]!.length===5){
+    const reward=apply(state,{kind:'endTurn'});
+    if(reward.ok&&reward.state.cards?.pendingDiscard)return serializeVersionedMatch(options,state.history,GEOGRAPHIC_EVENT_MATCH_IDENTITY);
+   }
+   const action=player.kind==='human'&&state.phase==='cards'?{kind:'skipCards' as const}:decideComputerAction(computerView(state));
+   if(!action)break;
+   const next=apply(state,action);if(!next.ok)throw Error(next.error);state=next.state;
+  }
+ }
+ throw Error('No ordinary full-hand discard fixture');
+}
