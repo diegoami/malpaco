@@ -2592,11 +2592,15 @@ body:has(dialog[open]) #resume-turn-button { visibility: hidden; }
   min-height:44px; padding:0 12px; font-weight:700;
 }
 #scoreboard-button > svg { width:20px; height:20px; }
+/* Keep short values at their regular size and give long options more room. */
 @media (max-width:600px), (max-height:500px) {
-  #game-focus-drawer .game-settings select:not(#next-game-combat-rules) {
-    font-size:17px; letter-spacing:0; padding-inline:6px;
+  #game-focus-drawer .game-settings select:is(#button-labels,#next-game-computer-strength,#next-game-map-type,#next-game-failed-attack) {
+    font-size:22px; font-stretch:75%; letter-spacing:0; padding-inline:3px;
   }
-  #game-focus-drawer .game-settings select#next-game-failed-attack { font-stretch:85%; }
+}
+
+@media (max-width:340px) {
+  #game-focus-drawer .game-settings select#next-game-failed-attack { letter-spacing:-.25px; padding-inline:2px; }
 }
 
 #friendly-move-direction > div {

@@ -308,11 +308,13 @@ export class BattleChrome {
   private reposition(): void {
     if (this.drawer.hidden) return;
     if(this.surface==='menu'&&this.nodes.primaryActions&&!this.settingsReleased){
-      const frame=this.overlay.getBoundingClientRect(),button=this.menu.getBoundingClientRect(),edge=16,rails=phoneLayout()==='landscape',top=rails?8:Math.max(button.bottom,this.hud.getBoundingClientRect().bottom)-frame.top+8;
+      const frame=this.overlay.getBoundingClientRect(),button=this.menu.getBoundingClientRect(),rails=phoneLayout()==='landscape';
+      const edge=16, inlineEdge=frame.width<=340?8:edge;
+      const top=rails?8:Math.max(button.bottom,this.hud.getBoundingClientRect().bottom)-frame.top+8;
       this.drawer.dataset['settingsAnchored']='true';
-      this.drawer.style.width=`${Math.min(400,frame.width-2*edge)}px`;
+      this.drawer.style.width=`${Math.min(400,frame.width-2*inlineEdge)}px`;
       this.drawer.style.maxHeight=`${Math.max(48,frame.height-top-(rails?8:edge))}px`;
-      this.moveTo({x:Math.max(edge,Math.min((rails?button.right+8:button.left)-frame.left,frame.width-this.drawer.getBoundingClientRect().width-edge)),y:top});return;
+      this.moveTo({x:Math.max(inlineEdge,Math.min((rails?button.right+8:button.left)-frame.left,frame.width-this.drawer.getBoundingClientRect().width-inlineEdge)),y:top});return;
     }
     delete this.drawer.dataset['settingsAnchored'];this.drawer.style.removeProperty('max-height');this.drawer.style.removeProperty('width');
     const anchored = this.surface === "actions" && !this.anchorReleased ? this.anchor?.() : null;
