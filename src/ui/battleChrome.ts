@@ -269,14 +269,17 @@ export class BattleChrome {
   /** The first place beside `near` (below, above, right, left) that covers none of `avoid`, else the one covering least. */
   private besideAnchor(near: DOMRect, avoid: readonly DOMRect[]): {x: number; y: number} {
     const frame = this.overlay.getBoundingClientRect(), card = this.drawer.getBoundingClientRect(), gap = 8;
-    const layout = this.nodes.primaryActions ? phoneLayout() : null;
+    // A transfer can start next to the HUD. Keep its picker inside the play
+    // area, while captures retain their existing placement beside the target.
+    const moving = !!this.nodes.primaryActions && !!this.content.querySelector('.friendly-move-controls:not([hidden])');
+    const layout = moving ? phoneLayout() : null;
     const rect = (selector: string) => this.overlay.querySelector(selector)?.getBoundingClientRect();
     const menu = this.menu.getBoundingClientRect();
     const rail = this.rail.getBoundingClientRect();
     const tracker = rect('#turn-tracker');
     const left = layout === 'landscape' ? menu.right + gap : frame.left;
     const right = layout === 'landscape' ? rail.left - gap : frame.right;
-    const top = layout === 'landscape' ? frame.top + gap : this.nodes.primaryActions
+    const top = layout === 'landscape' ? frame.top + gap : moving
       ? Math.max(this.hud.getBoundingClientRect().bottom, menu.bottom, layout && tracker ? tracker.bottom : 0) + gap : frame.top;
     const bottom = layout === 'portrait' ? rail.top - gap : frame.bottom;
     const clamp = (x: number, y: number) => ({
@@ -285,7 +288,7 @@ export class BattleChrome {
     });
     const middle = {x: near.left + near.width / 2 - card.width / 2, y: near.top + near.height / 2 - card.height / 2};
     const places = [clamp(middle.x, near.bottom + gap), clamp(middle.x, near.top - gap - card.height), clamp(near.right + gap, middle.y), clamp(near.left - gap - card.width, middle.y)];
-    if (this.nodes.primaryActions && !layout) {
+    if (moving && !layout) {
       // The desktop tracker is below the top bar. Consider its open side before
       // falling back to the least overlap with the country badges.
       if (tracker?.width && tracker.height) {

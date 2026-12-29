@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "version": "0.7.3",
-  "sourceCommit": "cb075f40703e63e2a7b53da02bbd7d5e091a2f26",
-  "capturedAt": "2026-12-29T10:51:45.067Z",
+  "sourceCommit": "93d659c3bda2d0987b279a4199606f2b0ddefa69",
+  "capturedAt": "2026-12-29T11:05:11.831Z",
   "dirty": true,
   "command": "npm run manual:refresh",
   "browser": "Version 1.63.0",
@@ -23,7 +23,7 @@
     "docs/play.md": "3c78fa537f357014b9e2ab655e527e84d99f47758aaf889c6e1b65ebcc773736",
     "src/ui/help.ts": "dbe783c75001ea97b6b4b2224d2bc71099bf8da77f6d064267fab16745579536",
     "src/ui/icons.ts": "b1264ab48dfc72991dabfc7dbfb1c41798b618a046760a81ac5e29bc198f04cd",
-    "src/ui/battleChrome.ts": "a87a15e8569d4a9f7622aad6181d50f887be27836bbd3b722e9048527c428103",
+    "src/ui/battleChrome.ts": "87f239af1f5540836e61f5f397798348e753d77c73653a80f62659dc1dc3e97d",
     "src/ui/scoreboard.ts": "9689c27c23e38367063344fc162b0ffe125448e6b4f31316b6cd61351d75659d",
     "public/third-party/oxygen/SOURCE.json": "6b36beb7a195ff8b432e4b190dd506b5a22c99d5d26ad68a8f4ede7c1a9d5a69",
     "src/ui/cardView.ts": "09ac8d6e597c10481648512cc1a301755852963111aac18bee240074452a347d",
@@ -53,7 +53,7 @@
     "manual-images/map.png": "6c0bed63879cf7ecd36e156b9b4b5e0103356407c81580ee55e03542762bb6d2",
     "manual-images/phone.png": "a48908b7ba989e54ce0b996fb51f703ec8cef673026b336c992b817b2fdb7898",
     "manual-images/attack.png": "191600b5ad6fbdf082fcccbb7a585dde1fdb0586673362a5883baff2d3748a49",
-    "manual-images/capture.png": "b991745f6e78c0a4d4e653a077a4985dea31b4a86d8a8906762c420307b790d4",
+    "manual-images/capture.png": "f7d3ae8a011fe0b60ebfbe7288881431b3864bc9c5fa6f92dc4f6c9c4520c863",
     "manual-images/cards.png": "e4abf583531641bcaf908ca885f251fc82c44fe93843266c84ca7879630c24c7",
     "manual-images/event.png": "befecdd7d6c71d981b8e888fb71794be084482eaa623b06a2ab16bfd1729e517",
     "manual-images/results.png": "61b3f3fa375bfefce491c9736d2129489d4225093e7b31c653a9853170721946"
