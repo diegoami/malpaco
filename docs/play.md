@@ -8,11 +8,17 @@ Open [Malpaco](https://malpaco.netlify.app). On a fresh visit, press **Start gam
 
 If a game is already kept in this browser, press **Resume saved game**. Resume keeps its map, armies, cards, rules and pending choices; it skips the countdown. **New game** beside it starts a new match with your kept settings. During play, New game ends the current match and starts the next one at once; it never asks, and there is no launcher and no Resume. To play with other settings, choose them in Settings first.
 
-![The start screen with Start game and a Settings button](manual-images/launcher.png)
+![The start screen with Start game, Watch demo and Settings](manual-images/launcher.png)
 
 *The start screen shows only how to play. Its open settings sit below the buttons in portrait windows and beside them in wide ones, and scroll where they do not fit.*
 
 **Suggestion line.** While every next-game setting is still at its default, a line under Start game suggests one to try after your 1st, 4th, 7th, ... finished game (won, lost or given up, as the scoreboard counts them). It names Computer strength, Failed attack, Map type, Map size and Combat rules in turn, then starts over. Its **×** hides it until the launcher is next shown, including after a reload. Once any next-game setting differs from its default the line stays away; Button labels and Computer turn speed do not count. It is not shown before your first finished game, during play or on the result screen.
+
+## Watch a demo
+
+Select **Watch demo** on the start screen. The three Hard policies play against each other and Standard. The caption shows the map, the tie rule, the cost of a failed attack and the 40-round limit. The demo cycles through Archipelago, Continents and Pangea with each of the four combat rulesets.
+
+The next match starts automatically five seconds after the result. Use **Next match** to advance early, or **Exit demo** to return to the start screen. The demo leaves your saved game and scoreboard intact.
 
 ## Settings for your next game
 

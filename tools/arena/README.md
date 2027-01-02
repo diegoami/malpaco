@@ -115,3 +115,11 @@ owner playtests before claiming a stronger policy or more interesting ruleset.
 Checks: `npx vitest run tests/core/arena.test.ts`, `npx tsc --noEmit -p tools/arena`,
 and the repository's build/types/unit/CI gates. T132/#348 is infrastructure for
 #341/#340/#95; it does not fulfill their broader strategy/adoption contracts.
+
+## Product demo matches
+
+Run `MALPACO_DEMO_MATRIX=1 npx vitest run tests/ui/demo-game.test.ts --pool=threads --disableConsoleIntercept`
+to play four seeds for every demo scenario. This uses the shipped AI dispatcher
+with events enabled and the demo's 40-round limit. It checks for missing or illegal
+actions, completion, and attacks from each policy. The report lists finish reasons,
+wins and attacks in seat order (Standard, hard-c1, hard-c2x, hard-c3).

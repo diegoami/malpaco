@@ -26,6 +26,7 @@ import {addGame,browserScores,parseScoreboard,totalsLine} from './scoreboard';
 import type {BattleSpeed} from './battleController';
 import {nextGameOptions,readNextGameSettings} from './nextGameSettings';
 import {storage} from './storage';
+import {demoMatch} from './demoGame';
 
 /** Stage selection is shared by creation and its save/presentation identity.
  * Card hands currently support a spectator or one human. Shared human hands
@@ -99,6 +100,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
  let dominationWin=true,roundLimit:20|30|40|null=null,names:NameChoice='seed';
  const preferences:BattlePreferences={threshold:2,speed:'normal'};
  let current:ReferenceBattleGame|null=null,setupFiles:ReferenceMatchFiles|null=null;
+ let demoTimer:number|undefined,demoCaption:ResizeObserver|null=null;
  let closed=false,epoch=0,pending:AbortController|null=null;
  let setupStatus:HTMLElement|null=null;
  let service:ReturnType<typeof createPresentationService>|null=null;
@@ -124,13 +126,17 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
    if(epoch===own)pending=null;
   }
  };
- const dispose=()=>{launcher?.dispose();launcher=null;setupFiles?.dispose();setupFiles=null;current?.dispose();current=null;};
+ const dispose=()=>{
+  window.clearTimeout(demoTimer);demoTimer=undefined;
+  demoCaption?.disconnect();demoCaption=null;root.style.removeProperty('--demo-caption-height');
+  launcher?.dispose();launcher=null;setupFiles?.dispose();setupFiles=null;current?.dispose();current=null;
+ };
  // T208: New game starts the next game at once, with the kept settings; the launcher is only the page's entry.
- const mount=(options:GameOptions,state:GameState,given:MatchPresentation,loadedMatch=false)=>{
+ const mount=(options:GameOptions,state:GameState,given:MatchPresentation,loadedMatch=false,onNewGame?:()=>void)=>{
   // A version-1 game has no version-2 record to keep, and a `?seed` page never replaces the
   // player's kept game: it keeps its own game of that seed (T100).
   let presentation:MatchPresentation=given;
-  if(instant&&given.identity.boardGenerator.id!=='generated'){
+  if(instant&&!given.demoAdvance&&given.identity.boardGenerator.id!=='generated'){
    const meta=resuming??{id:newGameId(),paused:false},keep=slot&&(seedParam===null||options.seed===fixedSeed)?slot:null;resuming=null;
    if(keep)local.set(keep.meta,JSON.stringify(meta));
    // The scoreboard counts geographic player games with one human; Nine Isles never.
@@ -143,7 +149,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
     },
     ...(counted?{record:game=>{addGame(browserScores,{...game,id:meta.id,date:new Date().toISOString()});},totals:()=>totalsLine(parseScoreboard(browserScores.get()).totals)}:{})}};
   }
-  const app=new ReferenceBattleGame(state.map,options,()=>{if(instant)void instantStart(true);else setup();},state,preferences,onLoad,!manual,presentation);
+  const app=new ReferenceBattleGame(state.map,options,onNewGame??(()=>{if(instant)void instantStart(true);else setup();}),state,preferences,onLoad,!manual,presentation);
   dispose();seed=String(options.seed);seats=String(options.seats.length);controllers=Array.from({length:4},(_,i)=>options.seats[i]?.kind??'human');dominationWin=options.dominationWin;roundLimit=options.roundLimit;names=options.names??'seed';
   root.id='geographic-game';root.className='geographic-game-root';root.dataset['seats']=seats;current=app;app.mount(root);
   // A loaded match replaces the card that held the file input: focus returns to the menu icon (#195).
@@ -168,6 +174,40 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   }else throw Error('Unsupported board identity. Use the legacy generated game route for v1 files.');
  };
  const createMatch=(options:GameOptions)=>(dependencies.create??(o=>createGeographicGame(o,geographicSetupIdentity(o,manual).rules.id.startsWith('island')?islandRulesFor(o):geographicSetupIdentity(o,manual).rules.id==='configurable-cards'?configurableRaidCardsRules(o):geographicSetupIdentity(o,manual).rules.id==='cards'?raidCardsRules(o):undefined,{},mapGeneratorFor(resolveMapType(o.mapType,o.seed),o.regionCount===undefined?setupGenerator():3))))(options);
+ const startDemo=async(index:number)=>{
+  cancel();dispose();root.id='geographic-setup';root.className='reference-setup geographic-setup';
+  delete document.body.dataset['ready'];
+  const status=h('p',{role:'status'},'Preparing demo…');
+  const exit=h('button',{type:'button'},'Exit demo');exit.onclick=()=>showEntry();
+  root.replaceChildren(h('div',{class:'card'},status,exit));
+  try{
+   for(let attempt=0;attempt<5;attempt++){
+    const {options,caption}=demoMatch(index,randomSeed());
+    const result=createGeographicGame(options,islandRulesFor(options),{},mapGeneratorFor(resolveMapType(options.mapType,options.seed),2));
+    if(!result.ok)continue;
+    const prepared=await prepare(result.geography);if(!prepared?.isCurrent())return;
+    const advance=()=>{void startDemo(index+1);};
+    mount(options,result.state,{
+     identity:geographicSetupIdentity(options,false,2),label:MAP_LABELS[resolveMapType(options.mapType,options.seed)],initialState:result.state,
+     player:{startedByPlayer:true},
+     demoAdvance:ready=>{
+      if(!ready){window.clearTimeout(demoTimer);demoTimer=undefined;}
+      else if(demoTimer===undefined)demoTimer=window.setTimeout(advance,5000);
+     },
+     createMap:(map,handlers)=>new GeographicMapView(map,result.geography,handlers,prepared.drawing),
+    },false,advance);
+    const next=h('button',{type:'button'},'Next match');next.onclick=advance;
+    const bar=h('footer',{class:'demo-caption'},h('p',{'aria-live':'polite'},caption),h('div',{class:'demo-controls'},next,exit));
+    root.append(bar);
+    const reserveCaption=()=>root.style.setProperty('--demo-caption-height',`${bar.offsetHeight}px`);
+    reserveCaption();demoCaption=new ResizeObserver(reserveCaption);demoCaption.observe(bar);
+    return;
+   }
+   status.textContent='Could not prepare a demo map. Exit and try again.';
+  }catch{
+   if(status.isConnected)status.textContent='Could not prepare the demo. Exit and try again.';
+  }
+ };
  /**
   * T96: a refresh resumes the player's game, then a new game starts on a random seed with one
   * human and three Standard computers, Domination on, no round limit, place names by seed.
@@ -228,7 +268,7 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
     local.set(previousSlot.game,null);resuming=null;await instantStart(true);
    }else{resuming=null;await instantStart(fresh);}
   };
-  launcher=new GameLauncher(!fresh&&saved!==null,{start,resume,recovery:downloadRecovery});root.replaceChildren(launcher.el);if(message)launcher.error(message);
+  launcher=new GameLauncher(!fresh&&saved!==null,{start,resume,recovery:downloadRecovery,demo:()=>{void startDemo(0);}});root.replaceChildren(launcher.el);if(message)launcher.error(message);
  };
  const setup=()=>{
   cancel();dispose();root.id='geographic-setup';root.className='reference-setup geographic-setup';
