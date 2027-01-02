@@ -28,13 +28,17 @@ fn open_https(url: &Url) {
 pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     let handle = app.handle().clone();
     let counter = AtomicUsize::new(0);
-    let config = app
+    let mut config = app
         .config()
         .app
         .windows
         .first()
+        .cloned()
         .ok_or("Missing game window")?;
-    WebviewWindowBuilder::from_config(app, config)?
+    if std::env::args_os().skip(1).any(|arg| arg == "--demo") {
+        config.url = WebviewUrl::App("index.html?demo".into());
+    }
+    WebviewWindowBuilder::from_config(app, &config)?
         .on_navigation(|url| {
             if bundled(url)
                 || (cfg!(debug_assertions)

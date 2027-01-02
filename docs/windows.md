@@ -10,6 +10,12 @@ The 0.5.5 scope requires **both** Windows x64 formats in GitHub Releases. Candid
 
 Browser and app saves have different origins and are not automatically transferred. App-data deletion/clearing may erase saves and scores. The Windows test checks ordinary close/relaunch, same-version reinstall and uninstall/portable continuity; it does not adopt Android's held atomic snapshot PR #315 or promise portable-folder storage. There is no prior official Windows release to use for an upgrade test.
 
+## Demo mode
+
+Select **Watch demo** on the Malpaco start screen. The desktop app plays and rotates matches offline, with the current rules in the caption. **Exit demo** returns to the launcher, where your saved game is available.
+
+To open directly in demo mode, add `--demo` after the installed or portable executable path. The same argument can go after the quoted executable path in a Windows shortcut's **Target**.
+
 ## Build and validation
 
 On Windows x64 with Node 22, Rust 1.90.0 and the Microsoft C++ build tools/SDK (the acceptance harness also uses PowerShell 7):

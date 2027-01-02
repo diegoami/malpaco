@@ -225,6 +225,7 @@ export class ReferenceBattleGame {
 
   /** The player's game has no file controls; tests and development keep them (`?files`, or the stored flag). */
   private get showsFiles(): boolean {
+    if (this.presentation?.demoAdvance) return false;
     if (!this.presentation?.player) return true;
     try {return new URLSearchParams(location.search).has("files") || storage.getItem("malpaco:files") === "1";} catch {return false;}
   }
@@ -233,12 +234,12 @@ export class ReferenceBattleGame {
   private newGame(): void {
     if (this.disposed) return;
     const player = this.presentation?.player;
-    if (player && !this.controller.state.result) {this.givenUp = true; this.record(this.controller.state, "gave-up"); player.persist(null);}
+    if (player?.persist && !this.controller.state.result) {this.givenUp = true; this.record(this.controller.state, "gave-up"); player.persist(null);}
     this.freshGame();
   }
 
   /** A new game puts the cards back in their corners (T101). */
-  private freshGame(): void {forgetCardPosition(); this.onNewGame();}
+  private freshGame(): void {if(!this.presentation?.demoAdvance)forgetCardPosition(); this.onNewGame();}
 
   mount(root: HTMLElement): void {
     root.classList.add("battle-reference");
@@ -401,7 +402,7 @@ export class ReferenceBattleGame {
    */
   private persist(state: GameState, force = false): void {
     const player = this.presentation?.player;
-    if (!player || this.givenUp || !force && state.history.length === this.persisted) return;
+    if (!player?.persist || this.givenUp || !force && state.history.length === this.persisted) return;
     if (!force && this.computerActive() && state.currentPlayer === this.persistedSeat) return;
     this.persisted = state.history.length; this.persistedSeat = state.currentPlayer;
     let text: string | null = null;
@@ -637,5 +638,6 @@ export class ReferenceBattleGame {
     const worldNotice=this.worldEvents?.view;
     this.worldNoticeTimer?.update(worldNotice?.event?`${this.controller.gameGeneration}/${worldNotice.event.sequence}`:null,gamePaused||Boolean(worldNotice?.folded));
     if(!this.announcementTimer?.counting)this.computer?.update();
+    this.presentation?.demoAdvance?.(Boolean(result) && !gamePaused && !feedbackPending && !worldPending);
   }
 }
