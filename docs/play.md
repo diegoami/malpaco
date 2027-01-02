@@ -29,7 +29,7 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 | Combat rules | Defender wins ties (default), or Legacy (reroll ties). Applies to a new match. |
 | Failed attack | What an attack costs when it leaves your source on one army and the defender still stands. **Attacker keeps its country** (default): only the armies. **Attacker loses it (original)**: the defender takes that country with one army, your turn ends at once and you earn no card that turn. It holds for every seat, with either combat rule. Applies to a new match; a kept game keeps its rule. |
 
-Settings during play pauses the game. **Button labels and computer turn speed take effect immediately** and do not change match rules or actions. The other choices apply only to the next game. Return to the map to continue the current match, or choose New game to use the new setup. Help reports the running game's combat rule, failed-attack rule and computer strength even when a different choice is selected for the next game. The ordinary launcher picks a new seed; seed and choices determine the initial map and deal, and the same actions reproduce its dice sequence.
+Settings during play pauses the game. The **Scoreboard** button is at the top of the card, above the settings. **Button labels and computer turn speed take effect immediately** and do not change match rules or actions. The other choices apply only to the next game. Return to the map to continue the current match, or choose New game to use the new setup. Help reports the running game's combat rule, failed-attack rule and computer strength even when a different choice is selected for the next game. The ordinary launcher picks a new seed; seed and choices determine the initial map and deal, and the same actions reproduce its dice sequence.
 
 ## Read the map and controls
 
@@ -64,9 +64,9 @@ Choose **Text**, **Icons**, or **Text 2 turns, then Icons** under Button labels 
 
 *The phone uses the same rules and actions. Crossed weapons attack, arrows move and the green tick ends your turn.*
 
-When you choose Move, select an owned neighbour on the map; no empty window interrupts this step. While playing, Cancel move (×) or Escape abandons the selection. During a pause, close the card to reach Resume; the draft is kept. The amount window shows **From → To**, with army counts and an arrow on the map. For an interior/frontier pair, the initial legal direction is toward the enemy border. Pairs with the same border status keep tap order. Use Swap to reverse a legal direction; a one-army province cannot supply armies. Check the direction and amount before Confirm. The redundant “Your turn to move” banner is removed.
+When you choose Move, select an owned neighbour on the map; no empty window interrupts this step. While playing, use Cancel move (×) or Escape to abandon the selection or the amount draft. During a pause, use the card’s close button to reach Resume and keep the draft. The amount window shows **From → To**, with army counts and an arrow on the map. For an interior/frontier pair, the initial legal direction is toward the enemy border. Pairs with the same border status keep tap order. Use Swap to reverse a legal direction; a one-army province cannot supply armies. Check the direction and amount before Confirm. The redundant “Your turn to move” banner is removed.
 
-Playable card-set alternatives show a row of three small card symbols, including any wild cards. Each row is one button; its tooltip gives the set effect. The same choices appear in Your cards. Skip keeps your cards for later.
+Playable card-set alternatives show a row of three small card symbols, including any wild cards. Each row is one button; its tooltip gives the set effect. The same choices appear in Your cards. The **Skip** button keeps its label in every display mode. It keeps your cards for later.
 
 ## A turn, from cards to handoff
 
@@ -76,6 +76,8 @@ Playable card-set alternatives show a row of three small card symbols, including
 4. **Capture:** after taking a country, choose its move-in amount and confirm before doing anything else.
 5. **Move or finish:** optionally make one adjacent friendly transfer; confirming it ends the turn. Otherwise choose End turn.
 6. **Reward and events:** capturing at least one country can earn a card at turn end. A world event may follow. Informational notices close after three seconds of unpaused play, then the next seat proceeds.
+
+The phase announcement gives way when you select an attack source or have a card or troop decision to make.
 
 New games receive **max(2, floor(countries owned ÷ 3))** armies plus bonuses for islands completely owned. Eight countries give two base armies; nine give three. Partial island control gives no island bonus; bonuses for several complete islands add together.
 
@@ -89,7 +91,7 @@ Select your country, then an adjacent enemy. Selecting that enemy only stages th
 
 The source needs at least two armies. Each side rolls one six-sided die; the lower roll loses one army. With **Defender wins ties**, equal rolls cost the attacker one army. With **Legacy**, equal rolls reroll until decisive. You may stop, change targets or end the turn. A source reduced to one army stays yours but cannot attack until reinforced, unless the game uses the original failed-attack rule.
 
-**Failed attack: Attacker loses it (original).** In a game started with this setting, an attack that leaves your source on one army while the defender stands forfeits that country. The defender takes it with one army, your turn ends at once with no friendly transfer, and you earn no card, even if you captured a country earlier in the turn. Losing your last country this way eliminates you. Attacking from exactly two armies therefore stakes the country on one exchange. When you have chosen a source and target, the turn widget shows the chance of capturing and the chance of losing the source if you fight to the end (a notice shows it on phones and tablets, and while the widget is hidden). After a forfeit, a three-second banner names the country you lost and who took it. The computers are under the same rule.
+**Failed attack: Attacker loses it (original).** In a game started with this setting, an attack that leaves your source on one army while the defender stands forfeits that country. The defender takes it with one army, your turn ends at once with no friendly transfer, and you earn no card, even if you captured a country earlier in the turn. Losing your last country this way eliminates you. Attacking from exactly two armies therefore stakes the country on one exchange. When you have chosen a source and target, the turn widget shows the chance of capturing and the chance of losing the source if you fight to the end (on phones and tablets it appears in the map area between the controls, and it also appears as a notice when the widget is hidden). After a forfeit, a three-second banner names the country you lost and who took it. The computers are under the same rule.
 
 ![An attack source and adjacent enemy target selected on the map](manual-images/attack.png)
 
@@ -161,9 +163,9 @@ You are eliminated with no countries. The loss screen can offer **Watch computer
 
 *The result identifies the winner or your elimination. New game is the main action after a completed game; Standings and Details remain secondary.*
 
-**New game** is the large primary action above Standings and Details after a completed game. It starts the next match at once. It always shows the words **New game**, including in Icons mode. The result card folds to a compact chip and reopens. **Standings** shows countries and armies; **Details** includes the seed and match options. Historical round-limit games rank by countries, then armies, then later position in that round's turn order. The ordinary launcher has no round-limit or total-conquest-only switch.
+**New game** is the large primary action above Standings and Details after a completed game. It starts the next match at once. It always shows the words **New game**, including in Icons mode. Use the result card’s top-right **×** to return to the map and the result’s return control to reopen it. The **Standings** and **Details** buttons keep their labels in every display mode. **Standings** shows countries and armies. **Details** includes the seed, match options and the **Record** action count. Historical round-limit games rank by countries, then armies, then later position in that round's turn order. The ordinary launcher has no round-limit or total-conquest-only switch.
 
-Open the trophy **Scoreboard** in Settings for games played, wins, losses, give-ups, win rate and the last 20 games, newest first. Each game counts once. Rule filters show the groups with recorded results: Defender wins ties, Legacy (reroll ties), the same two with **forfeit** for games under the original failed-attack rule, or Earlier games, plus All rules. Older results may be grouped as Earlier games. Reset asks before clearing. Scores belong to this browser (or the Android app’s private device storage), not an online ranking.
+Open **Scoreboard** at the top of in-game Settings for games played, wins, losses, give-ups, win rate and the last 20 games, newest first. Each game counts once. Rule filters show the groups with recorded results: Defender wins ties, Legacy (reroll ties), the same two with **forfeit** for games under the original failed-attack rule, or Earlier games, plus All rules. Older results may be grouped as Earlier games. Reset asks before clearing. Scores belong to this browser (or the Android app’s private device storage), not an online ranking.
 
 On a phone, each result is a labelled entry showing its date, result, rules, rounds, countries and seed. Wider screens keep the table. Known older matches with configurable replenishment use Legacy combat. Recent results that record those rules appear under Legacy; older totals that cannot be attributed stay under Earlier games. Your overall totals do not change.
 

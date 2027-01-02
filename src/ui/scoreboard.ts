@@ -94,7 +94,7 @@ export function addGame(store: ScoreStore, row: ScoreRow): Scoreboard {
 
 /** The menu's trophy icon opens the scoreboard: totals, the last 20 games, and Reset (asked first). */
 export class ScoreboardDialog {
-  readonly button = h("button", {id: "scoreboard-button", type: "button", class: "game-history-icon", "aria-label": "Scoreboard", title: "Scoreboard"}, glyph("trophy"));
+  readonly button = h("button", {id: "scoreboard-button", type: "button", "aria-label": "Scoreboard", title: "Scoreboard"}, glyph("trophy"), "Scoreboard");
   readonly dialog = h("dialog", {id: "scoreboard-dialog", class: "game-help scoreboard", "aria-labelledby": "scoreboard-title"});
   private readonly close = h("button", {type: "button", id: "close-scoreboard"}, "Close");
   private filter='all';

@@ -16,14 +16,14 @@ const commandIcons:Readonly<Record<string,string>>={
 const labels:Readonly<Record<string,string>>={
  'open-hand':'Cards','map-fit':'Fit','map-focus':'Focus','open-countries':'Countries',
  'close-game-drawer':'Close','close-hand':'Close','close-result-card':'Map','close-game-help':'Close',
- 'scoreboard-button':'Scoreboard','game-log-button':'Event log','open-required-action':'Return','open-changes':'Changes',
+ 'game-log-button':'Event log','open-required-action':'Return','open-changes':'Changes',
  'capture-less-button':'Fewer','capture-more-button':'More','confirm-capture-button':'Confirm',
  'friendly-move-less-button':'Fewer','friendly-move-more-button':'More','confirm-friendly-move-button':'Move','cancel-friendly-move-button':'Cancel',
  'start-friendly-move-button':'Move','start-combat-button':'Combat','end-turn-button':'End turn',
  'fold-world-event':'Fold','resume-turn-button':'Resume',
  'province-move-button':'Move',
 };
-const iconTools=new Set(['swap-friendly-move-button','cancel-friendly-selection-button','turn-widget-options','turn-widget-smaller','turn-widget-larger','hide-turn-widget','show-turn-widget','map-zoom-in','map-zoom-out','map-fit','map-focus','open-countries','scoreboard-button','game-log-button','open-required-action','capture-min-button','capture-max-button','capture-less-button','capture-more-button','confirm-capture-button','friendly-move-min-button','friendly-move-max-button','friendly-move-less-button','friendly-move-more-button','confirm-friendly-move-button','cancel-friendly-move-button']);
+const iconTools=new Set(['swap-friendly-move-button','cancel-friendly-selection-button','turn-widget-options','turn-widget-smaller','turn-widget-larger','hide-turn-widget','show-turn-widget','map-zoom-in','map-zoom-out','map-fit','map-focus','open-countries','game-log-button','open-required-action','capture-min-button','capture-max-button','capture-less-button','capture-more-button','confirm-capture-button','friendly-move-min-button','friendly-move-max-button','friendly-move-less-button','friendly-move-more-button','confirm-friendly-move-button','cancel-friendly-move-button']);
 /** T208: the phone and tablet layouts keep these as icons in every label mode, so the map gets their room.
  * T211 (owner, 2026-12-28): Attack, Move and End turn too. */
 const phoneIcons=new Set(['new-game-button','open-game-menu','open-hand','province-action-button','province-move-button','start-friendly-move-button','start-combat-button','end-turn-button']);
@@ -41,7 +41,7 @@ export function textCommands(root:HTMLElement):()=>void {
   const shape=button.id==='province-action-button'?(button.dataset['kind']==='move'?'move':'attack')
    :button.id==='start-game'&&name==='New game'?'new-game'
    :button.id==='game-pause-button'?(/resume/i.test(name)?'play':'pause')
-   :commandIcons[button.id]??(name==='Skip cards'?'skip':name==='Continue'?'play':name==='Confirm army reduction'?'confirm':undefined);
+   :commandIcons[button.id]??(name==='Continue'?'play':name==='Confirm army reduction'?'confirm':undefined);
   const original=originals.get(button);
   if(!shape&&!original)return false;
   if(button.closest('.card-choice-controls')&&!shape)return false;
@@ -62,6 +62,9 @@ export function textCommands(root:HTMLElement):()=>void {
    button.classList.remove('game-mobile-command');button.classList.add('game-text-command');
    if(button.textContent?.trim()!=='New game'||button.querySelector('svg'))button.replaceChildren(document.createTextNode('New game'));
    return;
+  }
+  if(button.matches('#result-standings-button, #result-details-button, #scoreboard-button, #skip-cards')){
+   button.classList.remove('game-mobile-command','game-text-command');return;
   }
   // Constituent card symbols are data, independent of the action-label preference.
   if(button.classList.contains('card-set-choice')){button.classList.remove('game-text-command','game-mobile-command');return;}

@@ -1,3 +1,6 @@
+import {fullHandBeforeReward, humanCaptureFixture} from "./event-fixture";
+import {deserializeVersionedMatch} from "../../src/core";
+import type {Page} from "@playwright/test";
 import {startFriendlyMove} from './shell';
 import {test,expect} from '@playwright/test';
 import {activePlayer,apply,defaultOptions,raidCardsRules,serializeVersionedMatch} from '../../src/core';
@@ -70,4 +73,52 @@ test('fresh human countdown rejects otherwise legal placement until the last bea
  for(const elapsed of [0,1000,1000,999]){await page.clock.runFor(elapsed);await own.focus();await own.press('Enter');expect(await page.evaluate(k=>localStorage.getItem(k),key)).toBe(before);}
  await page.clock.runFor(1);await expect(banner).toHaveText(/Your turn to place armies/);
  const ready=await page.evaluate(k=>localStorage.getItem(k),key);await own.focus();await own.press('Enter');expect(await page.evaluate(k=>localStorage.getItem(k),key)).not.toBe(ready);
+});
+
+async function openRetained(page:Page,text:string){
+ const eventAck=deserializeVersionedMatch(text).state.events?.sequence??0;
+ await page.clock.install();
+ await page.clock.pauseAt(new Date());
+ await page.addInitScript(({text,eventAck})=>{
+  localStorage.setItem('malpaco:current-game',text);
+  localStorage.setItem('malpaco:current-game-meta',JSON.stringify({id:'phase-review',paused:false,eventAck,eventMarksCleared:eventAck}));
+ },{text,eventAck});
+ await visitGame(page,'/');
+}
+
+for(const size of [{width:390,height:844},{width:844,height:390}]) test(`T212 #573 ${size.width}: selecting, capturing and ending a turn clear phase guidance`,async({page})=>{
+ await page.setViewportSize(size);
+ const f=humanCaptureFixture(), loaded=deserializeVersionedMatch(f.text), pending=f.state.pendingCapture!;
+ await openRetained(page,serializeVersionedMatch(loaded.options,f.state.history.slice(0,-1),loaded.identity));
+ const banner=page.locator('#phase-announcement');
+ await expect(banner).toBeVisible();
+ await expect(banner).toContainText('Your turn to attack');
+ await page.locator(`[data-country="${pending.from}"]`).press('Shift+Enter');
+ await page.locator(`[data-country="${pending.to}"]`).press('Shift+Enter');
+ const attack=page.locator('#province-action-button');
+ await expect.soft(banner).toBeHidden();
+ await attack.click();
+ await expect(page.locator('#confirm-capture-button')).toBeEnabled();
+ await expect(banner).toBeHidden();
+ await page.screenshot({path:test.info().outputPath(`capture-${size.width}.png`)});
+ await page.locator('#confirm-capture-button').click();
+ await page.locator('#end-turn-button').click();
+ await expect(page.locator('.private-card-reward')).toBeVisible();
+ await expect(banner).toBeHidden();
+ await page.screenshot({path:test.info().outputPath(`reward-${size.width}.png`)});
+});
+
+test('T212 #573: drawing with a full hand gives discard its own space',async({page})=>{
+ await openRetained(page,fullHandBeforeReward());
+ const banner=page.locator('#phase-announcement');
+ await expect(banner).toContainText('Your turn to attack');
+ await expect(banner).toBeVisible();
+ await page.locator('#end-turn-button').click();
+ const discard=page.getByRole('button',{name:/^Discard .*\(card 1\)$/});
+ await expect(discard).toBeEnabled();
+ await expect.soft(banner).toBeHidden();
+ await discard.click();
+ await expect(page.locator('.private-card-reward')).toBeVisible();
+ await expect(page.locator('#phase-announcement')).toBeHidden();
+ await page.screenshot({path:test.info().outputPath('discard-reward.png')});
 });

@@ -353,3 +353,4 @@ The Android application moved from 0.7.0 to 0.7.1 (owner, 2026-12-25).
 - [T209](T209.md): the map takes the tablet screen too (#566), after T208.
 - [T210](T210.md): New game never asks (#566), after T209.
 - [T211](T211.md): Attack, Move and End turn are icons on phones and tablets (#566), with T210.
+- [T212](T212.md): Fix the 0.7.2 exploratory UI findings (#571–#577) for 0.7.3.

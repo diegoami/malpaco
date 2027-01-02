@@ -40,9 +40,16 @@ unpaused seconds, while input choices still require an explicit decision.
 
 New game starts the next game at once, without asking; Settings holds the scoreboard, and ? opens Help. A turn with no playable card set passes automatically without asking or showing Skip. On phones and tablets the map takes the screen, between two slim bars in portrait or two side rails in landscape.
 
+## 0.7.3
+
+The patch addresses the 0.7.2 exploratory UI findings on phones, tablets and desktop.
+Notices and transfer cards leave the game controls clear, Settings shows the full selection
+and puts Scoreboard first, and the card choice and result actions keep their captions in Icons mode.
+See [T212](docs/tasks/T212.md).
+
 ## 0.7.2 candidate
 
-0.7.2 is the next Android/web/Windows candidate, built on the 0.7.1 Android foundation
+0.7.2 was built on the 0.7.1 Android foundation
 (signed arm64 APK with durable private device saves) and the 0.7.0 game rules.
 It fixes the owner-reported usability issues: New game now starts the next game
 at once, without asking and never paused; a cards phase with no playable set

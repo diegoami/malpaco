@@ -1,3 +1,5 @@
+import {visitGame} from './shell';
+import {expectPaintedLabel} from "./helpers/review-layout";
 import {test,expect} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {activePlayer,apply,classifyCardSet,defaultOptions,raidCardsRules,serializeVersionedMatch,deserializeVersionedMatch} from '../../src/core';
@@ -90,4 +92,20 @@ test('with real sets, Skip is offered, advances once to placement, and the map i
  const own=after.map.provinces.find(p=>after.ownerOf[p.id]===activePlayer(after)!.id)!.id,before=after.armies[own]!;
  await page.locator(`[data-country="${own}"]`).click();
  await expect.poll(async()=>(await savedState(page)).armies[own]).toBe(before+1);
+});
+
+for(const [width,height] of [[390,844],[1280,800]] as const) test(`T212 #576 ${width}x${height}: Skip is painted with Icons selected`,async({page})=>{
+ const f=playedCardsWithSet();
+ await page.setViewportSize({width,height});
+ await page.addInitScript(text=>{
+  localStorage.setItem('malpaco:button-labels','icons');
+  localStorage.setItem('malpaco:current-game',text);
+  localStorage.setItem('malpaco:current-game-meta',JSON.stringify({id:'skip-label',paused:false}));
+ },f.text);
+ await visitGame(page,'/');
+ const skip=page.getByRole('button',{name:'Skip cards',exact:true});
+ await expectPaintedLabel(skip,'Skip');
+ await page.screenshot({path:test.info().outputPath(`skip-${width}.png`)});
+ await skip.click();
+ await expect(page.locator('#turn-instruction')).toHaveText('Place armies');
 });

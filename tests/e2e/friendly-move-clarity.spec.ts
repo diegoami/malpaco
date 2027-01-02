@@ -1,3 +1,4 @@
+import {expectClearOf,hudControls} from "./helpers/review-layout";
 import {test,expect} from '@playwright/test';
 import type {Page} from '@playwright/test';
 import {activePlayer,apply,neighbours,deserializeVersionedMatch,serializeVersionedMatch} from '../../src/core';
@@ -104,4 +105,30 @@ test('interior first stays interior → border, and a one-army destination canno
 test('a legal frontier → interior pair is retained when the interior cannot supply armies',async({page})=>{
  const f=await start(page,'no-default');await begin(page,f.to);await country(page,f.from).press('Shift+Enter');await direction(page,f.state,f.to,f.from);
  await expect(page.getByRole('button',{name:'Swap move direction',exact:true})).toBeDisabled();expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(f.text);
+});
+
+for(const [width,height] of [[390,844],[844,390],[1280,800]] as const) test(`T212 #574 ${width}x${height}: anchored move card clears the HUD and has one Cancel`,async({page})=>{
+ await page.setViewportSize({width,height});
+ const f=await start(page,'mixed','icons');
+ await begin(page,f.to);
+ await country(page,f.from).press('Shift+Enter');
+ await direction(page,f.state,f.from,f.to);
+ await page.clock.runFor(34);
+ const drawer=page.locator('#game-focus-drawer');
+ await expect.soft(drawer.locator('#fold-card')).toBeHidden();
+ const destination=drawer.locator('#friendly-move-to');
+ await expect(destination).toBeInViewport({ratio:1});
+ const aligned=await destination.evaluate(node=>{
+  const label=node.previousElementSibling!.getBoundingClientRect();
+  const line=document.createRange();
+  line.selectNodeContents(node);
+  const [first]=line.getClientRects();
+  return !!first && first.left>=label.right && first.top<label.bottom && first.bottom>label.top;
+ });
+ expect.soft(aligned).toBe(true);
+ await expectClearOf(drawer,hudControls(page));
+ await page.screenshot({path:test.info().outputPath(`move-${width}.png`)});
+ await drawer.getByRole('button',{name:/Cancel · back to attacks/}).click();
+ await expect(drawer).toBeHidden();
+ expect(await page.evaluate(k=>localStorage.getItem(k),KEY)).toBe(f.text);
 });

@@ -250,7 +250,7 @@ export class ReferenceBattleGame {
     this.newGameButton = newGame;
     // The seed stays as one quiet line, so a game can be named in a report.
     const settings = h("section", {class: "game-settings", "aria-label": "Game settings"}, h("p", {class: "game-identity"}, `Seed ${this.options.seed}`),
-      ...(this.nextSettings?[this.nextSettings.inlineContent()]:[]), h("div", { class: "game-menu-actions" }, ...(this.nextSettings?[]:[this.help.button,newGame]), ...(this.showsLog ? [this.eventLog.button] : []), ...(this.scoreboard ? [this.scoreboard.button] : [])), ...(this.showsFiles ? [this.files.el] : []));
+      ...(this.scoreboard ? [this.scoreboard.button] : []), ...(this.nextSettings?[this.nextSettings.inlineContent()]:[]), h("div", { class: "game-menu-actions" }, ...(this.nextSettings?[]:[this.help.button,newGame]), ...(this.showsLog ? [this.eventLog.button] : [])), ...(this.showsFiles ? [this.files.el] : []));
     const speed = h("div", {class: "game-speed-control"}, this.playbackSpeed);
     // The board fills the safe viewport; panel content waits, hidden, until a card requests it.
     const store = h("div", {class: "game-store", hidden: true}, this.panel.el, settings);
@@ -625,7 +625,10 @@ export class ReferenceBattleGame {
       const {visible,count,message}=this.announcementTimer.view;
       // T208: the countdown is the cue that the new game has started; New game waits until play begins.
       this.newGameButton!.disabled=count!==null&&!gamePaused;
-      this.announcement.hidden=!visible;
+      // The phase timer keeps running while the player uses a map command, but
+      // the guidance yields to the commands and to pending decisions.
+      const busy = required !== null || this.chrome?.openSurface === 'actions' || Boolean(from && quiet && state.phase === 'attack');
+      this.announcement.hidden = !visible || (count === null && busy);
       this.announcement.dataset['kind']=count!==null?'countdown':'phase';
       this.announcement.replaceChildren(h('strong',{},...(count!==null?['Game begins in ',h('b',{class:'start-count'},String(count))]:[message?.title??''])),h('span',{},count!==null?'Get ready — your new game is starting':message?.detail??''));
     }

@@ -32,11 +32,11 @@ The provenance records the capture command, Playwright version, source commit an
 | launcher.png | Fresh launcher, Start first with adaptive columns, display mode/computer speed and eight next-game settings (Computer strength and Failed attack included). |
 | map.png | Real human attack turn with widget view controls, before source/target selection. |
 | attack.png | Legal adjacent pair selected without committing an exchange. |
-| phone.png | The same selection at 390×844, compact Text-mode Attack and Move labels. |
+| phone.png | The same selection at 390×844, with Attack and Move icons. |
 | capture.png | Pending capture, amount controls and explicit confirmation. |
 | cards.png | Actual retained hand opened with Your cards while paused. |
 | event.png | Storm changes before the three-second deadline. |
-| results.png | Expanded Domination result, New game/Standings/Details available. |
+| results.png | Expanded Domination result with the card close, New game and labelled Standings and Details. |
 
 The fixture searches and immutable recorded matches are shared with existing
 behavior tests. Do not edit a saved fixture to make a prettier picture. If a state
