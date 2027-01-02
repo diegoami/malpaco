@@ -21,9 +21,9 @@ async function connect(){
  }
  throw last;
 }
-async function launch(path){
+async function launch(path,args=[]){
  process.env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS='--remote-debugging-port=9222';
- active=powershell('Launch',['-Executable',path]);
+ active=powershell('Launch',['-Executable',path,...args]);
  const browser=await connect();const context=browser.contexts()[0];if(!context)throw Error('No app context');
  // WebView2 exposes its CDP browser endpoint before creating the first page target.
  const page=context.pages().find(p=>p.url().includes('tauri.localhost'))??context.pages()[0]??await context.waitForEvent('page',{timeout:30000});
@@ -40,6 +40,27 @@ async function stop(browser){
  await browser.close().catch(()=>{});
 }
 const wire=page=>page.evaluate(()=>localStorage.getItem('malpaco:current-game'));
+async function checkDemo(app,kept,entry){
+ const {page,context}=app;
+ await context.setOffline(true);
+ if(entry==='launcher')await page.getByRole('button',{name:'Watch demo'}).click();
+ const caption=page.locator('.demo-caption');
+ await expect(caption).toContainText('Archipelago · Defender wins ties · Attacker keeps its country');
+ const provinces=page.locator('#geographic-game svg [data-country]');
+ await expect(provinces).toHaveCount(46);
+ const armies=()=>provinces.evaluateAll(nodes=>nodes.map(node=>node.textContent).join('|'));
+ const before=await armies();
+ await expect.poll(armies,{timeout:15000}).not.toBe(before);
+ await page.screenshot({path:join(evidence,'demo-'+entry+'.png')});
+ await page.getByRole('button',{name:'Next match'}).click();
+ await expect(caption).toContainText('Continents · Reroll ties');
+ await page.getByRole('button',{name:'Exit demo'}).click();
+ await expect(page.locator('#resume-game')).toBeVisible();
+ expect(new URL(page.url()).searchParams.has('demo')).toBe(false);
+ expect(await wire(page)).toBe(kept);
+ receipts.push({phase:'offline-demo',entry,aiMoved:true,nextMap:true,keptGameUnchanged:true});
+ await context.setOffline(false);
+}
 try{
  const installed=powershell('Install');
  const signature=powershell('Inspect',['-Executable',installed.installedExe]);
@@ -85,10 +106,14 @@ try{
  }
  receipts.push({phase:'offline-game-and-help',geometry,noRemoteGameRequests:true,manualImages:8,controlledClock:true,opponents:1,computerSpeed:'very-fast',savedGameSha256:createHash('sha256').update(kept).digest('hex'),webview:await app.browser.version()});
  await stop(app.browser);
- app=await launch(installed.shortcut);page=app.page;await expect(page.locator('#resume-game')).toBeVisible();expect(await wire(page)).toBe(kept);await page.screenshot({path:join(evidence,'installed-relaunch.png')});await stop(app.browser);
+ app=await launch(installed.shortcut);page=app.page;await expect(page.locator('#resume-game')).toBeVisible();expect(await wire(page)).toBe(kept);await page.screenshot({path:join(evidence,'installed-relaunch.png')});
+ await checkDemo(app,kept,'launcher');await stop(app.browser);
  powershell('Reinstall');app=await launch(installed.shortcut);await expect(app.page.locator('#resume-game')).toBeVisible();expect(await wire(app.page)).toBe(kept);await stop(app.browser);
  powershell('Uninstall');
- app=await launch(join(output,config.portable));page=app.page;await expect(page.locator('#resume-game')).toBeVisible();expect(await wire(page)).toBe(kept);await page.locator('#resume-game').click();await expect(page.locator('#geographic-game')).toBeVisible();await page.screenshot({path:join(evidence,'portable.png')});await stop(app.browser);
+ app=await launch(join(output,config.portable),['-Demo']);page=app.page;
+ await expect(page).toHaveURL(/[?]demo(?:[=&]|$)/);
+ await checkDemo(app,kept,'command-line');
+ await page.locator('#resume-game').click();await expect(page.locator('#geographic-game')).toBeVisible();await page.screenshot({path:join(evidence,'portable.png')});await stop(app.browser);
  receipts.push({phase:'portable-after-uninstall',passed:true,sharedUserDataSurvives:true,applicationInstallationRequired:false});
  await writeFile(join(evidence,'REPORT.json'),JSON.stringify({passed:true,sourceCommit:config.sourceCommit,version:config.version,receipts,limits:['Hosted Windows 2022 smoke; physical Windows 10/11 and SmartScreen acceptance remain owner checks.','Same-version reinstall is tested; no prior official Windows version exists to test an upgrade from.','External link dispatch preserves the app; default-browser page rendering is not asserted.']},null,2)+'\n');
 }catch(error){

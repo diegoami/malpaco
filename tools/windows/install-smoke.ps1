@@ -2,6 +2,7 @@ param(
   [Parameter(Mandatory=$true)][ValidateSet('Install','Reinstall','Uninstall','Launch','RootWindow','Close','CloseDocument','Stop','WaitStopped','ExternalBrowserReady','ExternalBrowser','Inspect')][string]$Phase,
   [Parameter(Mandatory=$true)][string]$Output,
   [string]$Executable,
+  [switch]$Demo,
   [int]$AppProcessId,
   [long]$GameWindowHandle,
   [string]$GameWindowClass,
@@ -36,9 +37,11 @@ if ($Phase -in @('Install','Reinstall')) {
   if ($entry) { throw 'Uninstall registration remains' }
   @{phase=$Phase;appRemoved=$true;shortcutRemoved=$true;registrationRemoved=$true} | ConvertTo-Json -Compress
 } elseif ($Phase -eq 'Launch') {
-  $process = Start-Process -FilePath $Executable -PassThru
+  $launch = @{FilePath=$Executable;PassThru=$true}
+  if ($Demo) { $launch.ArgumentList = @('--demo') }
+  $process = Start-Process @launch
   if (!$process) { throw 'Launch returned no process' }
-  @{phase=$Phase;pid=$process.Id;path=$Executable} | ConvertTo-Json -Compress
+  @{phase=$Phase;pid=$process.Id;path=$Executable;demo=[bool]$Demo} | ConvertTo-Json -Compress
 } elseif ($Phase -eq 'ExternalBrowserReady') {
   # This is a dedicated hosted VM; never terminate a browser that predates this test.
   if (Get-Process -Name msedge -ErrorAction SilentlyContinue) { throw 'An Edge browser already runs; external-link process proof is not isolated' }
