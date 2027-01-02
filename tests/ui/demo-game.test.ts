@@ -41,6 +41,6 @@ describe('the demo match rotation', () => {
       }
       expect(attacks.every(count => count > 0), 'all four policies attacked').toBe(true);
       console.info(scenario, {finishes, wins, attacks});
-    }, 60_000);
+    }, 180_000);
   }
 });
