@@ -127,8 +127,8 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   }
  };
  const dispose=()=>{
-  window.clearTimeout(demoTimer);demoTimer=undefined;
-  demoCaption?.disconnect();demoCaption=null;root.style.removeProperty('--demo-caption-height');
+  if(demoTimer!==undefined){window.clearTimeout(demoTimer);demoTimer=undefined;}
+  if(demoCaption){demoCaption.disconnect();demoCaption=null;root.style.removeProperty('--demo-caption-height');}
   launcher?.dispose();launcher=null;setupFiles?.dispose();setupFiles=null;current?.dispose();current=null;
  };
  // T208: New game starts the next game at once, with the kept settings; the launcher is only the page's entry.
@@ -178,7 +178,13 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   cancel();dispose();root.id='geographic-setup';root.className='reference-setup geographic-setup';
   delete document.body.dataset['ready'];
   const status=h('p',{role:'status'},'Preparing demo…');
-  const exit=h('button',{type:'button'},'Exit demo');exit.onclick=()=>showEntry();
+  const exit=h('button',{type:'button'},'Exit demo');exit.onclick=()=>{
+   if(params.has('demo')){
+    params.delete('demo');
+    const url=new URL(location.href);url.searchParams.delete('demo');history.replaceState(history.state,'',url);
+   }
+   showEntry();
+  };
   root.replaceChildren(h('div',{class:'card'},status,exit));
   try{
    for(let attempt=0;attempt<5;attempt++){
@@ -306,6 +312,8 @@ export function mountGeographicGame(root:HTMLElement,dependencies:{create?:Setup
   };
   setupFiles=new ReferenceMatchFiles(onLoad,undefined,undefined,REFERENCE_MATCH_IDENTITY,true,cancel,true);form.append(setupFiles.el);root.replaceChildren(form);
  };
- if(instant)showEntry();else setup();
+ if(instant&&params.has('demo'))void startDemo(0);
+ else if(instant)showEntry();
+ else setup();
  return ()=>{if(closed)return;closed=true;cancel();dispose();service?.dispose();service=null;};
 }

@@ -1,5 +1,15 @@
 import {expect, test} from '@playwright/test';
 
+test('a demo URL starts play directly and exiting restores the launcher URL', async ({page}) => {
+  await page.goto('/?demo&seed=7');
+  await expect(page.locator('.demo-caption')).toContainText('Archipelago · Defender wins ties');
+  await page.getByRole('button', {name: 'Exit demo'}).click();
+  await expect(page.getByRole('button', {name: 'Watch demo'})).toBeVisible();
+  await expect(page).toHaveURL(/\/\?seed=7$/);
+  await page.reload();
+  await expect(page.getByRole('button', {name: 'Watch demo'})).toBeVisible();
+});
+
 test('watch an AI match, switch the recording caption, and return to the saved game', async ({page}) => {
   await page.setViewportSize({width: 390, height: 844});
   await page.goto('/?seed=7');

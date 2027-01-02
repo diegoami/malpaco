@@ -18,6 +18,8 @@ If a game is already kept in this browser, press **Resume saved game**. Resume k
 
 Select **Watch demo** on the start screen. The three Hard policies play against each other and Standard. The caption shows the map, the tie rule, the cost of a failed attack and the 40-round limit. The demo cycles through Archipelago, Continents and Pangea with each of the four combat rulesets.
 
+Add `?demo` to the game URL to open directly in demo mode.
+
 The next match starts automatically five seconds after the result. Use **Next match** to advance early, or **Exit demo** to return to the start screen. The demo leaves your saved game and scoreboard intact.
 
 ## Settings for your next game
